@@ -420,7 +420,7 @@ class NoticiasController extends Controller
             'status' => 'required|string|max:100',
             'target' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
-            'fecha_vigencia' => 'nullable|string|max:50',
+            'fecha_vigencia' => 'nullable|date|after_or_equal:today',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
         ]);
@@ -481,7 +481,7 @@ class NoticiasController extends Controller
             'content' => 'required|string',
             'status' => 'required|string|max:100',
             'target' => 'nullable|string|max:255',
-            'fecha_vigencia' => 'nullable|string|max:50',
+            'fecha_vigencia' => 'nullable|date|after_or_equal:today',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
         ]);
@@ -635,7 +635,7 @@ class NoticiasController extends Controller
             'status' => 'nullable|string|max:100',
             'target' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
-            'fecha_vigencia' => 'nullable|string|max:50',
+            'fecha_vigencia' => 'nullable|date|after_or_equal:today',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
         ]);
@@ -699,7 +699,7 @@ class NoticiasController extends Controller
             'content' => 'required|string',
             'status' => 'required|string|max:100',
             'target' => 'nullable|string|max:255',
-            'fecha_vigencia' => 'nullable|string|max:50',
+            'fecha_vigencia' => 'nullable|date|after_or_equal:today',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
         ]);

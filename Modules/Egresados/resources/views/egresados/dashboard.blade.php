@@ -2696,7 +2696,7 @@
 
         <!-- Listado de Encuestas + Panel Lateral -->
         <div class="two-column-layout">
-          <div id="survey-list-container">
+          <div id="survey-list-container" data-record-pagination-list>
 
             @if(isset($encuestasDisponibles) && count($encuestasDisponibles) > 0)
               @foreach($encuestasDisponibles as $enc)
@@ -2709,7 +2709,7 @@
                   $fechaLimite = $enc['fecha_cierre'] ?? $enc['date'] ?? 'Próximamente';
                   $titulo = $enc['title'] ?? ($enc['full_title'] ?? 'Encuesta Institucional');
                 @endphp
-                <div class="portal-item-card survey-card-item" id="survey-card-{{ $encId }}" data-id="{{ $encId }}" data-type="{{ $isClosed ? 'completadas' : 'pendientes' }}" data-cat="{{ $cat }}">
+                <div class="portal-item-card survey-card-item" data-record-pagination-item id="survey-card-{{ $encId }}" data-id="{{ $encId }}" data-type="{{ $isClosed ? 'completadas' : 'pendientes' }}" data-cat="{{ $cat }}">
                   <div class="card-icon-pill {{ $cat === 'laboral' ? 'purple' : 'green' }}" id="survey-icon-{{ $encId }}">
                     <i class="fa-solid {{ $cat === 'laboral' ? 'fa-briefcase' : 'fa-clipboard-list' }}"></i>
                   </div>
@@ -3052,7 +3052,7 @@
         </div>
 
         <!-- Grilla de Noticias -->
-        <div id="grid-noticias-egresados" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; margin-top: 10px;">
+        <div id="grid-noticias-egresados" data-record-pagination-list style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; margin-top: 10px;">
           @forelse($noticiasPublicadas ?? [] as $n)
             @php
               $img = $n['image'] ?? null;
@@ -3062,7 +3062,7 @@
               $catPill = $n['category_pill'] ?? 'status-green';
               $cat = $n['category'] ?? 'Institucional';
             @endphp
-            <div class="news-card noticia-card-item"
+            <div class="news-card noticia-card-item" data-record-pagination-item
                  data-id="{{ $n['id'] }}"
                  data-category="{{ strtolower($cat) }}"
                  data-title="{{ strtolower($n['title'] ?? '') }}"
@@ -3182,12 +3182,12 @@
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column;">
+        <div id="eventos-egresado-list" data-record-pagination-list style="display: flex; flex-direction: column;">
 
           @if(isset($invitacionesEventos) && count($invitacionesEventos) > 0)
             @foreach($invitacionesEventos as $invKey => $invItem)
               <!-- Evento Invitado Dinámico por la Coordinación -->
-              <div class="portal-item-card event-card-item" data-event-id="event-inv-{{ $invItem['id'] ?? $invKey }}" style="border-left: 4px solid var(--sena-green);">
+              <div class="portal-item-card event-card-item" data-record-pagination-item data-event-id="event-inv-{{ $invItem['id'] ?? $invKey }}" style="border-left: 4px solid var(--sena-green);">
                 <div class="card-icon-pill green">
                   <i class="fa-solid fa-calendar-check"></i>
                 </div>
@@ -3233,7 +3233,7 @@
                 $evStatusUpper = strtoupper(trim($ev['status'] ?? 'PROGRAMADO'));
                 $evCerrado = in_array($evStatusUpper, ['REALIZADO', 'CANCELADO', 'FINALIZADO']);
               @endphp
-              <div class="portal-item-card event-card-item" data-event-id="{{ $evIdClean }}">
+              <div class="portal-item-card event-card-item" data-record-pagination-item data-event-id="{{ $evIdClean }}">
                 <div class="card-icon-pill {{ !$evCerrado ? 'green' : 'blue' }}">
                   <i class="fa-solid fa-calendar-check"></i>
                 </div>
@@ -3278,7 +3278,7 @@
             @endforeach
           @else
             <!-- Evento de respaldo si no hay eventos registrados -->
-            <div class="portal-item-card event-card-item" data-event-id="event-1">
+            <div class="portal-item-card event-card-item" data-record-pagination-item data-event-id="event-1">
               <div class="card-icon-pill green">
                 <i class="fa-solid fa-microphone"></i>
               </div>
@@ -3354,12 +3354,12 @@
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div id="notificaciones-egresado-list" data-record-pagination-list style="display: flex; flex-direction: column; gap: 12px;">
 
           @if(isset($invitacionesEventos) && count($invitacionesEventos) > 0)
             @foreach($invitacionesEventos as $invKey => $invItem)
               <!-- Notificación Dinámica de Invitación a Evento -->
-              <div class="portal-item-card notif-card-item" id="notif-card-inv-{{ $invItem['id'] ?? $invKey }}" data-notif-id="notif-inv-{{ $invItem['id'] ?? $invKey }}" style="padding:16px 20px; transition:var(--transition); margin-bottom:0; border-left: 4px solid var(--sena-green); background: #FAFDF7;">
+              <div class="portal-item-card notif-card-item" data-record-pagination-item id="notif-card-inv-{{ $invItem['id'] ?? $invKey }}" data-notif-id="notif-inv-{{ $invItem['id'] ?? $invKey }}" style="padding:16px 20px; transition:var(--transition); margin-bottom:0; border-left: 4px solid var(--sena-green); background: #FAFDF7;">
                 <div class="card-icon-pill green" style="width:40px; height:40px; font-size:16px; background:#EAF7EE; color:#166534;">
                   <i class="fa-solid fa-envelope-open-text"></i>
                 </div>
@@ -3390,7 +3390,7 @@
           @endif
 
           <!-- Notificación 1 -->
-          <div class="portal-item-card notif-card-item" id="notif-card-1" data-notif-id="notif-1" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
+          <div class="portal-item-card notif-card-item" data-record-pagination-item id="notif-card-1" data-notif-id="notif-1" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
             <div class="card-icon-pill green" style="width:40px; height:40px; font-size:16px;">
               <i class="fa-regular fa-clipboard"></i>
             </div>
@@ -3417,7 +3417,7 @@
           </div>
 
           <!-- Notificación 2 -->
-          <div class="portal-item-card notif-card-item" id="notif-card-2" data-notif-id="notif-2" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
+          <div class="portal-item-card notif-card-item" data-record-pagination-item id="notif-card-2" data-notif-id="notif-2" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
             <div class="card-icon-pill blue" style="width:40px; height:40px; font-size:16px;">
               <i class="fa-solid fa-briefcase"></i>
             </div>
@@ -3444,7 +3444,7 @@
           </div>
 
           <!-- Notificación 3 -->
-          <div class="portal-item-card notif-card-item" id="notif-card-3" data-notif-id="notif-3" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
+          <div class="portal-item-card notif-card-item" data-record-pagination-item id="notif-card-3" data-notif-id="notif-3" style="padding:16px 20px; transition:var(--transition); margin-bottom:0;">
             <div class="card-icon-pill purple" style="width:40px; height:40px; font-size:16px;">
               <i class="fa-regular fa-calendar-check"></i>
             </div>
@@ -5593,6 +5593,28 @@
 
   // Filtros de Encuestas (Pendientes por defecto, Todas para ver histórico completo, Respondidas para ver enviadas)
   let currentSurveyFilter = 'pendientes';
+  let currentSurveyQuery = '';
+  let currentSurveyCategory = 'todas';
+
+  function refreshSurveyCards() {
+    const query = currentSurveyQuery;
+    const matches = window.filterRecordList('survey-list-container', card => {
+      const type = card.getAttribute('data-type');
+      const matchesStatus = currentSurveyFilter === 'todas' ||
+        (currentSurveyFilter === 'pendientes' && type === 'pendientes') ||
+        (currentSurveyFilter === 'completadas' && type === 'completadas');
+      const matchesCategory = currentSurveyCategory === 'todas' ||
+        card.getAttribute('data-cat') === currentSurveyCategory;
+      const title = (card.querySelector('.card-title-text')?.textContent || '').toLowerCase();
+      const desc = (card.querySelector('.card-desc-paragraph')?.textContent || '').toLowerCase();
+      return matchesStatus && matchesCategory &&
+        (!query || title.includes(query) || desc.includes(query));
+    });
+
+    const emptyState = document.getElementById('survey-empty-state');
+    if (emptyState) emptyState.style.display = matches.length === 0 ? 'flex' : 'none';
+    return matches.length;
+  }
 
   function filterSurveys(filter, btn) {
     if (filter) currentSurveyFilter = filter;
@@ -5601,28 +5623,7 @@
     const targetBtn = btn || document.getElementById('tab-filter-' + currentSurveyFilter);
     if (targetBtn) targetBtn.classList.add('active');
 
-    const items = document.querySelectorAll('.survey-card-item');
-    let visibleCount = 0;
-
-    items.forEach(card => {
-      const type = card.getAttribute('data-type');
-      let shouldShow = false;
-
-      if (currentSurveyFilter === 'todas') {
-        shouldShow = true;
-      } else if (currentSurveyFilter === 'pendientes') {
-        shouldShow = (type === 'pendientes');
-      } else if (currentSurveyFilter === 'completadas') {
-        shouldShow = (type === 'completadas');
-      }
-
-      if (shouldShow) {
-        card.style.display = 'flex';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
-    });
+    const visibleCount = refreshSurveyCards();
 
     // Control de mensaje de estado vacío
     const emptyState = document.getElementById('survey-empty-state');
@@ -5648,77 +5649,13 @@
   }
 
   function searchSurveys(query) {
-    const q = (query || '').toLowerCase().trim();
-    const items = document.querySelectorAll('.survey-card-item');
-    let visibleCount = 0;
-
-    items.forEach(card => {
-      const type = card.getAttribute('data-type');
-      let isCategoryAllowed = false;
-
-      if (currentSurveyFilter === 'todas') {
-        isCategoryAllowed = true;
-      } else if (currentSurveyFilter === 'pendientes') {
-        isCategoryAllowed = (type === 'pendientes');
-      } else if (currentSurveyFilter === 'completadas') {
-        isCategoryAllowed = (type === 'completadas');
-      }
-
-      if (!isCategoryAllowed) {
-        card.style.display = 'none';
-        return;
-      }
-
-      const title = card.querySelector('.card-title-text').textContent.toLowerCase();
-      const desc = card.querySelector('.card-desc-paragraph').textContent.toLowerCase();
-      if (!q || title.includes(q) || desc.includes(q)) {
-        card.style.display = 'flex';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
-    });
-
-    const emptyState = document.getElementById('survey-empty-state');
-    if (emptyState) {
-      emptyState.style.display = visibleCount === 0 ? 'flex' : 'none';
-    }
+    currentSurveyQuery = (query || '').toLowerCase().trim();
+    refreshSurveyCards();
   }
 
   function filterSurveyCategory(cat) {
-    const items = document.querySelectorAll('.survey-card-item');
-    let visibleCount = 0;
-
-    items.forEach(card => {
-      const type = card.getAttribute('data-type');
-      let isCategoryAllowed = false;
-
-      if (currentSurveyFilter === 'todas') {
-        isCategoryAllowed = true;
-      } else if (currentSurveyFilter === 'pendientes') {
-        isCategoryAllowed = (type === 'pendientes');
-      } else if (currentSurveyFilter === 'completadas') {
-        isCategoryAllowed = (type === 'completadas');
-      }
-
-      if (!isCategoryAllowed) {
-        card.style.display = 'none';
-        return;
-      }
-
-      const cardCat = card.getAttribute('data-cat');
-      if (cat === 'todas' || cardCat === cat) {
-        card.style.display = 'flex';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
-    });
-
-    const emptyState = document.getElementById('survey-empty-state');
-    if (emptyState) {
-      emptyState.style.display = visibleCount === 0 ? 'flex' : 'none';
-    }
+    currentSurveyCategory = cat || 'todas';
+    refreshSurveyCards();
   }
 
   // Control del Menú Desplegable de Perfil
@@ -5841,10 +5778,7 @@
     const query = (document.getElementById('input-buscar-noticias')?.value || '').toLowerCase().trim();
     const cat = (document.getElementById('select-filtro-categoria-noticia')?.value || 'todas').toLowerCase();
 
-    const cards = document.querySelectorAll('.noticia-card-item');
-    let visibleCount = 0;
-
-    cards.forEach(card => {
+    const matches = window.filterRecordList('grid-noticias-egresados', card => {
       const cardCat = (card.getAttribute('data-category') || '').toLowerCase();
       const cardTitle = (card.getAttribute('data-title') || '').toLowerCase();
       const cardSummary = (card.getAttribute('data-summary') || '').toLowerCase();
@@ -5853,18 +5787,12 @@
 
       const matchesQuery = !query || cardTitle.includes(query) || cardSummary.includes(query) || cardAuthor.includes(query) || cardTarget.includes(query);
       const matchesCat = (cat === 'todas') || (cardCat === cat) || cardCat.includes(cat);
-
-      if (matchesQuery && matchesCat) {
-        card.style.display = 'flex';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
+      return matchesQuery && matchesCat;
     });
 
     const noRes = document.getElementById('noticias-no-results');
     if (noRes) {
-      noRes.style.display = visibleCount === 0 ? 'block' : 'none';
+      noRes.style.display = matches.length === 0 ? 'block' : 'none';
     }
   }
 
@@ -6336,5 +6264,6 @@
   });
 </script>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

@@ -1209,7 +1209,7 @@
             <div class="space-y-2.5 pt-1">
               <button type="button" 
                       id="detailFullBtn" 
-                      @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) populateModalPerfilEgresado(window.currentSelectedEgresado);" 
+                      @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) { populateModalPerfilEgresado(window.currentSelectedEgresado); loadSeguimientosEgresado(window.currentSelectedEgresado.id); }"
                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#39A900] to-[#2e8b00] hover:from-[#2e8b00] hover:to-[#247000] text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-[#39A900]/25 cursor-pointer">
                 <span>Ver Perfil Completo</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>

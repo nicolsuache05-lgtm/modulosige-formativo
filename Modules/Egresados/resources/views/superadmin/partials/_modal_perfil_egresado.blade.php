@@ -127,33 +127,16 @@
                     <span class="text-[10px] text-[#39A900] font-bold">Bitácora Oficial</span>
                 </div>
                 
-                <div class="relative border-l-2 border-[#39A900]/30 ml-3 space-y-6 pb-2">
-                    <!-- Hito 1 -->
-                    <div class="relative pl-6">
-                        <div class="absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-[#39A900] rounded-full"></div>
-                        <div>
-                            <span class="text-xs font-bold text-[#39A900]">12 Agosto 2026</span>
-                            <h5 class="font-bold text-[#00131E] mt-0.5 text-sm">Contacto Telefónico</h5>
-                            <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-                                El egresado confirma que sigue laborando en su sector formativo y solicita información sobre especializaciones tecnológicas del centro.
-                            </p>
-                            <span class="text-[10px] text-gray-400 mt-1.5 block">Registrado por: Super Admin SIGE</span>
-                        </div>
-                    </div>
-
-                    <!-- Hito 2 -->
-                    <div class="relative pl-6">
-                        <div class="absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-[#001A29] rounded-full"></div>
-                        <div>
-                            <span class="text-xs font-bold text-[#001A29]">15 Mayo 2026</span>
-                            <h5 class="font-bold text-[#00131E] mt-0.5 text-sm">Encuesta de Graduación</h5>
-                            <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-                                Diligenció encuesta de satisfacción de egresados, calificando con 5/5 la calidad de formación recibida en el CEFA.
-                            </p>
-                            <span class="text-[10px] text-gray-400 mt-1.5 block">Registrado por: Sistema Automático SIGE</span>
-                        </div>
-                    </div>
+                <div id="modalSeguimientosLoading" class="hidden text-xs text-gray-500 py-4">
+                    Cargando historial de seguimientos...
                 </div>
+                <div id="modalSeguimientosEmpty" class="hidden text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-xl p-4">
+                    Este egresado aún no tiene seguimientos registrados.
+                </div>
+                <div id="modalSeguimientosError" class="hidden text-xs text-red-700 bg-red-50 border border-red-100 rounded-xl p-4">
+                    No fue posible cargar el historial de seguimientos.
+                </div>
+                <div id="modalSeguimientosTimeline" class="hidden relative border-l-2 border-[#39A900]/30 ml-3 space-y-6 pb-2"></div>
             </div>
 
         </div>
@@ -186,6 +169,98 @@
 </div>
 
 <script>
+    const seguimientoHistoryUrlTemplate = @json(
+        (request()->is('*instructor*') || (Auth::check() && Auth::user()->hasRole('instructor')))
+            ? route('egresados.instructor.seguimiento.historial', ['id' => '__ID__'])
+            : route('egresados.superadmin.seguimiento.historial', ['id' => '__ID__'])
+    );
+
+    async function loadSeguimientosEgresado(apprenticeId) {
+        const loading = document.getElementById('modalSeguimientosLoading');
+        const empty = document.getElementById('modalSeguimientosEmpty');
+        const error = document.getElementById('modalSeguimientosError');
+        const timeline = document.getElementById('modalSeguimientosTimeline');
+        if (!loading || !empty || !error || !timeline) return;
+
+        loading.classList.remove('hidden');
+        empty.classList.add('hidden');
+        error.classList.add('hidden');
+        timeline.classList.add('hidden');
+        timeline.replaceChildren();
+
+        try {
+            const url = seguimientoHistoryUrlTemplate.replace('__ID__', encodeURIComponent(apprenticeId));
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            const result = await response.json();
+            if (!Array.isArray(result.data)) throw new Error('Respuesta de historial inválida');
+
+            loading.classList.add('hidden');
+            if (!result.data.length) {
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            result.data.forEach(function(item) {
+                const entry = document.createElement('div');
+                entry.className = 'relative pl-6';
+
+                const marker = document.createElement('div');
+                marker.className = 'absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-[#39A900] rounded-full';
+                entry.appendChild(marker);
+
+                const content = document.createElement('div');
+                const date = document.createElement('span');
+                date.className = 'text-xs font-bold text-[#39A900]';
+                date.textContent = item.fecha || '';
+                content.appendChild(date);
+
+                const title = document.createElement('h5');
+                title.className = 'font-bold text-[#00131E] mt-0.5 text-sm';
+                title.textContent = item.tipo_contacto || 'Seguimiento';
+                content.appendChild(title);
+
+                if (item.estado_laboral) {
+                    const status = document.createElement('p');
+                    status.className = 'text-xs text-gray-600 mt-1';
+                    status.textContent = 'Estado laboral: ' + item.estado_laboral;
+                    content.appendChild(status);
+                }
+
+                if (item.empresa_actual) {
+                    const company = document.createElement('p');
+                    company.className = 'text-xs text-gray-600 mt-1';
+                    company.textContent = 'Empresa / Ocupación: ' + item.empresa_actual;
+                    content.appendChild(company);
+                }
+
+                const observations = document.createElement('p');
+                observations.className = 'text-xs text-gray-600 mt-1 leading-relaxed whitespace-pre-line';
+                observations.textContent = item.observaciones || '';
+                content.appendChild(observations);
+
+                const registeredBy = document.createElement('span');
+                registeredBy.className = 'text-[10px] text-gray-400 mt-1.5 block';
+                registeredBy.textContent = 'Registrado por: ' + (item.registrado_por || 'Usuario no disponible') +
+                    (item.registrado_el ? ' · ' + item.registrado_el : '');
+                content.appendChild(registeredBy);
+
+                entry.appendChild(content);
+                timeline.appendChild(entry);
+            });
+
+            timeline.classList.remove('hidden');
+        } catch (loadError) {
+            loading.classList.add('hidden');
+            error.classList.remove('hidden');
+            console.error('Error al cargar el historial de seguimientos:', loadError);
+        }
+    }
+
     /**
      * Rellena todos los campos de la ventana flotante de perfil de egresado
      */

@@ -551,10 +551,7 @@
         const formatFilter = (document.getElementById('filterFormato')?.value || '').toLowerCase();
         const textFilter = (document.getElementById('filterText')?.value || '').toLowerCase();
 
-        const rows = document.querySelectorAll('#reportesTable tbody tr.report-row');
-        let firstVisible = null;
-
-        rows.forEach(row => {
+        const matchingRows = window.filterRecordTable('reportesTable', function(row) {
             const rowProg = (row.getAttribute('data-program') || '').toLowerCase();
             const rowTitle = (row.getAttribute('data-title') || '').toLowerCase();
             const rowType = (row.getAttribute('data-type') || '').toLowerCase();
@@ -565,15 +562,11 @@
             const matchFormat = !formatFilter || rowFormat.includes(formatFilter);
             const matchText = !textFilter || rowTitle.includes(textFilter) || rowProg.includes(textFilter);
 
-            if (matchProg && matchTipo && matchFormat && matchText) {
-                row.style.display = '';
-                if (!firstVisible) firstVisible = row;
-            } else {
-                row.style.display = 'none';
-            }
+            return matchProg && matchTipo && matchFormat && matchText;
         });
 
         // Actualizar automáticamente el panel lateral seleccionando el primer reporte visible
+        const firstVisible = matchingRows[0] || null;
         if (firstVisible) {
             firstVisible.click();
         }
@@ -1049,5 +1042,6 @@
     });
 </script>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

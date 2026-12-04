@@ -673,23 +673,17 @@
         const query = (document.getElementById('eventSearchInput')?.value || '').toLowerCase();
         const statusFilter = document.getElementById('eventStatusFilter')?.value || '';
         const typeFilter = (document.getElementById('eventTypeFilter')?.value || '').toLowerCase();
-        const rows = document.querySelectorAll('#eventosTable tbody tr.event-row');
-
-        rows.forEach(row => {
+        window.filterRecordTable('eventosTable', function(row) {
             const id = (row.getAttribute('data-id') || '').toLowerCase();
             const title = (row.getAttribute('data-title') || '').toLowerCase();
             const type = (row.getAttribute('data-type') || '').toLowerCase();
-            const status = row.getAttribute('data-status') || '';
+            const status = (row.getAttribute('data-status') || '').toLowerCase();
 
             const matchesQuery = !query || id.includes(query) || title.includes(query) || type.includes(query);
-            const matchesStatus = !statusFilter || status === statusFilter;
+            const matchesStatus = !statusFilter || status.includes(statusFilter.toLowerCase());
             const matchesType = !typeFilter || type.includes(typeFilter);
 
-            if (matchesQuery && matchesStatus && matchesType) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            return matchesQuery && matchesStatus && matchesType;
         });
     }
 
@@ -702,5 +696,6 @@
     });
 </script>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

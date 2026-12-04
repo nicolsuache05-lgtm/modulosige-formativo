@@ -360,7 +360,7 @@
                 </div>
 
                 <div class="overflow-x-auto flex-1">
-                    <table class="w-full text-left border-collapse text-xs">
+                    <table class="w-full text-left border-collapse text-xs" id="adminReportesTable" data-record-pagination="admin-reporte-row">
                         <thead>
                             <tr class="bg-gray-50/80 border-b border-gray-100 text-[10px] font-extrabold text-gray-500 uppercase tracking-wider">
                                 <th class="py-3.5 px-5">Reporte & Tipo</th>
@@ -390,7 +390,7 @@
                                     $barWidth = min(100, max(10, $cleanRate)) . '%';
                                     $itemDataJson = htmlspecialchars(json_encode($itemData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
                                 @endphp
-                                <tr class="hover:bg-emerald-50/30 transition duration-150">
+                                <tr class="admin-reporte-row hover:bg-emerald-50/30 transition duration-150">
                                     <!-- Reporte & Tipo -->
                                     <td class="py-3.5 px-5">
                                         <div class="flex items-center gap-3">
@@ -532,11 +532,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block font-bold text-gray-700 uppercase tracking-wider text-[10px] mb-1">Fecha Inicio</label>
-                        <input type="date" name="period_start" value="{{ date('Y-01-01') }}" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#39A900]">
+                        <input type="date" name="period_start" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#39A900]">
                     </div>
                     <div>
                         <label class="block font-bold text-gray-700 uppercase tracking-wider text-[10px] mb-1">Fecha Fin</label>
-                        <input type="date" name="period_end" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#39A900]">
+                        <input type="date" name="period_end" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#39A900]">
                     </div>
                 </div>
 
@@ -860,5 +860,6 @@
             });
         });
     </script>
+    @include('egresados::partials._record_pagination')
 </body>
 </html>

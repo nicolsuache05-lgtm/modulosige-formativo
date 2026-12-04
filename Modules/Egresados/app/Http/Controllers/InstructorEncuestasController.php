@@ -18,6 +18,7 @@ class InstructorEncuestasController extends Controller
         $totalEnviadas = 0;
         $totalPendientes = 0;
         $totalRespondidas = 0;
+        $totalCerradas = count(array_filter($encuestas, fn($encuesta) => strtoupper($encuesta['status'] ?? '') === 'CERRADA'));
 
         foreach ($encuestas as $e) {
             $totalEnviadas += (int)($e['enviadas'] ?? 0);
@@ -52,6 +53,7 @@ class InstructorEncuestasController extends Controller
             'totalEnviadas',
             'totalPendientes',
             'totalRespondidas',
+            'totalCerradas',
             'tasaRespuestaGeneral'
         ));
     }
@@ -65,7 +67,7 @@ class InstructorEncuestasController extends Controller
             'titulo' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
             'publico_objetivo' => 'required|string|max:200',
-            'fecha_cierre' => 'required|date',
+            'fecha_cierre' => 'required|date|after_or_equal:today',
             'estructura_preguntas' => 'nullable|string',
         ], [
             'titulo.required' => 'El título de la encuesta es obligatorio.',

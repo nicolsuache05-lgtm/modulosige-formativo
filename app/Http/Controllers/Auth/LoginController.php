@@ -64,9 +64,39 @@ class LoginController extends Controller
             }
         }
 
+        if (!$user) {
+            $user = User::onlyTrashed()
+                ->where(function ($query) use ($loginInput, $person) {
+                    $query->where('email', $loginInput)
+                        ->orWhere('nickname', $loginInput);
+                    if ($person) {
+                        $query->orWhere('person_id', $person->id);
+                    }
+                })
+                ->first();
+        }
+
         if ($user && !$person) {
             $person = SigeAuthController::resolvePersonForUser($user);
         }
+
+        $hasActiveApprentice = false;
+        $hasInactiveApprentice = false;
+        if ($person) {
+            $inactiveStatuses = ['CANCELADO', 'RETIRO VOLUNTARIO'];
+            $hasActiveApprentice = \Modules\SICA\Entities\Apprentice::where('person_id', $person->id)
+                ->whereNotIn('apprentice_status', $inactiveStatuses)
+                ->exists();
+            $hasInactiveApprentice = \Modules\SICA\Entities\Apprentice::withTrashed()
+                ->where('person_id', $person->id)
+                ->where(function ($query) use ($inactiveStatuses) {
+                    $query->whereNotNull('deleted_at')
+                        ->orWhereIn('apprentice_status', $inactiveStatuses);
+                })
+                ->exists();
+        }
+        $isInactiveAccount = ($user && $user->trashed())
+            || (!$hasActiveApprentice && $hasInactiveApprentice);
 
         // 3. Validar si autentica: por Hash o por documento como contraseña
         $docFallback = !empty($cleanDoc) && strlen($cleanDoc) >= 5 ? $cleanDoc : null;
@@ -90,6 +120,12 @@ class LoginController extends Controller
         }
 
         if ($canAuthenticate) {
+            if ($isInactiveAccount) {
+                return back()
+                    ->withInput($request->only('email', 'remember', 'redirect'))
+                    ->with('inactive_account', 'Tu cuenta está inactiva. Para solicitar su activación, comunícate con coordinación.');
+            }
+
             // Validar si el egresado tiene una solicitud pendiente de aprobación institucional
             $docCheck = $person ? (string)$person->document_number : $cleanDoc;
             if (\Modules\Egresados\Http\Controllers\EgresadosController::isSolicitudPendiente($user ? $user->id : 0, $docCheck)) {

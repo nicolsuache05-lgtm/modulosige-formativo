@@ -16,24 +16,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
                 <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Estado</label>
-                <select id="surveyStatusFilter" onchange="filterSurveysTable()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
-                    <option value="">Todos los estados</option>
-                    <option value="ACTIVA">Activas</option>
-                    <option value="CERRADA">Cerradas</option>
-                    <option value="BORRADOR">Borrador</option>
-                </select>
+                <input type="text" id="surveyStatusFilter" oninput="filterSurveysTable()" placeholder="Escribe un estado..."
+                       class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
             </div>
 
             <div>
                 <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Público Objetivo</label>
-                <select id="surveyTargetFilter" onchange="filterSurveysTable()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
-                    <option value="">Todos los públicos</option>
-                    <option value="Todos los Egresados">Todos los Egresados (General)</option>
-                    <option value="Ficha">Por Ficha Específica</option>
-                    <option value="ADSO">Egresados ADSO / Software</option>
-                    <option value="Agroempresarial">Gestión Agroempresarial</option>
-                    <option value="Ganadera">Producción Ganadera</option>
-                </select>
+                <input type="text" id="surveyTargetFilter" oninput="filterSurveysTable()" placeholder="Escribe un público objetivo..."
+                       class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
             </div>
 
             <div>
@@ -72,7 +62,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs" id="encuestasTable">
+            <table class="w-full text-left text-xs" id="encuestasTable" data-record-pagination="encuesta-row">
                 <thead class="bg-gray-50/80 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                     <tr>
                         <th class="py-3.5 px-4">ID</th>

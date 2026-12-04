@@ -595,9 +595,9 @@
       </div>
 
       <!-- 3. Listado de Noticias en Grilla Elegante con Imagen -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div id="noticias-superadmin-list" data-record-pagination-list class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           @forelse($noticias as $item)
-              <div class="news-card">
+              <div class="news-card" data-record-pagination-item>
                   <!-- Portada de la Noticia -->
                   @if(!empty($item['image']))
                       <div class="news-card-img-wrap">
@@ -794,7 +794,7 @@
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                             Límite / Vigencia
                         </label>
-                        <input type="date" name="fecha_vigencia" 
+                        <input type="date" name="fecha_vigencia" min="{{ date('Y-m-d') }}"
                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         <span class="text-[10px] text-gray-400">Caduca automáticamente en esta fecha.</span>
                     </div>
@@ -1038,7 +1038,10 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Vigencia / Fecha Límite</label>
-                        <input type="text" name="fecha_vigencia" x-model="noticiaActiva.fecha_vigencia" placeholder="DD/MM/AAAA o AAAA-MM-DD" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                        <input type="date" name="fecha_vigencia" min="{{ date('Y-m-d') }}"
+                               :value="noticiaActiva.fecha_vigencia && noticiaActiva.fecha_vigencia.includes('/') ? noticiaActiva.fecha_vigencia.split('/').reverse().join('-') : noticiaActiva.fecha_vigencia"
+                               @input="noticiaActiva.fecha_vigencia = $event.target.value"
+                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         <span class="text-[10px] text-gray-400">Fecha límite de vigencia.</span>
                     </div>
                 </div>
@@ -1225,5 +1228,6 @@
 <!-- Modal de Alertas y Notificaciones Institucionales -->
 @include('egresados::superadmin.partials._modal_alertas')
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

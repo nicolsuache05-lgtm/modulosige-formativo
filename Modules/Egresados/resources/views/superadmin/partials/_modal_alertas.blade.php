@@ -9,8 +9,21 @@
     $lowerMsg = strtolower($successMsg);
 
     // Si es un saludo de bienvenida o inicio de sesion, no debe disparar modal de alerta
-    if (str_contains($lowerMsg, 'bienvenid') || str_contains($lowerMsg, 'sesion') || str_contains($lowerMsg, 'sesión') || str_contains($lowerMsg, 'iniciado')) {
+    $isLoginWelcome = $hasSuccess && str_contains($lowerMsg, 'bienvenid') && Auth::check();
+    if (!$isLoginWelcome && (str_contains($lowerMsg, 'bienvenid') || str_contains($lowerMsg, 'sesion') || str_contains($lowerMsg, 'sesión') || str_contains($lowerMsg, 'iniciado'))) {
         $hasSuccess = false;
+    }
+    if ($isLoginWelcome) {
+        $loginUser = Auth::user();
+        $loginUserRoles = $loginUser->roles;
+        $isSuperadminWelcome = str_contains($lowerMsg, 'administrador')
+            || $loginUser->hasSuperAdmin()
+            || $loginUserRoles->contains('slug', 'egresados.admin')
+            || $loginUserRoles->contains('slug', 'superadmin');
+        $isInstructorWelcome = !$isSuperadminWelcome && (
+            str_contains($lowerMsg, 'instructor')
+            || $loginUserRoles->contains(fn ($role) => str_contains($role->slug, 'instructor') || str_contains($role->slug, 'trainer'))
+        );
     }
     $isInvitacion = str_contains($lowerMsg, 'invitaci');
     $isNoticia = str_contains($lowerMsg, 'noticia') || str_contains($lowerMsg, 'comunicado');
@@ -31,7 +44,25 @@
     $isSolicitudRechazada = str_contains($lowerMsg, 'solicitud') && str_contains($lowerMsg, 'rechazad');
 
     // Título dinámico inteligente
-    if ($isInvitacion) {
+    if ($isLoginWelcome && $isSuperadminWelcome) {
+        $successTitle = '¡Bienvenidos al Panel de Administración!';
+        $successMsg = 'Te damos la bienvenida al panel de administración del Sistema de Información y Gestión de Egresados del CEFA La Angostura. Desde aquí puedes gestionar egresados, instructores y servicios institucionales.';
+        $badgeText = 'Sesión institucional activa y herramientas de administración disponibles';
+        $tagIcon = 'fa-user-shield';
+        $tagLabel = 'PANEL SUPERADMINISTRADOR · SIGE ERP';
+    } elseif ($isLoginWelcome && $isInstructorWelcome) {
+        $successTitle = '¡Bienvenidos al Panel de Instructor!';
+        $successMsg = 'Te damos la bienvenida al panel de seguimiento de egresados del CEFA La Angostura. Desde aquí puedes gestionar el acompañamiento, las encuestas y las actividades institucionales.';
+        $badgeText = 'Sesión institucional activa y herramientas para instructores disponibles';
+        $tagIcon = 'fa-chalkboard-user';
+        $tagLabel = 'PANEL DE INSTRUCTOR · SIGE ERP';
+    } elseif ($isLoginWelcome) {
+        $successTitle = '¡Bienvenidos a SIGE!';
+        $successMsg = 'Tu sesión institucional está activa y la plataforma está disponible para ti.';
+        $badgeText = 'Sesión institucional activa y plataforma disponible';
+        $tagIcon = 'fa-graduation-cap';
+        $tagLabel = 'SISTEMA INSTITUCIONAL · SIGE ERP';
+    } elseif ($isInvitacion) {
         $successTitle = '¡Invitación Enviada Correctamente!';
         $badgeText = 'Invitación y enlace de registro enviados a los egresados';
         $tagIcon = 'fa-paper-plane';
@@ -811,6 +842,50 @@
         const documento = card?.dataset?.solDocumento || '';
         const docTxt = documento ? ' (Doc. ' + documento + ')' : '';
         const isReject = action === 'rechazar';
+        const showApprovalBanner = function() {
+            const content = document.querySelector('.content');
+            if (!content) {
+                window.showSuccessAlert(
+                    '¡Registro Aprobado Correctamente!',
+                    'El registro de ' + nombre + ' fue aprobado y ya puede ingresar al portal SIGE.'
+                );
+                return;
+            }
+
+            const alert = document.createElement('div');
+            alert.setAttribute('role', 'status');
+            alert.style.cssText = 'background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:16px 18px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(6,95,70,.06);';
+
+            const message = document.createElement('span');
+            message.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#059669;margin-right:8px"></i>';
+            message.appendChild(document.createTextNode(
+                '¡El registro del egresado "' + nombre + '" fue confirmado exitosamente! Ya puede ingresar al portal SIGE.'
+            ));
+
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.setAttribute('aria-label', 'Cerrar aviso');
+            closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            closeButton.style.cssText = 'border:0;background:transparent;color:#047857;font-size:16px;cursor:pointer;padding:4px 6px;';
+
+            alert.appendChild(message);
+            alert.appendChild(closeButton);
+            content.insertBefore(alert, content.firstChild);
+
+            if (card) card.remove();
+            const requestSection = content.querySelector('.solicitudes-pendientes-banner');
+            if (requestSection && !requestSection.querySelector('[id^="sol-card-"]')) {
+                requestSection.remove();
+            }
+
+            let refreshTimer;
+            const refresh = function() {
+                window.clearTimeout(refreshTimer);
+                window.location.reload();
+            };
+            closeButton.addEventListener('click', refresh);
+            refreshTimer = window.setTimeout(refresh, 7500);
+        };
 
         window.showConfirmModal({
             variant: isReject ? 'reject' : 'approve',
@@ -841,21 +916,18 @@
                 })
                 .then(function(data) {
                     window.closeConfirmModal();
-                    if (card) {
-                        card.style.transition = 'all 0.25s ease';
-                        card.style.opacity = '0.45';
+                    if (!isReject) {
+                        showApprovalBanner();
+                        return;
                     }
+
                     window.showSuccessAlert(
-                        isReject ? '¡Solicitud Rechazada Correctamente!' : '¡Registro Aprobado Correctamente!',
-                        data.message || (isReject
-                            ? 'La solicitud de ' + nombre + ' fue rechazada correctamente.'
-                            : 'El registro de ' + nombre + ' fue aprobado y ya puede ingresar al portal SIGE.'),
-                        isReject
-                            ? 'Solicitud marcada como rechazada en el sistema'
-                            : 'Egresado validado y habilitado en el portal SIGE',
+                        '¡Solicitud Rechazada Correctamente!',
+                        data.message || 'La solicitud de ' + nombre + ' fue rechazada correctamente.',
+                        'Solicitud marcada como rechazada en el sistema',
                         {
-                            tag: isReject ? 'GESTIÓN DE SOLICITUDES · SIGE ERP' : 'APROBACIÓN DE REGISTRO · SIGE ERP',
-                            icon: isReject ? 'fa-user-xmark' : 'fa-user-check',
+                            tag: 'GESTIÓN DE SOLICITUDES · SIGE ERP',
+                            icon: 'fa-user-xmark',
                             onClose: function() { window.location.reload(); }
                         }
                     );

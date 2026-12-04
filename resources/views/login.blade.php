@@ -172,6 +172,61 @@
         .toggle-password:hover {
             color: var(--sena-green);
         }
+
+        .inactive-account-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 19, 30, 0.65);
+            backdrop-filter: blur(4px);
+        }
+
+        .inactive-account-dialog {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            text-align: center;
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .inactive-account-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            color: #e11d48;
+            font-size: 26px;
+            background: #fff1f2;
+            border-radius: 20px;
+        }
+
+        .inactive-account-email {
+            color: var(--sena-green-hover);
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .inactive-account-close {
+            padding: 11px 24px;
+            color: #fff;
+            font-weight: 700;
+            background: linear-gradient(135deg, #001A29 0%, #002D44 100%);
+            border: 0;
+            border-radius: 12px;
+        }
+
+        .inactive-account-close:hover {
+            background: linear-gradient(135deg, #39A900 0%, #2b8000 100%);
+        }
     </style>
 </head>
 <body>
@@ -316,6 +371,25 @@
         </div>
     </div>
 
+    @if(session('inactive_account'))
+        <div class="inactive-account-overlay" id="inactiveAccountModal" role="alertdialog" aria-modal="true" aria-labelledby="inactiveAccountTitle" aria-describedby="inactiveAccountMessage">
+            <div class="inactive-account-dialog">
+                <div class="inactive-account-icon" aria-hidden="true">
+                    <i class="fas fa-user-lock"></i>
+                </div>
+                <div class="text-uppercase fw-bold small text-danger mb-2">Aviso de acceso · SENA Empresa</div>
+                <h2 class="h4 fw-bold text-dark mb-2" id="inactiveAccountTitle">Cuenta inactiva</h2>
+                <p class="text-secondary mb-2" id="inactiveAccountMessage">{{ session('inactive_account') }}</p>
+                <p class="text-secondary mb-4">
+                    Escríbenos a
+                    <a class="inactive-account-email" href="mailto:angostura@sena.edu.co?subject=Solicitud%20de%20activaci%C3%B3n%20de%20cuenta">angostura@sena.edu.co</a>
+                    para recibir ayuda.
+                </p>
+                <button type="button" class="inactive-account-close" id="closeInactiveAccountModal" autofocus>Entendido</button>
+            </div>
+        </div>
+    @endif
+
     <!-- Toggle Password Script & Demo Helper -->
     <script>
         document.getElementById('togglePassword').addEventListener('click', function () {
@@ -329,6 +403,27 @@
         function fillDemo(username, password) {
             document.getElementById('email').value = username;
             document.getElementById('password').value = password;
+        }
+
+        const inactiveAccountModal = document.getElementById('inactiveAccountModal');
+        if (inactiveAccountModal) {
+            const closeInactiveAccountModal = function () {
+                inactiveAccountModal.remove();
+                document.body.style.overflow = '';
+            };
+
+            document.body.style.overflow = 'hidden';
+            document.getElementById('closeInactiveAccountModal').addEventListener('click', closeInactiveAccountModal);
+            inactiveAccountModal.addEventListener('click', function (event) {
+                if (event.target === inactiveAccountModal) {
+                    closeInactiveAccountModal();
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeInactiveAccountModal();
+                }
+            });
         }
     </script>
 </body>

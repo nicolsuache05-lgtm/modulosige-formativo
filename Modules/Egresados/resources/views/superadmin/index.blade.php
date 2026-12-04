@@ -1260,7 +1260,7 @@
           <!-- Botones de Acción -->
           <button type="button" 
               id="detailFullBtn" 
-              @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) populateModalPerfilEgresado(window.currentSelectedEgresado);" 
+              @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) { populateModalPerfilEgresado(window.currentSelectedEgresado); loadSeguimientosEgresado(window.currentSelectedEgresado.id); }"
               class="btn-cta-detail cursor-pointer">
             <span>Ver Perfil Completo</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>

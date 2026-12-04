@@ -866,9 +866,9 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
+          <div id="solicitudes-pendientes-superadmin" data-record-pagination-list style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
             @foreach($solicitudesPendientes as $sol)
-              <div id="sol-card-{{ $sol['id'] }}" data-sol-nombre="{{ $sol['nombre'] ?? 'Egresado' }}" data-sol-documento="{{ $sol['documento'] ?? '' }}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:all 0.2s ease;">
+              <div id="sol-card-{{ $sol['id'] }}" data-record-pagination-item data-sol-nombre="{{ $sol['nombre'] ?? 'Egresado' }}" data-sol-documento="{{ $sol['documento'] ?? '' }}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:all 0.2s ease;">
                 <div>
                   <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:8px;">
                     <div style="display:flex; align-items:center; gap:10px;">
@@ -1532,5 +1532,6 @@
   });
 </script>
 @include('egresados::superadmin.partials._modal_alertas')
+@include('egresados::partials._record_pagination')
 </body>
 </html>

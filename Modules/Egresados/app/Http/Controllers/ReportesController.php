@@ -58,17 +58,17 @@ class ReportesController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nombre_reporte' => 'required|string|max:150',
-            'tipo_reporte' => 'required|string|max:150',
+            'nombre_reporte' => 'required|string',
+            'tipo_reporte' => 'required|string',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
-            'fecha_inicio' => 'nullable|date',
-            'fecha_fin' => 'nullable|date',
+            'fecha_inicio' => 'nullable|date|after_or_equal:today',
+            'fecha_fin' => 'nullable|date|after_or_equal:today|after_or_equal:fecha_inicio',
             'formato_exportacion' => 'required|string|in:EXCEL,PDF',
             'columnas' => 'nullable|array',
         ], [
             'nombre_reporte.required' => 'El nombre del reporte es obligatorio.',
-            'tipo_reporte.required' => 'Debe indicar el tipo de reporte u origen de datos.',
+            'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
 

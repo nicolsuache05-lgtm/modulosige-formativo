@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Egresados\app\Imports\EgresadosImport;
 use Modules\Egresados\app\Imports\InstructoresImport;
+use Modules\Egresados\Models\AsignacionSeguimientoEgresado;
+use Modules\Egresados\Models\SeguimientoEgresado;
 
 class EgresadosController extends Controller
 {
@@ -779,7 +781,7 @@ class EgresadosController extends Controller
             $status = strtoupper(trim($n['status'] ?? 'PUBLICADA'));
             return !in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA']);
         }));
-        $noticiaDestacada = !empty($noticiasPublicadas) ? $noticiasPublicadas[0] : ($todasNoticias[0] ?? null);
+        $noticiaDestacada = $noticiasPublicadas[0] ?? null;
 
         $todosEventos = \Modules\Egresados\Http\Controllers\EventosController::getAllEventos();
         $eventosVisibles = array_values(array_filter($todosEventos, function ($e) {
@@ -945,6 +947,29 @@ class EgresadosController extends Controller
             'evaluaciones',
             'availableCourses'
         ));
+    }
+
+    public function storeInstructorSeguimiento(Request $request)
+    {
+        $validated = $request->validate([
+            'instructor_id' => 'required|integer|exists:users,id',
+            'course_id' => 'required|integer|exists:courses,id',
+            'tipo_seguimiento' => 'required|string|max:100',
+            'observaciones' => 'nullable|string|max:4000',
+        ]);
+
+        AsignacionSeguimientoEgresado::create([
+            'instructor_id' => $validated['instructor_id'],
+            'course_id' => $validated['course_id'],
+            'assigned_by' => Auth::id(),
+            'follow_up_type' => $validated['tipo_seguimiento'],
+            'observations' => $validated['observaciones'] ?? null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'El seguimiento quedó asignado al instructor.',
+        ]);
     }
 
     /**
@@ -1659,9 +1684,6 @@ class EgresadosController extends Controller
             $status = strtoupper(trim($n['status'] ?? 'PUBLICADA'));
             return !in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA']);
         }));
-        if (empty($noticiasPublicadas)) {
-            $noticiasPublicadas = $todasNoticias;
-        }
         $noticiasRecientes = array_slice($noticiasPublicadas, 0, 3);
 
         return view('egresados::egresados.dashboard', compact(
@@ -2635,7 +2657,37 @@ class EgresadosController extends Controller
             }
         }
 
-        return view('egresados::superadmin.perfil', compact('apprentice'));
+        $seguimientos = SeguimientoEgresado::with('user')
+            ->where('apprentice_id', $apprentice->id)
+            ->orderByDesc('contacted_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('egresados::superadmin.perfil', compact('apprentice', 'seguimientos'));
+    }
+
+    public function historialSeguimientos($id)
+    {
+        Apprentice::withTrashed()->findOrFail($id);
+
+        $seguimientos = SeguimientoEgresado::with('user')
+            ->where('apprentice_id', $id)
+            ->orderByDesc('contacted_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (SeguimientoEgresado $seguimiento) {
+                return [
+                    'fecha' => $seguimiento->contacted_at->format('d/m/Y'),
+                    'tipo_contacto' => $seguimiento->contact_channel_label,
+                    'estado_laboral' => $seguimiento->employment_status_label,
+                    'empresa_actual' => $seguimiento->company_or_occupation,
+                    'observaciones' => $seguimiento->observations,
+                    'registrado_por' => $seguimiento->registered_by_name,
+                    'registrado_el' => $seguimiento->created_at->format('d/m/Y H:i'),
+                ];
+            });
+
+        return response()->json(['data' => $seguimientos]);
     }
 
     /**
@@ -2646,12 +2698,13 @@ class EgresadosController extends Controller
         $request->validate([
             'egresado_id'          => 'required|integer|exists:apprentices,id',
             'tipo_contacto'        => 'required|string|max:100',
-            'fecha'                => 'required|date',
+            'fecha'                => 'required|date|after_or_equal:today',
             'observaciones'        => 'required|string|max:4000',
             'nuevo_estado_laboral' => 'nullable|string|max:100',
+            'empresa_actual'       => 'nullable|string|max:255',
         ], [
             'egresado_id.required'   => 'El identificador del egresado es obligatorio.',
-            'tipo_contacto.required' => 'Debe seleccionar el canal o tipo de contacto.',
+            'tipo_contacto.required' => 'Debe escribir el canal o tipo de contacto.',
             'fecha.required'         => 'La fecha de contacto es obligatoria.',
             'observaciones.required' => 'Las observaciones del seguimiento son requeridas.',
         ]);
@@ -2691,27 +2744,25 @@ class EgresadosController extends Controller
                 $observaciones = $headerQ . "\n\nObservaciones adicionales:\n" . $observaciones;
             }
 
-            // Actualizar estado laboral del aprendiz si aplica
             $estado = $request->input('nuevo_estado_laboral');
-            if (!empty($estado)) {
-                $apprentice = Apprentice::find($request->egresado_id);
-                if ($apprentice) {
+            DB::transaction(function () use ($request, $estado, $observaciones) {
+                $estadosLaboralesConocidos = ['EMPLEADO', 'INDEPENDIENTE', 'EN FORMACION', 'DESEMPLEADO', 'ESTUDIANDO'];
+                if ($estado !== null && in_array(strtoupper(trim($estado)), $estadosLaboralesConocidos, true)) {
+                    $apprentice = Apprentice::withTrashed()->findOrFail($request->egresado_id);
                     $apprentice->apprentice_status = self::normalizeApprenticeStatus($estado);
                     $apprentice->save();
                 }
-            }
 
-            // Almacenar en sesión para trazabilidad inmediata
-            $historial = session('seguimientos_realizados_list', []);
-            $historial[] = [
-                'id' => uniqid(),
-                'egresado_id' => $request->egresado_id,
-                'fecha' => $request->fecha,
-                'tipo_contacto' => $request->tipo_contacto,
-                'resumen' => $observaciones,
-                'registrado_el' => now()->format('d/m/Y H:i'),
-            ];
-            session(['seguimientos_realizados_list' => $historial]);
+                SeguimientoEgresado::create([
+                    'apprentice_id' => $request->egresado_id,
+                    'user_id' => Auth::id(),
+                    'contact_channel' => $request->tipo_contacto,
+                    'contacted_at' => $request->fecha,
+                    'employment_status' => $estado,
+                    'company_or_occupation' => $request->input('empresa_actual'),
+                    'observations' => $observaciones,
+                ]);
+            });
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([

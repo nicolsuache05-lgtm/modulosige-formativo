@@ -76,11 +76,53 @@
     <div x-show="confirmarEnvio" 
          style="display: none;" 
          x-data="{
+             searchUrl: @js(route('egresados.superadmin.eventos.egresados.buscar', [], false)),
              tipoDestinatario: 'especifico',
              filtroPrograma: '',
              busquedaEgresado: '',
              selectedEgresados: [],
              egresadosDisponibles: {{ json_encode($egresadosList ?? []) }},
+             egresadosPagina: 1,
+             hayMasEgresados: {{ count($egresadosList ?? []) >= 20 ? 'true' : 'false' }},
+             cargandoEgresados: false,
+             errorBusquedaEgresados: '',
+             secuenciaBusqueda: 0,
+             async buscarEgresados(cargarMas = false) {
+                 const pagina = cargarMas ? this.egresadosPagina + 1 : 1;
+                 const secuencia = ++this.secuenciaBusqueda;
+                 this.cargandoEgresados = true;
+                 this.errorBusquedaEgresados = '';
+
+                 try {
+                     const url = new URL(this.searchUrl, window.location.origin);
+                     url.searchParams.set('search', this.busquedaEgresado.trim());
+                     url.searchParams.set('program', this.filtroPrograma.trim());
+                     url.searchParams.set('page', pagina);
+                     const response = await fetch(url, {
+                         credentials: 'same-origin',
+                         headers: { 'Accept': 'application/json' }
+                     });
+                     const data = await response.json().catch(() => ({}));
+                     if (!response.ok) {
+                         throw new Error(data.message || data.error || 'No fue posible buscar egresados. Inténtelo de nuevo.');
+                     }
+                     if (secuencia === this.secuenciaBusqueda) {
+                         this.egresadosDisponibles = cargarMas
+                             ? this.egresadosDisponibles.concat(data.results)
+                             : data.results;
+                         this.egresadosPagina = data.page;
+                         this.hayMasEgresados = data.has_more;
+                     }
+                 } catch (error) {
+                     if (secuencia === this.secuenciaBusqueda) {
+                         this.errorBusquedaEgresados = error.message || 'No fue posible buscar egresados.';
+                     }
+                 } finally {
+                     if (secuencia === this.secuenciaBusqueda) {
+                         this.cargandoEgresados = false;
+                     }
+                 }
+             },
              toggleAll() {
                  if (this.selectedEgresados.length === this.filteredEgresados.length) {
                      this.selectedEgresados = [];
@@ -91,14 +133,15 @@
              get filteredEgresados() {
                  let list = this.egresadosDisponibles || [];
                  if (this.filtroPrograma) {
-                     list = list.filter(e => (e.programa || '').toLowerCase().includes(this.filtroPrograma.toLowerCase()));
+                     list = list.filter(e => String(e.programa || '').toLowerCase().includes(this.filtroPrograma.toLowerCase()));
                  }
                  if (this.busquedaEgresado.trim()) {
-                     const q = this.busquedaEgresado.toLowerCase();
+                     const q = this.busquedaEgresado.trim().toLowerCase();
                      list = list.filter(e => 
-                         (e.nombre || '').toLowerCase().includes(q) || 
-                         (e.documento || '').toLowerCase().includes(q) ||
-                         (e.ficha || '').toLowerCase().includes(q)
+                         String(e.nombre || '').toLowerCase().includes(q) || 
+                         String(e.documento || '').toLowerCase().includes(q) ||
+                         String(e.correo || '').toLowerCase().includes(q) ||
+                         String(e.ficha || '').toLowerCase().includes(q)
                      );
                  }
                  return list;
@@ -141,6 +184,12 @@
                 
                 <form id="formEnviarInvitacion" action="{{ route('egresados.superadmin.eventos.invitar', ['id' => 'EVT-012']) }}" method="POST" class="space-y-4">
                     @csrf
+                    <datalist id="superadmin-event-invite-programs">
+                        <option value="">Todos los programas</option>
+                        @foreach($programsList ?? ['ADSO', 'Gestión Agroempresarial', 'Producción Ganadera', 'Producción Agrícola', 'Contabilización'] as $pName)
+                            <option value="{{ $pName }}">{{ $pName }}</option>
+                        @endforeach
+                    </datalist>
                     
                     <!-- Segmentación de Destinatarios -->
                     <div class="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs space-y-3">
@@ -186,12 +235,7 @@
                     <!-- Panel si elige 'Por Programa' -->
                     <div x-show="tipoDestinatario === 'programa'" x-cloak class="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs space-y-2">
                         <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Seleccionar Programa de Formación</label>
-                        <select name="filtro_programa" x-model="filtroPrograma" class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] outline-none">
-                            <option value="">-- Selecciona un programa --</option>
-                            @foreach($programsList ?? ['ADSO', 'Gestión Agroempresarial', 'Producción Ganadera', 'Producción Agrícola', 'Contabilización'] as $pName)
-                                <option value="{{ $pName }}">{{ $pName }}</option>
-                            @endforeach
-                        </select>
+                        <input type="text" name="filtro_programa" x-model="filtroPrograma" @input.debounce.300ms="buscarEgresados()" list="superadmin-event-invite-programs" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] outline-none">
                         <p class="text-[10.5px] text-gray-500 mt-1">Se enviará exclusivamente a los egresados registrados pertenecientes a este programa.</p>
                     </div>
 
@@ -210,17 +254,12 @@
                         <!-- Filtros del buscador de egresados -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="relative">
-                                <input type="text" x-model="busquedaEgresado" placeholder="Buscar por nombre o cédula..." 
+                                <input type="text" x-model="busquedaEgresado" @input.debounce.300ms="buscarEgresados()" placeholder="Buscar por nombre o cédula..." 
                                        class="w-full pl-8 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] outline-none">
                                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
                             </div>
                             <div>
-                                <select x-model="filtroPrograma" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none">
-                                    <option value="">Todos los programas</option>
-                                    @foreach($programsList ?? ['ADSO', 'Gestión Agroempresarial', 'Producción Ganadera'] as $pName)
-                                        <option value="{{ $pName }}">{{ $pName }}</option>
-                                    @endforeach
-                                </select>
+                                <input type="text" x-model="filtroPrograma" @input.debounce.300ms="buscarEgresados()" list="superadmin-event-invite-programs" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none">
                             </div>
                         </div>
 
@@ -237,6 +276,8 @@
 
                         <!-- Lista scrolleable de egresados -->
                         <div class="max-h-56 overflow-y-auto divide-y divide-gray-100 border border-gray-100 rounded-xl bg-gray-50/40">
+                            <div x-show="cargandoEgresados" class="p-4 text-center text-gray-500 text-xs">Buscando egresados...</div>
+                            <div x-show="errorBusquedaEgresados" x-text="errorBusquedaEgresados" class="p-4 text-center text-red-600 text-xs"></div>
                             <template x-for="egr in filteredEgresados" :key="egr.id">
                                 <label class="flex items-center gap-3 p-2.5 hover:bg-emerald-50/60 cursor-pointer transition text-xs">
                                     <input type="checkbox" name="egresados_ids[]" :value="egr.id" x-model="selectedEgresados" 
@@ -254,10 +295,16 @@
                                     </div>
                                 </label>
                             </template>
-                            <div x-show="filteredEgresados.length === 0" class="p-6 text-center text-gray-400 text-xs">
+                            <div x-show="!cargandoEgresados && !errorBusquedaEgresados && filteredEgresados.length === 0" class="p-6 text-center text-gray-400 text-xs">
                                 No se encontraron egresados con ese criterio de búsqueda.
                             </div>
                         </div>
+                        <button type="button"
+                                x-show="hayMasEgresados && !cargandoEgresados && !errorBusquedaEgresados"
+                                @click="buscarEgresados(true)"
+                                class="w-full py-2 text-xs font-bold text-[#166534] hover:text-[#39A900] transition">
+                            Cargar más egresados
+                        </button>
 
                     </div>
 

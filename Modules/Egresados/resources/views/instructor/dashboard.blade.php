@@ -1091,6 +1091,10 @@
         <i class="fa-solid fa-user-graduate"></i>
         <span>Egresados</span>
       </a>
+      <a href="#seguimientos-asignados">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Seguimientos asignados</span>
+      </a>
       <a href="{{ route('egresados.instructor.encuestas.index') }}">
         <i class="fa-solid fa-clipboard-question"></i>
         <span>Encuestas</span>
@@ -1194,9 +1198,9 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
+          <div id="solicitudes-pendientes-instructor" data-record-pagination-list style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
             @foreach($solicitudesPendientes as $sol)
-              <div id="sol-card-inst-{{ $sol['id'] }}" data-sol-nombre="{{ $sol['nombre'] ?? 'Egresado' }}" data-sol-documento="{{ $sol['documento'] ?? '' }}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:all 0.2s ease;">
+              <div id="sol-card-inst-{{ $sol['id'] }}" data-record-pagination-item data-sol-nombre="{{ $sol['nombre'] ?? 'Egresado' }}" data-sol-documento="{{ $sol['documento'] ?? '' }}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:all 0.2s ease;">
                 <div>
                   <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:8px;">
                     <div style="display:flex; align-items:center; gap:10px;">
@@ -1357,6 +1361,58 @@
         </div>
 
       </div>
+
+      <section id="seguimientos-asignados" class="panel" style="margin-bottom:24px; scroll-margin-top:24px;">
+        <div class="panel-head" style="margin-bottom:14px; padding-bottom:12px;">
+          <h3 class="panel-title" style="font-size:16px;">
+            <i class="fa-solid fa-list-check text-[#39A900]"></i>
+            <span>Seguimientos asignados</span>
+          </h3>
+          <span style="font-size:11px; font-weight:700; color:#166534; background:#eaf7ee; border:1px solid #bbf7d0; border-radius:999px; padding:4px 10px;">
+            {{ $seguimientosAsignados->count() }} asignado{{ $seguimientosAsignados->count() === 1 ? '' : 's' }}
+          </span>
+        </div>
+
+        @if($seguimientosAsignados->isEmpty())
+          <div style="padding:24px 16px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:14px;">
+            <i class="fa-regular fa-folder-open" style="font-size:24px; color:#94a3b8; margin-bottom:8px;"></i>
+            <p style="margin:0; font-size:13px; font-weight:600;">Todavía no tienes seguimientos asignados.</p>
+            <p style="margin:4px 0 0; font-size:11px;">Cuando el administrador te asigne una ficha, aparecerá aquí.</p>
+          </div>
+        @else
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; min-width:620px;">
+              <thead>
+                <tr style="text-align:left; color:#64748b; font-size:10px; text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid #e2e8f0;">
+                  <th style="padding:10px 8px;">Ficha / Programa</th>
+                  <th style="padding:10px 8px;">Tipo de seguimiento</th>
+                  <th style="padding:10px 8px;">Observaciones</th>
+                  <th style="padding:10px 8px;">Asignado</th>
+                  <th style="padding:10px 8px;">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach($seguimientosAsignados as $asignacion)
+                  <tr style="border-bottom:1px solid #eef2f6; color:#334155; font-size:12px;">
+                    <td style="padding:12px 8px;">
+                      <strong style="display:block; color:#00131e;">{{ $asignacion->course?->code ?? 'Ficha no disponible' }}</strong>
+                      <span>{{ $asignacion->course?->program?->name ?? 'Programa no disponible' }}</span>
+                    </td>
+                    <td style="padding:12px 8px;">{{ $asignacion->follow_up_type }}</td>
+                    <td style="padding:12px 8px; max-width:280px; white-space:normal;">{{ $asignacion->observations ?: 'Sin observaciones' }}</td>
+                    <td style="padding:12px 8px;">{{ $asignacion->created_at?->format('d/m/Y') }}</td>
+                    <td style="padding:12px 8px;">
+                      <span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:700;">
+                        {{ ucfirst(strtolower($asignacion->status)) }}
+                      </span>
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        @endif
+      </section>
 
       <!-- Lower Grid: Gráficas Resumidas 3D del Software (Colores ERP) -->
       @php
@@ -2159,5 +2215,6 @@
   });
 </script>
 @include('egresados::superadmin.partials._modal_alertas')
+@include('egresados::partials._record_pagination')
 </body>
 </html>

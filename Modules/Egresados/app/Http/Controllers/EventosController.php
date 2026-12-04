@@ -328,8 +328,7 @@ class EventosController extends Controller
     }
 
     /**
-     * Obtiene todos los eventos combinando personalizados y predeterminados,
-     * aplicando el cierre automático cuando la fecha y horario hayan transcurrido.
+     * Obtiene todos los eventos y marca como realizados los activos cuya fecha y hora terminaron.
      */
     public static function getAllEventos(): array
     {
@@ -340,21 +339,22 @@ class EventosController extends Controller
         $filteredDefaults = array_filter($defaults, fn($d) => !in_array($d['id'], $customIds));
 
         $all = array_values(array_merge($custom, $filteredDefaults));
-
-        // Validación y transición automática: si la fecha y horario ya pasaron, se cierra como REALIZADO
         $now = \Carbon\Carbon::now();
-        foreach ($all as &$e) {
-            $statusCurrent = strtoupper($e['status'] ?? 'PROGRAMADO');
-            if (in_array($statusCurrent, ['PROGRAMADO', 'EN CURSO', 'EN PREPARACIÓN'])) {
-                $eventExpiry = self::parseEventDateTime($e['date'] ?? null, $e['time'] ?? null);
-                if ($eventExpiry && $eventExpiry->lessThanOrEqualTo($now)) {
-                    $e['status'] = 'REALIZADO';
-                    $e['status_pill'] = 'status-green';
-                    $e['auto_cerrado'] = true;
-                }
+
+        foreach ($all as &$evento) {
+            $estado = strtoupper($evento['status'] ?? 'PROGRAMADO');
+            if (!in_array($estado, ['PROGRAMADO', 'EN CURSO', 'EN PREPARACIÓN'], true)) {
+                continue;
+            }
+
+            $fechaFin = self::parseEventDateTime($evento['date'] ?? null, $evento['time'] ?? null);
+            if ($fechaFin && $fechaFin->lessThanOrEqualTo($now)) {
+                $evento['status'] = 'REALIZADO';
+                $evento['status_pill'] = 'status-green';
+                $evento['auto_cerrado'] = true;
             }
         }
-        unset($e);
+        unset($evento);
 
         return $all;
     }
@@ -390,6 +390,7 @@ class EventosController extends Controller
 
         $totalProgramados = count(array_filter($eventos, fn($e) => ($e['status'] ?? '') === 'PROGRAMADO'));
         $totalRealizados = count(array_filter($eventos, fn($e) => ($e['status'] ?? '') === 'REALIZADO'));
+        $totalCancelados = count(array_filter($eventos, fn($e) => ($e['status'] ?? '') === 'CANCELADO'));
         $totalParticipantes = array_sum(array_column($eventos, 'registrados'));
         if ($totalParticipantes === 0) {
             $totalParticipantes = 856;
@@ -411,35 +412,7 @@ class EventosController extends Controller
             $courses = collect([]);
         }
 
-        $egresadosList = Apprentice::with(['person', 'course.program'])
-            ->where(function($q) {
-                $q->whereHas('person.users.roles', function($rq) {
-                    $rq->where('slug', 'egresados.egresado');
-                })->orWhere('apprentice_status', 'CERTIFICADO');
-            })
-            ->get()
-            ->map(function($app) {
-                $p = $app->person;
-                return [
-                    'id' => $app->id,
-                    'nombre' => $p ? trim(($p->first_name ?? '') . ' ' . ($p->first_last_name ?? '')) : 'Egresado SENA',
-                    'documento' => $p->document_number ?? 'N/A',
-                    'correo' => $p ? ($p->misena_email ?? ($p->personal_email ?? '')) : '',
-                    'programa' => $app->course->program->name ?? 'Sin programa',
-                    'ficha' => $app->course->code ?? 'N/A',
-                ];
-            });
-
-        if ($egresadosList->isEmpty()) {
-            $egresadosList = collect([
-                ['id' => 1, 'nombre' => 'Valentina Pérez Losada', 'documento' => '1075845781', 'correo' => 'vperez@misena.edu.co', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-                ['id' => 2, 'nombre' => 'Juan David Morales Cruz', 'documento' => '1075932145', 'correo' => 'jd@gmail.com', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-                ['id' => 3, 'nombre' => 'Melanie Rodríguez Bonilla', 'documento' => '1082947102', 'correo' => 'mela@gmail.com', 'programa' => 'Gestión Agroempresarial', 'ficha' => '2847291'],
-                ['id' => 4, 'nombre' => 'Silvia Cuéllar Perdomo', 'documento' => '1075638291', 'correo' => 'silvia.c@gmail.com', 'programa' => 'Producción Ganadera', 'ficha' => '2918374'],
-                ['id' => 5, 'nombre' => 'Ilba Losada Medina', 'documento' => '1075829104', 'correo' => 'ilba@gmail.com', 'programa' => 'Gestión Agroempresarial', 'ficha' => '2847291'],
-                ['id' => 6, 'nombre' => 'Carlos Alberto Méndez', 'documento' => '1075294810', 'correo' => 'carlos.m@misena.edu.co', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-            ]);
-        }
+        $egresadosList = self::getEgresadosParaInvitacion()['results'];
 
         return view('egresados::superadmin.eventos.index', compact(
             'eventos',
@@ -449,9 +422,80 @@ class EventosController extends Controller
             'totalProgramados',
             'totalParticipantes',
             'totalRealizados',
-            'totalProximos',
+            'totalCancelados',
             'promedioSatisfaccion'
         ));
+    }
+
+    public function buscarEgresadosInvitacion(Request $request)
+    {
+        $validated = $request->validate([
+            'search' => 'nullable|string|max:120',
+            'program' => 'nullable|string|max:150',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        return response()->json(self::getEgresadosParaInvitacion(
+            trim($validated['search'] ?? ''),
+            trim($validated['program'] ?? ''),
+            (int) ($validated['page'] ?? 1)
+        ));
+    }
+
+    public static function getEgresadosParaInvitacion(string $search = '', string $program = '', int $page = 1): array
+    {
+        $query = Apprentice::withTrashed()
+            ->with(['person', 'course.program'])
+            ->whereHas('person');
+
+        if ($search !== '') {
+            $query->where(function ($matches) use ($search) {
+                $matches->whereHas('person', function ($person) use ($search) {
+                    $person->where('first_name', 'like', "%{$search}%")
+                        ->orWhere('first_last_name', 'like', "%{$search}%")
+                        ->orWhere('second_last_name', 'like', "%{$search}%")
+                        ->orWhere('document_number', 'like', "%{$search}%")
+                        ->orWhere('misena_email', 'like', "%{$search}%")
+                        ->orWhere('personal_email', 'like', "%{$search}%");
+                })->orWhereHas('course', function ($course) use ($search) {
+                    $course->where('code', 'like', "%{$search}%")
+                        ->orWhereHas('program', function ($programQuery) use ($search) {
+                            $programQuery->where('name', 'like', "%{$search}%");
+                        });
+                });
+            });
+        }
+
+        if ($program !== '') {
+            $query->whereHas('course.program', function ($programQuery) use ($program) {
+                $programQuery->where('name', 'like', "%{$program}%");
+            });
+        }
+
+        $egresados = $query->orderByDesc('id')
+            ->offset(($page - 1) * 20)
+            ->limit(21)
+            ->get();
+        $results = $egresados->take(20)
+            ->map(function ($app) {
+                $person = $app->person;
+                return [
+                    'id' => (string) $app->id,
+                    'nombre' => trim(($person->first_name ?? '') . ' ' . ($person->first_last_name ?? '') . ' ' . ($person->second_last_name ?? '')),
+                    'documento' => (string) ($person->document_number ?? 'N/A'),
+                    'correo' => $person->misena_email ?? ($person->personal_email ?? ''),
+                    'programa' => $app->course->program->name ?? 'Sin programa',
+                    'ficha' => (string) ($app->course->code ?? 'N/A'),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return [
+            'results' => $results,
+            'has_more' => $egresados->count() > 20,
+            'page' => $page,
+        ];
     }
 
     /**

@@ -824,6 +824,28 @@
     openModalPerfilInstructor: false, 
     openModalAsignarFicha: false, 
     openModalEditarInstructor: false,
+    fichaSearch: '',
+    fichaId: '',
+    fichaDropdownOpen: false,
+    tipoSeguimientoSearch: 'Seguimiento Integral al Egresado',
+    tipoSeguimientoValue: 'seguimiento_integral',
+    tipoSeguimientoDropdownOpen: false,
+    tiposSeguimientoLista: [
+        { value: 'seguimiento_integral', label: 'Seguimiento Integral al Egresado' },
+        { value: 'contacto_permanente', label: 'Contacto y Comunicación Permanente con el Egresado' },
+        { value: 'actualizacion_datos', label: 'Actualización y Verificación de Datos del Egresado' },
+        { value: 'encuestas_caracterizacion', label: 'Encuestas y Caracterización del Egresado' },
+        { value: 'red_encuentros', label: 'Red de Egresados y Encuentros Institucionales' },
+        { value: 'acompanamiento_academico', label: 'Acompañamiento y Formación Continua del Egresado' }
+    ],
+    fichasLista: {{ json_encode(($availableCourses ?? collect())->map(function ($course) {
+        return [
+            'id' => (string) $course->id,
+            'code' => (string) ($course->code ?? ''),
+            'program' => (string) ($course->program?->name ?? 'Programa SENA'),
+            'label' => trim(($course->code ?? '') . ' - ' . ($course->program?->name ?? 'Programa SENA')),
+        ];
+    })->values()) }},
     openSuccessModal: {{ session('success') ? 'true' : 'false' }},
     openErrorModal: {{ session('error') ? 'true' : 'false' }}
 }" @open-modal-editar-instructor.window="openModalEditarInstructor = true">
@@ -1202,7 +1224,7 @@
 
           <button type="button" @click="openModalAsignarFicha = true" class="btn-secondary-action" style="border:none; cursor:pointer; width:100%;">
             <i class="fa-solid fa-graduation-cap"></i>
-            <span>Asignar Seguimiento a Egresados</span>
+            <span>Asignar Seguimiento a Fichas</span>
           </button>
 
         </div>
@@ -1439,7 +1461,7 @@
                 </div>
                 <div>
                     <div class="text-[10px] font-extrabold text-[#62E31D] uppercase tracking-wider">GESTIÓN DE INSTRUCTORES · SIGE</div>
-                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">Asignar Seguimiento a Egresados</h3>
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">Asignar Seguimiento a Fichas</h3>
                     <p class="text-xs text-white/70 mt-0.5">Instructor asignado: <strong id="assignInstructorNameLabel" class="text-[#62E31D] font-bold">Carla Moreno</strong></p>
                 </div>
             </div>
@@ -1450,26 +1472,78 @@
 
         <!-- Cuerpo del Formulario con Estilos ERP -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-5">
-            <form id="form-asignar-ficha" 
+            <form id="form-asignar-ficha"
+                  action="{{ route('egresados.superadmin.instructores.seguimientos.store') }}"
+                  method="POST"
                   @submit.prevent="
-                    const selectFicha = $el.querySelector('select');
-                    const fichaNombre = selectFicha?.options?.[selectFicha.selectedIndex]?.text?.trim() || 'la ficha seleccionada';
-                    const docLabel = document.getElementById('assignInstructorNameLabel')?.innerText?.trim() || 'el instructor';
-                    openModalAsignarFicha = false;
-                    $el.reset();
-                    const payload = {
-                        title: '¡Seguimiento Registrado Correctamente!',
-                        message: 'Se ha registrado correctamente el seguimiento de ' + fichaNombre + ' para ' + docLabel + '.',
-                        badge: 'Seguimiento asignado y registrado correctamente en el sistema'
-                    };
-                    if (typeof window.showSuccessAlert === 'function') {
-                        window.showSuccessAlert(payload.title, payload.message, payload.badge);
-                    } else {
-                        window.dispatchEvent(new CustomEvent('open-success-modal', { detail: payload }));
+                    const form = $el;
+                    const submitButton = document.querySelector('button[form=&quot;form-asignar-ficha&quot;]');
+                    if (!fichaId) {
+                        fichaDropdownOpen = true;
+                        if (typeof window.showErrorAlert === 'function') {
+                            window.showErrorAlert('Seleccione una ficha', 'Escriba el código o el nombre del programa y seleccione una ficha de la lista.');
+                        }
+                        return;
                     }
-                  " 
+                    if (!tipoSeguimientoValue) {
+                        tipoSeguimientoDropdownOpen = true;
+                        if (typeof window.showErrorAlert === 'function') {
+                            window.showErrorAlert('Seleccione el tipo de seguimiento', 'Escriba o seleccione un tipo de seguimiento de la lista.');
+                        }
+                        return;
+                    }
+                    if (submitButton) submitButton.disabled = true;
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: new FormData(form)
+                        });
+                        const result = await response.json().catch(() => ({}));
+                        const validationMessage = Object.values(result.errors || {}).flat()[0];
+                        if (!response.ok || !result.success) {
+                            throw new Error(validationMessage || result.message || 'No se pudo guardar la asignación.');
+                        }
+
+                        const fichaNombre = fichaSearch || 'la ficha seleccionada';
+                        const instructor = document.getElementById('assignInstructorNameLabel')?.innerText?.trim() || 'el instructor';
+                        openModalAsignarFicha = false;
+                        form.reset();
+                        fichaSearch = '';
+                        fichaId = '';
+                        fichaDropdownOpen = false;
+                        tipoSeguimientoSearch = 'Seguimiento Integral al Egresado';
+                        tipoSeguimientoValue = 'seguimiento_integral';
+                        tipoSeguimientoDropdownOpen = false;
+                        const observationsCounter = document.getElementById('observacionesSeguimientoCounter');
+                        if (observationsCounter) observationsCounter.textContent = '0 / 4000';
+                        const payload = {
+                            title: '¡Seguimiento asignado!',
+                            message: 'Se asignó ' + fichaNombre + ' a ' + instructor + '.',
+                            badge: 'El instructor ya puede verlo en Inicio > Seguimientos asignados.'
+                        };
+                        if (typeof window.showSuccessAlert === 'function') {
+                            window.showSuccessAlert(payload.title, payload.message, payload.badge);
+                        } else {
+                            window.dispatchEvent(new CustomEvent('open-success-modal', { detail: payload }));
+                        }
+                    } catch (error) {
+                        const message = error.message || 'No se pudo guardar la asignación.';
+                        if (typeof window.showErrorAlert === 'function') {
+                            window.showErrorAlert('No se pudo asignar el seguimiento', message);
+                        } else {
+                            window.dispatchEvent(new CustomEvent('open-error-modal', { detail: { title: 'No se pudo asignar el seguimiento', message } }));
+                        }
+                    } finally {
+                        if (submitButton) submitButton.disabled = false;
+                    }
+                  "
                   class="space-y-4">
-                <input type="hidden" id="assignInstructorId" value="1">
+                @csrf
+                <input type="hidden" name="instructor_id" id="assignInstructorId" value="{{ $instructores->first()?->id ?? '' }}">
 
                 <div>
                     <label class="block text-xs font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
@@ -1477,43 +1551,130 @@
                         <span>Ficha de Formación (Egresados)</span>
                         <span class="text-red-500">*</span>
                     </label>
-                    <select required class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
-                        <option value="">Seleccione una ficha de egresados...</option>
-                        @if(isset($availableCourses) && $availableCourses->count() > 0)
-                            @foreach($availableCourses as $c)
-                                <option value="{{ $c->code }}">{{ $c->code }} - {{ $c->program?->name ?? 'Programa SENA' }}</option>
-                            @endforeach
-                        @else
-                            <option value="3145614">3145614 - Análisis y Desarrollo de Software (ADSO)</option>
-                            <option value="55555">55555 - Gestión de Empresas Agropecuarias</option>
-                            <option value="3145615">3145615 - Procesamiento de Alimentos</option>
-                            <option value="2981122">2981122 - Producción Ganadera</option>
-                        @endif
-                    </select>
+                    <input type="hidden" name="course_id" x-model="fichaId">
+                    <div class="relative" @click.away="fichaDropdownOpen = false">
+                        <div class="relative">
+                            <input type="text"
+                                   x-model="fichaSearch"
+                                   @focus="fichaDropdownOpen = true"
+                                   @click="fichaDropdownOpen = true"
+                                   @input="fichaId = ''; fichaDropdownOpen = true"
+                                   autocomplete="off"
+                                   placeholder="Escriba el número de ficha o el programa..."
+                                   class="w-full px-3.5 pr-10 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 placeholder:text-gray-400 transition"
+                                   :class="fichaDropdownOpen ? 'border-[#39A900]' : ''">
+                            <button type="button"
+                                    @click.prevent="fichaDropdownOpen = !fichaDropdownOpen"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer"
+                                    title="Mostrar fichas disponibles"
+                                    aria-label="Mostrar fichas disponibles">
+                                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="fichaDropdownOpen ? 'rotate-180 text-[#39A900]' : ''"></i>
+                            </button>
+                        </div>
+
+                        <div x-show="fichaDropdownOpen"
+                             x-cloak
+                             x-transition
+                             class="absolute left-0 right-0 mt-1.5 z-50 max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl">
+                            <template x-for="item in fichasLista.filter(ficha => {
+                                const query = (fichaSearch || '').trim().toLowerCase();
+                                if (!query) return true;
+                                return ficha.label.toLowerCase().includes(query)
+                                    || ficha.code.toLowerCase().includes(query)
+                                    || ficha.program.toLowerCase().includes(query);
+                            })" :key="item.id">
+                                <button type="button"
+                                        @click="fichaSearch = item.label; fichaId = item.id; fichaDropdownOpen = false"
+                                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-[#39A900]/10 hover:text-[#00131E] border-b border-gray-100 last:border-b-0 transition cursor-pointer">
+                                    <span class="font-bold" x-text="item.code"></span>
+                                    <span class="text-gray-500"> - </span>
+                                    <span x-text="item.program"></span>
+                                </button>
+                            </template>
+                            <div x-show="fichasLista.filter(ficha => {
+                                const query = (fichaSearch || '').trim().toLowerCase();
+                                if (!query) return true;
+                                return ficha.label.toLowerCase().includes(query)
+                                    || ficha.code.toLowerCase().includes(query)
+                                    || ficha.program.toLowerCase().includes(query);
+                            }).length === 0"
+                                 class="px-3.5 py-4 text-sm text-gray-500 text-center">
+                                No se encontraron fichas
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
                         <i class="fa-solid fa-list-check text-[#39A900]"></i>
-                        <span>Tipo de Seguimiento al Egresado</span>
+                        <span>Tipo de Seguimiento a la Ficha</span>
                         <span class="text-red-500">*</span>
                     </label>
-                    <select required class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
-                        <option value="seguimiento_integral" selected>Seguimiento Integral al Egresado</option>
-                        <option value="contacto_permanente">Contacto y Comunicación Permanente con el Egresado</option>
-                        <option value="actualizacion_datos">Actualización y Verificación de Datos del Egresado</option>
-                        <option value="encuestas_caracterizacion">Encuestas y Caracterización del Egresado</option>
-                        <option value="red_encuentros">Red de Egresados y Encuentros Institucionales</option>
-                        <option value="acompanamiento_academico">Acompañamiento y Formación Continua del Egresado</option>
-                    </select>
+                    <input type="hidden" name="tipo_seguimiento" x-model="tipoSeguimientoValue">
+                    <div class="relative" @click.away="tipoSeguimientoDropdownOpen = false">
+                        <div class="relative">
+                            <input type="text"
+                                   x-model="tipoSeguimientoSearch"
+                                   @focus="tipoSeguimientoDropdownOpen = true"
+                                   @click="tipoSeguimientoDropdownOpen = true"
+                                   @input="tipoSeguimientoValue = ''; tipoSeguimientoDropdownOpen = true"
+                                   autocomplete="off"
+                                   required
+                                   placeholder="Escriba el tipo de seguimiento..."
+                                   class="w-full px-3.5 pr-10 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 placeholder:text-gray-400 transition"
+                                   :class="tipoSeguimientoDropdownOpen ? 'border-[#39A900]' : ''">
+                            <button type="button"
+                                    @click.prevent="tipoSeguimientoDropdownOpen = !tipoSeguimientoDropdownOpen"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer"
+                                    title="Mostrar tipos de seguimiento"
+                                    aria-label="Mostrar tipos de seguimiento">
+                                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="tipoSeguimientoDropdownOpen ? 'rotate-180 text-[#39A900]' : ''"></i>
+                            </button>
+                        </div>
+
+                        <div x-show="tipoSeguimientoDropdownOpen"
+                             x-cloak
+                             x-transition
+                             class="absolute left-0 right-0 mt-1.5 z-50 max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl">
+                            <template x-for="item in tiposSeguimientoLista.filter(tipo => {
+                                const query = (tipoSeguimientoSearch || '').trim().toLowerCase();
+                                return !query || tipo.label.toLowerCase().includes(query);
+                            })" :key="item.value">
+                                <button type="button"
+                                        @click="tipoSeguimientoSearch = item.label; tipoSeguimientoValue = item.value; tipoSeguimientoDropdownOpen = false"
+                                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-[#39A900]/10 hover:text-[#00131E] border-b border-gray-100 last:border-b-0 transition cursor-pointer"
+                                        x-text="item.label">
+                                </button>
+                            </template>
+                            <div x-show="tiposSeguimientoLista.filter(tipo => {
+                                const query = (tipoSeguimientoSearch || '').trim().toLowerCase();
+                                return !query || tipo.label.toLowerCase().includes(query);
+                            }).length === 0"
+                                 class="px-3.5 py-4 text-sm text-gray-500 text-center">
+                                No se encontraron tipos de seguimiento
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
                         <i class="fa-solid fa-comment-dots text-[#39A900]"></i>
-                        <span>Observaciones del Seguimiento al Egresado</span>
+                        <span>Observaciones del Seguimiento a la Ficha</span>
                     </label>
-                    <textarea rows="3" placeholder="Detalle los objetivos del acompañamiento al egresado, canales de contacto o acuerdos de seguimiento..." class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none resize-none font-medium text-gray-800 transition"></textarea>
+                    <textarea id="observacionesSeguimiento"
+                              name="observaciones"
+                              rows="3"
+                              maxlength="4000"
+                              spellcheck="true"
+                              aria-label="Observaciones del seguimiento a la ficha"
+                              oninput="document.getElementById('observacionesSeguimientoCounter').textContent = this.value.length + ' / 4000'"
+                              placeholder="Escriba aquí los objetivos del acompañamiento a la ficha, canales de contacto o acuerdos de seguimiento..."
+                              class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none resize-y font-medium text-gray-800 placeholder:text-gray-400 transition"></textarea>
+                    <div class="mt-1 flex justify-end">
+                        <span id="observacionesSeguimientoCounter" class="text-[10px] font-semibold text-gray-400">0 / 4000</span>
+                    </div>
                 </div>
             </form>
         </div>

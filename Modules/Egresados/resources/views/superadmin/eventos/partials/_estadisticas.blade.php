@@ -58,20 +58,20 @@
         </div>
     </div>
 
-    <!-- Métrica 4: Próximos -->
+    <!-- Métrica 4: Cancelados -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-xs hover:shadow-md hover:border-[#39A900]/40 transition-all flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">Próximos</span>
+            <span class="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">Cancelados</span>
             <span class="w-8 h-8 rounded-xl bg-[#EAF7EE] text-[#39A900] flex items-center justify-center text-xs shadow-2xs">
-                <i class="fa-solid fa-clock"></i>
+                <i class="fa-solid fa-ban"></i>
             </span>
         </div>
         <div class="font-editorial text-2xl sm:text-3xl font-bold text-[#00131E]">
-            {{ $totalProximos ?? 3 }}
+            {{ $totalCancelados ?? 0 }}
         </div>
         <div class="mt-2 flex items-center gap-1.5">
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#EAF7EE] text-[#166534] border border-[#BBF7D0]">
-                Próximos 30 días
+                Eventos cancelados
             </span>
         </div>
     </div>

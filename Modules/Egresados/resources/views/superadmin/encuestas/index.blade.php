@@ -537,25 +537,19 @@
     // Filtrado interactivo en tabla
     function filterSurveysTable() {
         const query = (document.getElementById('surveySearchInput')?.value || '').toLowerCase();
-        const statusFilter = document.getElementById('surveyStatusFilter')?.value || '';
-        const targetFilter = document.getElementById('surveyTargetFilter')?.value || '';
-        const rows = document.querySelectorAll('#encuestasTable tbody tr.encuesta-row');
-
-        rows.forEach(row => {
+        const statusFilter = (document.getElementById('surveyStatusFilter')?.value || '').trim().toLowerCase();
+        const targetFilter = (document.getElementById('surveyTargetFilter')?.value || '').trim().toLowerCase();
+        window.filterRecordTable('encuestasTable', function(row) {
             const id = (row.getAttribute('data-id') || '').toLowerCase();
             const title = (row.getAttribute('data-title') || '').toLowerCase();
             const target = (row.getAttribute('data-target') || '').toLowerCase();
-            const status = row.getAttribute('data-status') || '';
+            const status = (row.getAttribute('data-status') || '').toLowerCase();
 
             const matchesQuery = !query || id.includes(query) || title.includes(query) || target.includes(query);
-            const matchesStatus = !statusFilter || status === statusFilter;
-            const matchesTarget = !targetFilter || target.includes(targetFilter.toLowerCase());
+            const matchesStatus = !statusFilter || status.includes(statusFilter);
+            const matchesTarget = !targetFilter || target.includes(targetFilter);
 
-            if (matchesQuery && matchesStatus && matchesTarget) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            return matchesQuery && matchesStatus && matchesTarget;
         });
     }
 
@@ -1106,5 +1100,6 @@
     }
 </script>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

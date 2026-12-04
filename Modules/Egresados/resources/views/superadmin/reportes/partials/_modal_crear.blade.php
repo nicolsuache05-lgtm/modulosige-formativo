@@ -65,19 +65,13 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
-                                <i class="fa-solid fa-database text-[#39A900]"></i>
-                                <span>Tipo de Reporte (Origen de Datos)</span>
+                                <i class="fa-solid fa-align-left text-[#39A900]"></i>
+                                <span>Descripción del reporte</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="tipo_reporte" list="tiposReporteSugeridos" required
-                                   class="w-full px-4 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
-                                   placeholder="Escribe el tipo de reporte u origen de datos...">
-                            <datalist id="tiposReporteSugeridos">
-                                <option value="Empleabilidad y Estado Laboral">
-                                <option value="Seguimientos Realizados (Llamadas, Visitas, Trazabilidad)">
-                                <option value="Resultados de Encuestas">
-                                <option value="Directorio General de Egresados">
-                            </datalist>
+                            <textarea name="tipo_reporte" rows="4" required
+                                      class="w-full min-h-28 px-4 py-3 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition resize-y"
+                                      placeholder="Describe el contenido y propósito del reporte..."></textarea>
                         </div>
                     </div>
                 </div>
@@ -94,7 +88,13 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Programa de Formación</label>
-                            <select name="filtro_programa" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
+                            <input type="text"
+                                   name="filtro_programa"
+                                   list="programas-formacion-superadmin"
+                                   value="TODOS"
+                                   class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
+                                   placeholder="Escriba o seleccione un programa">
+                            <datalist id="programas-formacion-superadmin">
                                 <option value="TODOS">Todos los programas (CEFA)</option>
                                 @if(isset($programs) && count($programs) > 0)
                                     @foreach($programs as $prog)
@@ -106,7 +106,7 @@
                                     <option value="Producción Agrícola">Producción Agrícola</option>
                                     <option value="Contabilización">Contabilización de Operaciones</option>
                                 @endif
-                            </select>
+                            </datalist>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Número de Ficha</label>
@@ -115,13 +115,16 @@
                                    placeholder="Opcional. Ej. 2694551">
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                        <div>
+                    <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1.35fr)_minmax(220px,0.65fr)] gap-4 pt-1">
+                        <div class="min-w-0">
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Rango de Fechas (Desde - Hasta)</label>
                             <div class="flex items-center gap-2">
-                                <input type="date" name="fecha_inicio" class="w-full px-2.5 py-2 text-xs bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                                <input type="date" id="fecha_inicio_reporte_superadmin" name="fecha_inicio" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha desde"
+                                       onchange="const inicio=this.value; const fin=document.getElementById('fecha_fin_reporte_superadmin'); fin.min=inicio || '{{ date('Y-m-d') }}'; if(fin.value && fin.value < fin.min) fin.value='';"
+                                       class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                                 <span class="text-xs text-gray-400 font-bold">-</span>
-                                <input type="date" name="fecha_fin" class="w-full px-2.5 py-2 text-xs bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                                <input type="date" id="fecha_fin_reporte_superadmin" name="fecha_fin" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha hasta"
+                                       class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                             </div>
                         </div>
                         <div>

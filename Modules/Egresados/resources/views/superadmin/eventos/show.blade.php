@@ -204,7 +204,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse" id="eventoAsistentesTable" data-record-pagination="evento-asistente-row">
                     <thead>
                         <tr class="bg-[#FAFCF9] border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                             <th class="py-3 px-4">#</th>
@@ -220,7 +220,7 @@
                         @if(isset($asistentes) && $asistentes->isNotEmpty())
                             @foreach($asistentes as $idx => $asistente)
                                 @php $person = $asistente->person; @endphp
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr class="evento-asistente-row hover:bg-gray-50 transition">
                                     <td class="py-3 px-4 font-bold text-gray-400 text-xs">{{ $idx + 1 }}</td>
                                     <td class="py-3 px-4">
                                         <div class="font-bold text-gray-900">{{ $person ? ($person->first_name . ' ' . $person->first_last_name) : 'Egresado SENA ' . ($idx + 1) }}</div>
@@ -247,7 +247,7 @@
                             @endforeach
                         @else
                             @for($i = 1; $i <= 6; $i++)
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr class="evento-asistente-row hover:bg-gray-50 transition">
                                     <td class="py-3 px-4 font-bold text-gray-400 text-xs">{{ $i }}</td>
                                     <td class="py-3 px-4">
                                         <div class="font-bold text-gray-900">Egresado Registrado {{ $i }}</div>
@@ -275,5 +275,6 @@
     </main>
 </div>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

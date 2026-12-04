@@ -5,6 +5,7 @@ namespace Modules\Egresados\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Egresados\Models\AsignacionSeguimientoEgresado;
 use Modules\SICA\Entities\Apprentice;
 use Modules\SICA\Entities\Course;
 use Modules\SICA\Entities\Program;
@@ -66,6 +67,10 @@ class InstructorController extends Controller
             ->get();
 
         $user = auth()->user();
+        $seguimientosAsignados = AsignacionSeguimientoEgresado::with(['course.program', 'assignedBy'])
+            ->where('instructor_id', $user->id)
+            ->latest()
+            ->get();
         $person = AuthController::resolvePersonForUser($user);
         $debeActualizarPassword = AuthController::shouldRequireInitialPasswordChange($user, $person);
 
@@ -89,6 +94,7 @@ class InstructorController extends Controller
             'programStats',
             'debeActualizarPassword',
             'solicitudesPendientes',
+            'seguimientosAsignados',
             'user',
             'person'
         ));
@@ -218,17 +224,17 @@ class InstructorController extends Controller
     public function storeReporte(Request $request)
     {
         $request->validate([
-            'nombre_reporte' => 'required|string|max:150',
-            'tipo_reporte' => 'required|string|max:150',
+            'nombre_reporte' => 'required|string',
+            'tipo_reporte' => 'required|string',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
-            'fecha_inicio' => 'nullable|date',
-            'fecha_fin' => 'nullable|date',
+            'fecha_inicio' => 'nullable|date|after_or_equal:today',
+            'fecha_fin' => 'nullable|date|after_or_equal:today|after_or_equal:fecha_inicio',
             'formato_exportacion' => 'required|string|in:EXCEL,PDF',
             'columnas' => 'nullable|array',
         ], [
             'nombre_reporte.required' => 'El nombre del reporte es obligatorio.',
-            'tipo_reporte.required' => 'Debe indicar el tipo de reporte u origen de datos.',
+            'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
 
@@ -394,6 +400,7 @@ class InstructorController extends Controller
 
         $totalProgramados = count(array_filter($eventos, fn($e) => ($e['status'] ?? '') === 'PROGRAMADO'));
         $totalRealizados = count(array_filter($eventos, fn($e) => in_array(($e['status'] ?? ''), ['REALIZADO', 'FINALIZADO'])));
+        $totalCancelados = count(array_filter($eventos, fn($e) => ($e['status'] ?? '') === 'CANCELADO'));
         $totalParticipantes = array_sum(array_column($eventos, 'registrados'));
         if ($totalParticipantes === 0) {
             $totalParticipantes = 586;
@@ -409,35 +416,7 @@ class InstructorController extends Controller
         $courses = Course::with('program')->orderBy('code')->get();
         $programsList = Program::orderBy('name')->pluck('name')->toArray();
 
-        $egresadosList = Apprentice::with(['person', 'course.program'])
-            ->where(function($q) {
-                $q->whereHas('person.users.roles', function($rq) {
-                    $rq->where('slug', 'egresados.egresado');
-                })->orWhere('apprentice_status', 'CERTIFICADO');
-            })
-            ->get()
-            ->map(function($app) {
-                $p = $app->person;
-                return [
-                    'id' => $app->id,
-                    'nombre' => $p ? trim(($p->first_name ?? '') . ' ' . ($p->first_last_name ?? '')) : 'Egresado SENA',
-                    'documento' => $p->document_number ?? 'N/A',
-                    'correo' => $p ? ($p->misena_email ?? ($p->personal_email ?? '')) : '',
-                    'programa' => $app->course->program->name ?? 'Sin programa',
-                    'ficha' => $app->course->code ?? 'N/A',
-                ];
-            });
-
-        if ($egresadosList->isEmpty()) {
-            $egresadosList = collect([
-                ['id' => 1, 'nombre' => 'Valentina Pérez Losada', 'documento' => '1075845781', 'correo' => 'vperez@misena.edu.co', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-                ['id' => 2, 'nombre' => 'Juan David Morales Cruz', 'documento' => '1075932145', 'correo' => 'jd@gmail.com', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-                ['id' => 3, 'nombre' => 'Melanie Rodríguez Bonilla', 'documento' => '1082947102', 'correo' => 'mela@gmail.com', 'programa' => 'Gestión Agroempresarial', 'ficha' => '2847291'],
-                ['id' => 4, 'nombre' => 'Silvia Cuéllar Perdomo', 'documento' => '1075638291', 'correo' => 'silvia.c@gmail.com', 'programa' => 'Producción Ganadera', 'ficha' => '2918374'],
-                ['id' => 5, 'nombre' => 'Ilba Losada Medina', 'documento' => '1075829104', 'correo' => 'ilba@gmail.com', 'programa' => 'Gestión Agroempresarial', 'ficha' => '2847291'],
-                ['id' => 6, 'nombre' => 'Carlos Alberto Méndez', 'documento' => '1075294810', 'correo' => 'carlos.m@misena.edu.co', 'programa' => 'ADSO (Análisis y Desarrollo de Software)', 'ficha' => '3230026'],
-            ]);
-        }
+        $egresadosList = \Modules\Egresados\Http\Controllers\EventosController::getEgresadosParaInvitacion()['results'];
 
         return view('egresados::instructor.eventos.index', compact(
             'eventos',
@@ -447,7 +426,7 @@ class InstructorController extends Controller
             'totalProgramados',
             'totalParticipantes',
             'totalRealizados',
-            'totalProximos',
+            'totalCancelados',
             'promedioSatisfaccion',
             'totalEventos',
             'totalInscritos',

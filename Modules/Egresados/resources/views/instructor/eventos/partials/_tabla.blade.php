@@ -74,14 +74,14 @@
             <div>
                 <h3 class="text-xs sm:text-sm font-bold text-[#00131E] uppercase tracking-wider flex items-center gap-1.5">
                     <i class="fa-solid fa-calendar-check text-[#39A900]"></i>
-                    Listado de Eventos Disponibles
+                    Listado de Todos los Eventos
                 </h3>
                 <p class="text-[11px] text-gray-400 mt-0.5">Haz clic en una fila para ver su desglose, gestionar asistentes o enviar invitaciones.</p>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm border-collapse" id="eventosTable">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse" id="eventosTable" data-record-pagination="event-row">
                 <thead>
                     <tr class="bg-[#FAFCF9] border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                         <th class="py-3.5 px-4">ID</th>

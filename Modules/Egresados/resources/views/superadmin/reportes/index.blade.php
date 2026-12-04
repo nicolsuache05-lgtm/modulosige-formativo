@@ -403,19 +403,6 @@
     <!-- Main Content -->
     <div class="content space-y-6">
 
-      <!-- Alertas Flash -->
-      @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between shadow-xs">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-      @endif
-
       @if(isset($errors) && $errors->any())
         <div class="p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs sm:text-sm font-semibold flex items-start gap-2 shadow-xs">
             <i class="fa-solid fa-triangle-exclamation text-red-600 text-base mt-0.5"></i>
@@ -567,10 +554,7 @@
         const formatFilter = (document.getElementById('filterFormato')?.value || '').toLowerCase();
         const textFilter = (document.getElementById('filterText')?.value || '').toLowerCase();
 
-        const rows = document.querySelectorAll('#reportesTable tbody tr.report-row');
-        let firstVisible = null;
-
-        rows.forEach(row => {
+        const matchingRows = window.filterRecordTable('reportesTable', function(row) {
             const rowProg = (row.getAttribute('data-program') || '').toLowerCase();
             const rowTitle = (row.getAttribute('data-title') || '').toLowerCase();
             const rowType = (row.getAttribute('data-type') || '').toLowerCase();
@@ -581,15 +565,11 @@
             const matchFormat = !formatFilter || rowFormat.includes(formatFilter);
             const matchText = !textFilter || rowTitle.includes(textFilter) || rowProg.includes(textFilter);
 
-            if (matchProg && matchTipo && matchFormat && matchText) {
-                row.style.display = '';
-                if (!firstVisible) firstVisible = row;
-            } else {
-                row.style.display = 'none';
-            }
+            return matchProg && matchTipo && matchFormat && matchText;
         });
 
         // Actualizar automáticamente el panel lateral seleccionando el primer reporte visible
+        const firstVisible = matchingRows[0] || null;
         if (firstVisible) {
             firstVisible.click();
         }
@@ -1065,5 +1045,6 @@
     });
 </script>
 
+@include('egresados::partials._record_pagination')
 </body>
 </html>

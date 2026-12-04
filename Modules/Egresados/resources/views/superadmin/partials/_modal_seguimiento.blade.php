@@ -61,16 +61,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Canal de Contacto *</label>
-                        <select name="tipo_contacto" required class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
-                            <option value="TELEFONICO">📞 Llamada Telefónica</option>
-                            <option value="WHATSAPP">💬 Mensaje WhatsApp</option>
-                            <option value="CORREO">✉️ Correo Electrónico</option>
-                            <option value="PRESENCIAL">👥 Visita Presencial</option>
-                        </select>
+                        <input type="text" name="tipo_contacto" required maxlength="100" placeholder="Ej: Llamada telefónica, WhatsApp..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Fecha del Contacto *</label>
-                        <input type="date" name="fecha" required value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input type="date" name="fecha" required min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                 </div>
 
@@ -78,13 +73,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Estado Laboral Actual *</label>
-                        <select name="nuevo_estado_laboral" required class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
-                            <option value="EMPLEADO">💼 Vinculado / Empleado</option>
-                            <option value="INDEPENDIENTE">🚀 Emprendedor / Propio</option>
-                            <option value="EN FORMACION">⏳ En Etapa Productiva</option>
-                            <option value="DESEMPLEADO">🔍 En Búsqueda de Empleo</option>
-                            <option value="ESTUDIANDO">🎓 Continuando Estudios</option>
-                        </select>
+                        <input type="text" name="nuevo_estado_laboral" required maxlength="100" placeholder="Ej: Empleado, independiente, buscando empleo..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Empresa / Ocupación</label>

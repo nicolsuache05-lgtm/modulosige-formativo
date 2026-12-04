@@ -1,7 +1,7 @@
 <!-- ============================================== -->
 <!-- 1. ESTADÍSTICAS / MÉTRICAS SUPERIORES (4 CARDS · PALETA SENA ERP) -->
 <!-- ============================================== -->
-<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
     
     <!-- Metric 1: Total Encuestas -->
     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#39A900]/40 transition-all flex flex-col justify-between">
@@ -20,39 +20,23 @@
         </div>
     </div>
 
-    <!-- Metric 2: Enviadas -->
+    <!-- Metric 2: Cerradas -->
     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#39A900]/40 transition-all flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
-            <span class="text-xs sm:text-[13px] font-bold text-gray-500 uppercase tracking-wider">Enviadas</span>
+            <span class="text-xs sm:text-[13px] font-bold text-gray-500 uppercase tracking-wider">Cerradas</span>
             <span class="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#39A900] flex items-center justify-center text-sm shadow-xs">
-                <i class="fa-solid fa-paper-plane"></i>
+                <i class="fa-solid fa-lock"></i>
             </span>
         </div>
-        <div class="font-editorial text-3xl sm:text-4xl font-extrabold text-[#00131E] my-1">{{ $totalEnviadas ?? 320 }}</div>
+        <div class="font-editorial text-3xl sm:text-4xl font-extrabold text-[#00131E] my-1">{{ $totalCerradas ?? 0 }}</div>
         <div class="mt-2 flex items-center gap-1.5">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAF7EE] text-[#166534] border border-[#BBF7D0]">
-                Egresados citados
+                Período finalizado
             </span>
         </div>
     </div>
 
-    <!-- Metric 3: Respondidas -->
-    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#39A900]/40 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs sm:text-[13px] font-bold text-gray-500 uppercase tracking-wider">Respondidas</span>
-            <span class="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#39A900] flex items-center justify-center text-sm shadow-xs">
-                <i class="fa-solid fa-circle-check"></i>
-            </span>
-        </div>
-        <div class="font-editorial text-3xl sm:text-4xl font-extrabold text-[#00131E] my-1">{{ $totalRespondidas ?? 242 }}</div>
-        <div class="mt-2 flex items-center gap-1.5">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAF7EE] text-[#166534] border border-[#BBF7D0]">
-                Verificadas
-            </span>
-        </div>
-    </div>
-
-    <!-- Metric 4: Tasa Respuesta -->
+    <!-- Metric 3: Tasa Respuesta -->
     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#39A900]/40 transition-all flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs sm:text-[13px] font-bold text-gray-500 uppercase tracking-wider">Tasa Respuesta</span>

@@ -84,6 +84,7 @@ Route::middleware([PreventBackHistory::class, SigeSessionTimeout::class, CheckEg
     Route::get('egresados/superadmin/create', [EgresadosController::class, 'create'])->name('egresados.superadmin.create');
     Route::post('egresados/superadmin/store', [EgresadosController::class, 'store'])->name('egresados.superadmin.store');
     Route::post('egresados/seguimiento/store', [EgresadosController::class, 'storeSeguimiento'])->name('egresados.superadmin.seguimiento.store');
+    Route::get('egresados/{id}/seguimientos', [EgresadosController::class, 'historialSeguimientos'])->name('egresados.superadmin.seguimiento.historial')->whereNumber('id');
 
     // Sincronización SICEFA e Importación Masiva Excel
     Route::post('egresados/superadmin/sincronizar', [EgresadosController::class, 'sincronizarSicefa'])->name('egresados.superadmin.sincronizar');
@@ -94,6 +95,7 @@ Route::middleware([PreventBackHistory::class, SigeSessionTimeout::class, CheckEg
     Route::get('egresados/instructores', [EgresadosController::class, 'instructoresIndex'])->name('egresados.instructores');
     Route::get('egresados/superadmin/instructores', [EgresadosController::class, 'instructoresIndex'])->name('egresados.superadmin.instructores.index');
     Route::post('egresados/superadmin/instructores/store', [EgresadosController::class, 'instructoresStore'])->name('egresados.superadmin.instructores.store');
+    Route::post('egresados/superadmin/instructores/seguimientos', [EgresadosController::class, 'storeInstructorSeguimiento'])->name('egresados.superadmin.instructores.seguimientos.store');
     Route::put('egresados/superadmin/instructores/{id}', [EgresadosController::class, 'instructoresUpdate'])->name('egresados.superadmin.instructores.update')->whereNumber('id');
     Route::put('egresados/instructores/{id}', [EgresadosController::class, 'instructoresUpdate'])->name('egresados.instructores.update')->whereNumber('id');
 
@@ -121,6 +123,7 @@ Route::middleware([PreventBackHistory::class, SigeSessionTimeout::class, CheckEg
     Route::get('egresados/eventos', [EventosController::class, 'index'])->name('egresados.eventos');
     Route::get('egresados/superadmin/eventos', [EventosController::class, 'index'])->name('egresados.superadmin.eventos.index');
     Route::post('egresados/superadmin/eventos/store', [EventosController::class, 'store'])->name('egresados.superadmin.eventos.store');
+    Route::get('egresados/superadmin/eventos/egresados/buscar', [EventosController::class, 'buscarEgresadosInvitacion'])->name('egresados.superadmin.eventos.egresados.buscar');
     Route::get('egresados/superadmin/eventos/{id}', [EventosController::class, 'show'])->name('egresados.superadmin.eventos.show');
     Route::get('egresados/superadmin/eventos/{id}/editar', [EventosController::class, 'edit'])->name('egresados.superadmin.eventos.edit');
     Route::put('egresados/superadmin/eventos/{id}', [EventosController::class, 'update'])->name('egresados.superadmin.eventos.update');
@@ -157,6 +160,7 @@ Route::middleware([PreventBackHistory::class, SigeSessionTimeout::class, CheckEg
     Route::get('egresados/instructor/directorio/exportar', [InstructorController::class, 'exportarDirectorio'])->name('egresados.instructor.directorio.exportar');
     Route::post('egresados/instructor/store', [EgresadosController::class, 'store'])->name('egresados.instructor.store');
     Route::post('egresados/instructor/seguimiento/store', [EgresadosController::class, 'storeSeguimiento'])->name('egresados.instructor.seguimiento.store');
+    Route::get('egresados/instructor/{id}/seguimientos', [EgresadosController::class, 'historialSeguimientos'])->name('egresados.instructor.seguimiento.historial')->whereNumber('id');
     Route::match(['put', 'post'], 'egresados/instructor/{id}/update', [EgresadosController::class, 'update'])->name('egresados.instructor.update')->whereNumber('id');
     Route::post('egresados/instructor/{id}/toggle-status', [EgresadosController::class, 'toggleStatus'])->name('egresados.instructor.toggle_status')->whereNumber('id');
     Route::post('egresados/instructor/sincronizar', [EgresadosController::class, 'sincronizarSicefa'])->name('egresados.instructor.sincronizar');
@@ -178,6 +182,7 @@ Route::middleware([PreventBackHistory::class, SigeSessionTimeout::class, CheckEg
 
     // Eventos Instructor
     Route::get('egresados/instructor/eventos', [InstructorController::class, 'eventos'])->name('egresados.instructor.eventos.index');
+    Route::get('egresados/instructor/eventos/egresados/buscar', [EventosController::class, 'buscarEgresadosInvitacion'])->name('egresados.instructor.eventos.egresados.buscar');
     Route::post('egresados/instructor/eventos/store', [InstructorController::class, 'storeEvento'])->name('egresados.instructor.eventos.store');
     Route::put('egresados/instructor/eventos/{id}', [InstructorController::class, 'updateEvento'])->name('egresados.instructor.eventos.update');
     Route::post('egresados/instructor/eventos/{id}/invitar', [InstructorController::class, 'invitarEvento'])->name('egresados.instructor.eventos.invitar');

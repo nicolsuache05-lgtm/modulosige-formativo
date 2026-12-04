@@ -502,29 +502,27 @@
 
                   <!-- Línea de tiempo (Timeline) -->
                   <div class="relative border-l-2 border-gray-100 ml-3 space-y-8 pb-4">
-                      
-                      <!-- Registro de ejemplo 1 -->
-                      <div class="relative pl-6">
-                          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-emerald-500 rounded-full"></div>
-                          <div>
-                              <span class="text-xs font-bold text-emerald-600">12 Agosto 2026</span>
-                              <h4 class="font-bold text-gray-800 mt-0.5">Contacto Telefónico</h4>
-                              <p class="text-sm text-gray-600 mt-1">La egresada confirma que sigue laborando en su empresa actual y solicita información sobre especializaciones.</p>
-                              <span class="text-[10px] text-gray-400 mt-2 block">Registrado por: Super Admin</span>
+                      @forelse($seguimientos as $seguimiento)
+                          <div class="relative pl-6">
+                              <div class="absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-emerald-500 rounded-full"></div>
+                              <div>
+                                  <span class="text-xs font-bold text-emerald-600">{{ $seguimiento->contacted_at->format('d/m/Y') }}</span>
+                                  <h4 class="font-bold text-gray-800 mt-0.5">{{ $seguimiento->contact_channel_label }}</h4>
+                                  @if($seguimiento->employment_status)
+                                      <p class="text-xs font-semibold text-gray-600 mt-1">Estado laboral: {{ $seguimiento->employment_status_label }}</p>
+                                  @endif
+                                  @if($seguimiento->company_or_occupation)
+                                      <p class="text-xs text-gray-600 mt-1">Empresa / Ocupación: {{ $seguimiento->company_or_occupation }}</p>
+                                  @endif
+                                  <p class="text-sm text-gray-600 mt-1 whitespace-pre-line">{{ $seguimiento->observations }}</p>
+                                  <span class="text-[10px] text-gray-400 mt-2 block">
+                                      Registrado por: {{ $seguimiento->registered_by_name }} · {{ $seguimiento->created_at->format('d/m/Y H:i') }}
+                                  </span>
+                              </div>
                           </div>
-                      </div>
-
-                      <!-- Registro de ejemplo 2 -->
-                      <div class="relative pl-6">
-                          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-white border-2 border-blue-500 rounded-full"></div>
-                          <div>
-                              <span class="text-xs font-bold text-blue-600">15 Mayo 2026</span>
-                              <h4 class="font-bold text-gray-800 mt-0.5">Encuesta de Graduación</h4>
-                              <p class="text-sm text-gray-600 mt-1">Diligenció encuesta de satisfacción de egresados, calificando con 5/5 la formación recibida en el CEFA.</p>
-                              <span class="text-[10px] text-gray-400 mt-2 block">Registrado por: Sistema Automático</span>
-                          </div>
-                      </div>
-
+                      @empty
+                          <p class="text-sm text-gray-500">Este egresado aún no tiene seguimientos registrados.</p>
+                      @endforelse
                   </div>
               </div>
           </div>

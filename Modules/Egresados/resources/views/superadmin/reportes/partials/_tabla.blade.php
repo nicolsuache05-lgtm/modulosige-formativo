@@ -69,7 +69,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs" id="reportesTable">
+            <table class="w-full text-left text-xs" id="reportesTable" data-record-pagination="report-row">
                 <thead class="bg-gray-50/80 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                     <tr>
                         <th class="py-3.5 px-4">ID</th>
