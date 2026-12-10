@@ -1041,14 +1041,18 @@
 
             <select name="apprentice_status" onchange="this.form.submit()" class="filter-select">
               <option value="TODOS" {{ request('apprentice_status', 'TODOS') == 'TODOS' ? 'selected' : '' }}>Todos los Egresados (Módulo)</option>
-              <option value="ACTIVOS" {{ request('apprentice_status') == 'ACTIVOS' ? 'selected' : '' }}>🟢 Egresados Activos</option>
-              <option value="INACTIVOS" {{ request('apprentice_status') == 'INACTIVOS' ? 'selected' : '' }}>🔴 Egresados Inactivos</option>
-              <option value="CERTIFICADO" {{ request('apprentice_status') == 'CERTIFICADO' ? 'selected' : '' }}>🎓 Certificados</option>
-              <option value="EN FORMACIÓN" {{ request('apprentice_status') == 'EN FORMACIÓN' ? 'selected' : '' }}>En Formación</option>
-              <option value="CONDICIONADO" {{ request('apprentice_status') == 'CONDICIONADO' ? 'selected' : '' }}>Condicionado</option>
-              <option value="INDUCCIÓN" {{ request('apprentice_status') == 'INDUCCIÓN' ? 'selected' : '' }}>Inducción</option>
-              <option value="CANCELADO" {{ request('apprentice_status') == 'CANCELADO' ? 'selected' : '' }}>Cancelado</option>
-              <option value="RETIRO VOLUNTARIO" {{ request('apprentice_status') == 'RETIRO VOLUNTARIO' ? 'selected' : '' }}>Retiro Voluntario</option>
+              <optgroup label="Estado en el Módulo">
+                <option value="ACTIVOS" {{ request('apprentice_status') == 'ACTIVOS' ? 'selected' : '' }}>Egresados Activos</option>
+                <option value="INACTIVOS" {{ request('apprentice_status') == 'INACTIVOS' ? 'selected' : '' }}>Egresados Inactivos</option>
+              </optgroup>
+              <optgroup label="Estado Académico">
+                <option value="CANCELADO" {{ request('apprentice_status') == 'CANCELADO' ? 'selected' : '' }}>Cancelado</option>
+                <option value="CERTIFICADO" {{ request('apprentice_status') == 'CERTIFICADO' ? 'selected' : '' }}>Certificados</option>
+                <option value="CONDICIONADO" {{ request('apprentice_status') == 'CONDICIONADO' ? 'selected' : '' }}>Condicionado</option>
+                <option value="EN FORMACIÓN" {{ request('apprentice_status') == 'EN FORMACIÓN' ? 'selected' : '' }}>En Formación</option>
+                <option value="INDUCCIÓN" {{ request('apprentice_status') == 'INDUCCIÓN' ? 'selected' : '' }}>Inducción</option>
+                <option value="RETIRO VOLUNTARIO" {{ request('apprentice_status') == 'RETIRO VOLUNTARIO' ? 'selected' : '' }}>Retiro Voluntario</option>
+              </optgroup>
             </select>
 
             <button type="submit" class="btn-filter" title="Filtrar egresados">

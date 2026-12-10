@@ -939,28 +939,89 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
+              @php
+                $programOptions = [['label' => 'Todos los programas', 'value' => '']];
+                foreach (collect($programs)->unique(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8'))->sortBy(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8')) as $prog) {
+                    $cleanName = trim($prog->name);
+                    $programOptions[] = ['label' => $cleanName, 'value' => mb_strtoupper($cleanName, 'UTF-8')];
+                }
+              @endphp
+              <div x-data="{
+                    openProg: false,
+                    searchProg: {{ json_encode(request('programa', '')) }},
+                    selectedProg: {{ json_encode(request('programa') ? mb_strtoupper(trim(request('programa')), 'UTF-8') : '') }},
+                    options: {{ json_encode($programOptions) }},
+                    get filtered() {
+                        const q = (this.searchProg || '').trim().toLowerCase();
+                        if (!q) return this.options;
+                        return this.options.filter(o => o.label.toLowerCase().includes(q));
+                    },
+                    pick(item) {
+                        this.selectedProg = item.value;
+                        this.searchProg = item.value ? item.label : '';
+                        this.openProg = false;
+                        $nextTick(() => filterDirectorioLive());
+                    }
+                  }" class="relative" @click.away="openProg = false">
                 <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Programa</label>
-                <select id="filterPrograma" onchange="filterDirectorioLive()" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
-                  <option value="">Todos los programas</option>
-                  @foreach($programs as $prog)
-                    <option value="{{ mb_strtoupper($prog->name) }}" {{ request('programa') == $prog->name ? 'selected' : '' }}>{{ $prog->name }}</option>
-                  @endforeach
-                </select>
+                <input type="hidden" id="filterPrograma" :value="selectedProg">
+                <div class="relative flex items-center">
+                  <input type="text"
+                         x-model="searchProg"
+                         @focus="openProg = true"
+                         @click="openProg = true"
+                         @input="openProg = true; if (!searchProg.trim()) { selectedProg = ''; $nextTick(() => filterDirectorioLive()); }"
+                         autocomplete="off"
+                         placeholder="Todos los programas (escribe para buscar)..."
+                         class="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
+                  <button type="button" @click.prevent="openProg = !openProg" class="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer">
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="openProg ? 'rotate-180 text-[#39A900]' : ''"></i>
+                  </button>
+                </div>
+                <div x-show="openProg" style="display: none;"
+                     x-transition:enter="transition ease-out duration-150"
+                     x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
+                     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                     x-transition:leave="transition ease-in duration-100"
+                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                     x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
+                     class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-60 flex flex-col">
+                  <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i> Programas Disponibles</span>
+                    <span class="text-[10px] text-gray-400" x-text="filtered.length + ' opciones'"></span>
+                  </div>
+                  <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
+                    <template x-for="item in filtered" :key="item.value + item.label">
+                      <button type="button" @click="pick(item)"
+                              class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
+                              :class="selectedProg === item.value ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
+                        <i class="fa-solid text-xs" :class="item.value === '' ? 'fa-users text-[#39A900]' : 'fa-graduation-cap text-gray-400'"></i>
+                        <span class="text-xs truncate" x-text="item.label"></span>
+                      </button>
+                    </template>
+                    <div x-show="filtered.length === 0" class="p-4 text-center text-xs text-gray-400">
+                      No se encontró ningún programa con ese nombre.
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div>
                 <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Estado</label>
                 <select id="filterEstado" onchange="filterDirectorioLive()" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
                   <option value="">Todos los estados</option>
-                  <option value="ACTIVO">🟢 Activos en SIGE</option>
-                  <option value="INACTIVO">🔴 Inactivos en SIGE</option>
-                  <option value="CERTIFICADO">🎓 Certificados</option>
-                  <option value="EN FORMACIÓN">En Formación</option>
-                  <option value="CONDICIONADO">Condicionado</option>
-                  <option value="INDUCCIÓN">Inducción</option>
-                  <option value="CANCELADO">Cancelado</option>
-                  <option value="RETIRO VOLUNTARIO">Retiro Voluntario</option>
+                  <optgroup label="Estado en el Módulo">
+                    <option value="ACTIVO">Activos en SIGE</option>
+                    <option value="INACTIVO">Inactivos en SIGE</option>
+                  </optgroup>
+                  <optgroup label="Estado Académico">
+                    <option value="CANCELADO">Cancelado</option>
+                    <option value="CERTIFICADO">Certificados</option>
+                    <option value="CONDICIONADO">Condicionado</option>
+                    <option value="EN FORMACIÓN">En Formación</option>
+                    <option value="INDUCCIÓN">Inducción</option>
+                    <option value="RETIRO VOLUNTARIO">Retiro Voluntario</option>
+                  </optgroup>
                 </select>
               </div>
 
