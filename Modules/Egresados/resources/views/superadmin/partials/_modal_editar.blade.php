@@ -343,15 +343,11 @@
         // 9. Estado Ocupacional / Formativo
         const estadoSelect = document.getElementById('edit_estado');
         if (estadoSelect && (data.status || data.estado)) {
-            const cleanSt = String(data.status || data.estado).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-            for (let i = 0; i < estadoSelect.options.length; i++) {
-                const opt = estadoSelect.options[i];
-                const optClean = opt.value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-                if (optClean === cleanSt || opt.value === (data.status || data.estado)) {
-                    estadoSelect.value = opt.value;
-                    break;
-                }
-            }
+            const rawSt = String(data.status || data.estado).trim();
+            const cleanSt = rawSt.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const validEstados = ['APLAZADO', 'CANCELADO', 'CERTIFICADO', 'CONDICIONADO', 'EN FORMACIÓN', 'INDUCCIÓN', 'RETIRO VOLUNTARIO'];
+            const matched = validEstados.find(v => v.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === cleanSt || v === rawSt);
+            estadoSelect.value = matched || rawSt;
         }
     }
 </script>
