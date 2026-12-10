@@ -827,8 +827,8 @@
     fichaSearch: '',
     fichaId: '',
     fichaDropdownOpen: false,
-    tipoSeguimientoSearch: 'Seguimiento Integral al Egresado',
-    tipoSeguimientoValue: 'seguimiento_integral',
+    tipoSeguimientoSearch: '',
+    tipoSeguimientoValue: '',
     tipoSeguimientoDropdownOpen: false,
     tiposSeguimientoLista: [
         { value: 'seguimiento_integral', label: 'Seguimiento Integral al Egresado' },
@@ -1092,8 +1092,8 @@
                   @endphp
                   <tr class="instructor-row {{ $index === 0 ? 'selected-row' : '' }}" 
                       id="inst-row-{{ $inst->id }}"
-                      data-json="{{ htmlspecialchars($jsonData, ENT_QUOTES, 'UTF-8') }}"
-                      onclick="selectInstructor({{ $jsonData }}, 'inst-row-{{ $inst->id }}')">
+                      data-json="{{ $jsonData }}"
+                      onclick="selectInstructor(JSON.parse(this.dataset.json), this.id)">
                     
                     <td style="font-weight:700; color:var(--forest-deep);">
                       {{ $person->document_number ?? '107584578' }}
@@ -1222,7 +1222,12 @@
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
 
-          <button type="button" @click="openModalAsignarFicha = true" class="btn-secondary-action" style="border:none; cursor:pointer; width:100%;">
+          <button type="button" onclick="editarInstructorSeleccionado()" class="btn-cta-detail" style="border:none; cursor:pointer; width:100%; text-align:center; background:#39A900;" @if(!$firstInst) disabled @endif>
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Editar Datos del Instructor</span>
+          </button>
+
+          <button type="button" @click="tipoSeguimientoSearch = ''; tipoSeguimientoValue = ''; tipoSeguimientoDropdownOpen = false; openModalAsignarFicha = true" class="btn-secondary-action" style="border:none; cursor:pointer; width:100%;">
             <i class="fa-solid fa-graduation-cap"></i>
             <span>Asignar Seguimiento a Fichas</span>
           </button>
@@ -1238,8 +1243,19 @@
 
 <script>
     // Función interactiva para actualizar el panel lateral reactivo
+    let instructorSeleccionadoParaEditar = null;
+    function editarInstructorSeleccionado() {
+        if (!instructorSeleccionadoParaEditar) {
+            const row = document.querySelector('.instructor-row.selected-row') || document.querySelector('.instructor-row');
+            if (row) instructorSeleccionadoParaEditar = JSON.parse(row.dataset.json);
+        }
+        if (instructorSeleccionadoParaEditar && instructorSeleccionadoParaEditar.id) {
+            openEditarInstructorModal(instructorSeleccionadoParaEditar);
+        }
+    }
     function selectInstructor(data, rowId) {
         if (!data) return;
+        instructorSeleccionadoParaEditar = data;
 
         // Actualizar fila activa
         document.querySelectorAll('.instructor-row').forEach(row => {
@@ -1485,13 +1501,14 @@
                         }
                         return;
                     }
-                    if (!tipoSeguimientoValue) {
+                    if (!tipoSeguimientoSearch.trim() || !tipoSeguimientoValue) {
                         tipoSeguimientoDropdownOpen = true;
                         if (typeof window.showErrorAlert === 'function') {
                             window.showErrorAlert('Seleccione el tipo de seguimiento', 'Escriba o seleccione un tipo de seguimiento de la lista.');
                         }
                         return;
                     }
+                    form.elements.namedItem('tipo_seguimiento').value = tipoSeguimientoValue;
                     if (submitButton) submitButton.disabled = true;
                     try {
                         const response = await fetch(form.action, {
@@ -1515,8 +1532,8 @@
                         fichaSearch = '';
                         fichaId = '';
                         fichaDropdownOpen = false;
-                        tipoSeguimientoSearch = 'Seguimiento Integral al Egresado';
-                        tipoSeguimientoValue = 'seguimiento_integral';
+                        tipoSeguimientoSearch = '';
+                        tipoSeguimientoValue = '';
                         tipoSeguimientoDropdownOpen = false;
                         const observationsCounter = document.getElementById('observacionesSeguimientoCounter');
                         if (observationsCounter) observationsCounter.textContent = '0 / 4000';
@@ -1559,6 +1576,7 @@
                                    @focus="fichaDropdownOpen = true"
                                    @click="fichaDropdownOpen = true"
                                    @input="fichaId = ''; fichaDropdownOpen = true"
+                                   @keydown.escape.stop="fichaDropdownOpen = false"
                                    autocomplete="off"
                                    placeholder="Escriba el número de ficha o el programa..."
                                    class="w-full px-3.5 pr-10 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 placeholder:text-gray-400 transition"
@@ -1576,24 +1594,31 @@
                              x-cloak
                              x-transition
                              class="absolute left-0 right-0 mt-1.5 z-50 max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl">
+                            <div class="sticky top-0 z-10 bg-gray-50 px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold text-gray-500 border-b border-gray-100">
+                                <span><i class="fa-solid fa-list-check text-[#39A900] mr-1.5"></i> Fichas disponibles</span>
+                                <span x-text="fichasLista.filter(ficha => { const query = (fichaSearch || '').trim().toLowerCase(); return !query || fichasLista.some(o => o.id === fichaId && o.label === fichaSearch) || ficha.label.toLowerCase().includes(query) || ficha.code.toLowerCase().includes(query) || ficha.program.toLowerCase().includes(query); }).length + ' opciones'"></span>
+                            </div>
                             <template x-for="item in fichasLista.filter(ficha => {
                                 const query = (fichaSearch || '').trim().toLowerCase();
-                                if (!query) return true;
+                                if (!query || fichasLista.some(o => o.id === fichaId && o.label === fichaSearch)) return true;
                                 return ficha.label.toLowerCase().includes(query)
                                     || ficha.code.toLowerCase().includes(query)
                                     || ficha.program.toLowerCase().includes(query);
                             })" :key="item.id">
                                 <button type="button"
                                         @click="fichaSearch = item.label; fichaId = item.id; fichaDropdownOpen = false"
-                                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-[#39A900]/10 hover:text-[#00131E] border-b border-gray-100 last:border-b-0 transition cursor-pointer">
-                                    <span class="font-bold" x-text="item.code"></span>
-                                    <span class="text-gray-500"> - </span>
-                                    <span x-text="item.program"></span>
+                                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-[#39A900]/10 hover:text-[#00131E] border-b border-gray-100 last:border-b-0 transition cursor-pointer"
+                                        :class="fichaId === item.id ? 'bg-emerald-50 text-emerald-800 font-bold' : ''">
+                                    <span class="flex items-center gap-2">
+                                        <i class="fa-solid fa-id-card text-[#39A900] shrink-0"></i>
+                                        <span class="flex-1 min-w-0"><span class="font-bold" x-text="item.code"></span><span> — </span><span x-text="item.program"></span></span>
+                                        <i x-show="fichaId === item.id" class="fa-solid fa-check text-[#39A900] shrink-0"></i>
+                                    </span>
                                 </button>
                             </template>
                             <div x-show="fichasLista.filter(ficha => {
                                 const query = (fichaSearch || '').trim().toLowerCase();
-                                if (!query) return true;
+                                if (!query || fichasLista.some(o => o.id === fichaId && o.label === fichaSearch)) return true;
                                 return ficha.label.toLowerCase().includes(query)
                                     || ficha.code.toLowerCase().includes(query)
                                     || ficha.program.toLowerCase().includes(query);
@@ -1618,7 +1643,9 @@
                                    x-model="tipoSeguimientoSearch"
                                    @focus="tipoSeguimientoDropdownOpen = true"
                                    @click="tipoSeguimientoDropdownOpen = true"
-                                   @input="tipoSeguimientoValue = ''; tipoSeguimientoDropdownOpen = true"
+                                   @input="tipoSeguimientoValue = tiposSeguimientoLista.find(t => t.label.toLowerCase() === $event.target.value.trim().toLowerCase())?.value || $event.target.value.trim(); tipoSeguimientoDropdownOpen = true"
+                                   @keydown.escape.stop="tipoSeguimientoDropdownOpen = false"
+                                   maxlength="100"
                                    autocomplete="off"
                                    required
                                    placeholder="Escriba el tipo de seguimiento..."
@@ -1637,22 +1664,27 @@
                              x-cloak
                              x-transition
                              class="absolute left-0 right-0 mt-1.5 z-50 max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl">
+                            <div class="sticky top-0 z-10 bg-gray-50 px-3.5 py-2 flex items-center justify-between text-xs font-bold text-gray-500 border-b border-gray-100">
+                                <span><i class="fa-solid fa-list-check text-[#39A900] mr-1.5"></i> Tipos de seguimiento disponibles</span>
+                                <span x-text="tiposSeguimientoLista.filter(t => !tipoSeguimientoSearch.trim() || tiposSeguimientoLista.some(o => o.label === tipoSeguimientoSearch && o.value === tipoSeguimientoValue) || t.label.toLowerCase().includes(tipoSeguimientoSearch.trim().toLowerCase())).length + ' opciones'"></span>
+                            </div>
                             <template x-for="item in tiposSeguimientoLista.filter(tipo => {
                                 const query = (tipoSeguimientoSearch || '').trim().toLowerCase();
-                                return !query || tipo.label.toLowerCase().includes(query);
+                                return !query || tiposSeguimientoLista.some(o => o.label === tipoSeguimientoSearch && o.value === tipoSeguimientoValue) || tipo.label.toLowerCase().includes(query);
                             })" :key="item.value">
                                 <button type="button"
                                         @click="tipoSeguimientoSearch = item.label; tipoSeguimientoValue = item.value; tipoSeguimientoDropdownOpen = false"
                                         class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-[#39A900]/10 hover:text-[#00131E] border-b border-gray-100 last:border-b-0 transition cursor-pointer"
-                                        x-text="item.label">
+                                        :class="tipoSeguimientoValue === item.value ? 'bg-emerald-50 text-emerald-800 font-bold' : ''">
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-list-check text-[#39A900]"></i><span class="flex-1" x-text="item.label"></span><i x-show="tipoSeguimientoValue === item.value" class="fa-solid fa-check text-[#39A900]"></i></span>
                                 </button>
                             </template>
                             <div x-show="tiposSeguimientoLista.filter(tipo => {
                                 const query = (tipoSeguimientoSearch || '').trim().toLowerCase();
-                                return !query || tipo.label.toLowerCase().includes(query);
+                                return !query || tiposSeguimientoLista.some(o => o.label === tipoSeguimientoSearch && o.value === tipoSeguimientoValue) || tipo.label.toLowerCase().includes(query);
                             }).length === 0"
                                  class="px-3.5 py-4 text-sm text-gray-500 text-center">
-                                No se encontraron tipos de seguimiento
+                                Se utilizará el tipo de seguimiento que escribiste.
                             </div>
                         </div>
                     </div>
