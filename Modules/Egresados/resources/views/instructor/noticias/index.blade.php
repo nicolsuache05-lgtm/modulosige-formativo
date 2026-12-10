@@ -883,8 +883,7 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                         Público Objetivo / Destinatarios
                     </label>
-                    <input type="text" name="target" placeholder="Ej: Todos los Egresados CEFA, Tecnólogos ADSO, Sector Pecuario..." 
-                           class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                    @include('egresados::partials._target_combobox', ['programas' => $programas ?? [], 'fichas' => $fichas ?? []])
                 </div>
 
                 <!-- Resumen -->
@@ -1126,8 +1125,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Público Objetivo</label>
-                    <input type="text" name="target" x-model="noticiaActiva.target" 
-                           class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                    @include('egresados::partials._target_combobox', ['programas' => $programas ?? [], 'fichas' => $fichas ?? [], 'xModel' => 'noticiaActiva.target'])
                 </div>
 
                 <div>

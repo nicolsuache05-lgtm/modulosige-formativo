@@ -342,6 +342,7 @@ class NoticiasController extends Controller
         $totalLecturas = array_sum(array_column($allNoticias, 'views_count'));
 
         [$categories, $statuses] = $this->buildFilterOptions($allNoticias);
+        [$programas, $fichas] = $this->getTargetOptions();
 
         return view('egresados::superadmin.noticias.index', [
             'noticias' => array_values($noticias),
@@ -351,6 +352,8 @@ class NoticiasController extends Controller
             'totalLecturas' => $totalLecturas,
             'categories' => $categories,
             'statuses' => $statuses,
+            'programas' => $programas,
+            'fichas' => $fichas,
             'filterSearch' => $search ?? '',
             'filterCategory' => $category ?? '',
             'filterStatus' => $status ?? '',
@@ -405,6 +408,20 @@ class NoticiasController extends Controller
         $statuses = array_values(array_unique(array_merge($defaultStatuses, $extraStatuses)));
 
         return [$categories, $statuses];
+    }
+
+    /**
+     * Obtiene el listado de programas y fichas para el desplegable de público objetivo.
+     */
+    private function getTargetOptions(): array
+    {
+        $programas = \Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->unique()->values()->all();
+        $fichas = \Modules\SICA\Entities\Course::with('program')->orderBy('code', 'desc')->get()->map(function ($c) {
+            $progName = $c->program ? $c->program->name : '';
+            return $progName ? "Ficha {$c->code} - {$progName}" : "Ficha {$c->code}";
+        })->unique()->values()->all();
+
+        return [$programas, $fichas];
     }
 
     /**
@@ -609,6 +626,7 @@ class NoticiasController extends Controller
         $totalLecturas = array_sum(array_column($allNoticias, 'views_count'));
 
         [$categories, $statuses] = $this->buildFilterOptions($allNoticias);
+        [$programas, $fichas] = $this->getTargetOptions();
 
         return view('egresados::instructor.noticias.index', [
             'noticias' => array_values($noticias),
@@ -618,6 +636,8 @@ class NoticiasController extends Controller
             'totalLecturas' => $totalLecturas,
             'categories' => $categories,
             'statuses' => $statuses,
+            'programas' => $programas,
+            'fichas' => $fichas,
             'filterSearch' => $search ?? '',
             'filterCategory' => $category ?? '',
             'filterStatus' => $status ?? '',

@@ -1680,9 +1680,31 @@ class EgresadosController extends Controller
         $totalEventosActivos = count($eventosActivos);
 
         $todasNoticias = \Modules\Egresados\Http\Controllers\NoticiasController::getAllNoticias();
-        $noticiasPublicadas = array_values(array_filter($todasNoticias, function ($n) {
+        $userFichaCode = trim((string) optional(optional($apprentice)->course)->code);
+        $userProgramName = mb_strtolower(trim((string) optional(optional(optional($apprentice)->course)->program)->name), 'UTF-8');
+
+        $noticiasPublicadas = array_values(array_filter($todasNoticias, function ($n) use ($userFichaCode, $userProgramName) {
             $status = strtoupper(trim($n['status'] ?? 'PUBLICADA'));
-            return !in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA']);
+            if (in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA'])) {
+                return false;
+            }
+
+            $target = trim((string) ($n['target'] ?? ''));
+            $targetLower = mb_strtolower($target, 'UTF-8');
+
+            if ($targetLower === '' || str_contains($targetLower, 'todos') || str_contains($targetLower, 'todo el personal') || str_contains($targetLower, 'general')) {
+                return true;
+            }
+
+            if ($userFichaCode !== '' && str_contains($targetLower, mb_strtolower($userFichaCode, 'UTF-8'))) {
+                return true;
+            }
+
+            if ($userProgramName !== '' && (str_contains($targetLower, $userProgramName) || str_contains($userProgramName, $targetLower))) {
+                return true;
+            }
+
+            return false;
         }));
         $noticiasRecientes = array_slice($noticiasPublicadas, 0, 3);
 
