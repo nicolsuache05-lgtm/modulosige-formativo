@@ -923,7 +923,7 @@
 
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
           <!-- Botón Sincronizar con SICEFA -->
-          <form action="{{ route('egresados.superadmin.sincronizar_instructores') }}" method="POST" style="margin:0;" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.style.opacity = '0.75'; this.querySelector('.sync-icon').classList.add('fa-spin'); this.querySelector('.sync-text').innerText = 'Sincronizando con SICEFA...';">
+          <form autocomplete="off" action="{{ route('egresados.superadmin.sincronizar_instructores') }}" method="POST" style="margin:0;" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.style.opacity = '0.75'; this.querySelector('.sync-icon').classList.add('fa-spin'); this.querySelector('.sync-text').innerText = 'Sincronizando con SICEFA...';">
             @csrf
             <button type="submit" 
                     title="Sincronizar instructores institucionales con SICEFA / SICA" 
@@ -1026,7 +1026,7 @@
         <div class="table-card">
           
           <!-- Toolbar -->
-          <form action="{{ route('egresados.instructores') }}" method="GET" class="table-toolbar">
+          <form autocomplete="off" action="{{ route('egresados.instructores') }}" method="GET" class="table-toolbar">
             <div class="search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
               <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar instructor por documento o nombre..." autocomplete="off">
@@ -1472,7 +1472,7 @@
 
         <!-- Cuerpo del Formulario con Estilos ERP -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-5">
-            <form id="form-asignar-ficha"
+            <form autocomplete="off" id="form-asignar-ficha"
                   action="{{ route('egresados.superadmin.instructores.seguimientos.store') }}"
                   method="POST"
                   @submit.prevent="
@@ -1663,7 +1663,7 @@
                         <i class="fa-solid fa-comment-dots text-[#39A900]"></i>
                         <span>Observaciones del Seguimiento a la Ficha</span>
                     </label>
-                    <textarea id="observacionesSeguimiento"
+                    <textarea autocomplete="off" id="observacionesSeguimiento"
                               name="observaciones"
                               rows="3"
                               maxlength="4000"
@@ -1734,7 +1734,7 @@
 
         <!-- Cuerpo del Formulario (Con scroll suave) -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-            <form id="form-crear-instructor" action="{{ route('egresados.superadmin.instructores.store') }}" method="POST" class="space-y-6">
+            <form autocomplete="off" id="form-crear-instructor" action="{{ route('egresados.superadmin.instructores.store') }}" method="POST" class="space-y-6">
                 @csrf
                 <input type="hidden" name="rol" value="instructor_egresados">
                 
@@ -1748,18 +1748,18 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Nombres <span class="text-red-500">*</span></label>
-                            <input type="text" name="nombres" required placeholder="Ej. Carlos Alberto" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="nombres" required placeholder="Ej. Carlos Alberto" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Apellidos <span class="text-red-500">*</span></label>
-                            <input type="text" name="apellidos" required placeholder="Ej. Mendoza Castro" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="apellidos" required placeholder="Ej. Mendoza Castro" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
                         <div class="sm:col-span-1">
                             <label class="block text-xs font-bold text-gray-700 mb-1">Tipo Doc. <span class="text-red-500">*</span></label>
-                            <select name="tipo_documento" required class="w-full px-3 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <select autocomplete="off" name="tipo_documento" required class="w-full px-3 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                                 <option value="Cédula de ciudadanía">Cédula de Ciudadanía (CC)</option>
                                 <option value="Tarjeta de identidad">Tarjeta de Identidad (TI)</option>
                                 <option value="Cédula de extranjería">Cédula de Extranjería (CE)</option>
@@ -1768,7 +1768,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">DNI / Cédula <span class="text-red-500">*</span></label>
-                            <input type="text" name="documento" required pattern="[0-9]{5,15}" inputmode="numeric" title="Ingrese entre 5 y 15 dígitos numéricos sin puntos ni espacios" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="documento" required pattern="[0-9]{5,15}" inputmode="numeric" title="Ingrese entre 5 y 15 dígitos numéricos sin puntos ni espacios" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
                 </div>
@@ -1784,11 +1784,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Correo Electrónico Institucional <span class="text-red-500">*</span></label>
-                            <input type="email" name="correo" required placeholder="instructor@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="email" name="correo" required placeholder="instructor@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Teléfono / Celular</label>
-                            <input type="tel" name="telefono" pattern="[0-9]{7,15}" inputmode="numeric" title="Ingrese entre 7 y 15 dígitos numéricos sin caracteres especiales" placeholder="Ej. 3161234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="tel" name="telefono" pattern="[0-9]{7,15}" inputmode="numeric" title="Ingrese entre 7 y 15 dígitos numéricos sin caracteres especiales" placeholder="Ej. 3161234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
                 </div>
@@ -1803,7 +1803,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación <span class="text-red-500">*</span></label>
-                            <input type="text" 
+                            <input autocomplete="off" type="text" 
                                    name="programa" 
                                    id="crear_inst_programa" 
                                    list="lista_programas_instructor_crear" 
@@ -1833,7 +1833,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Centro de Formación</label>
-                            <input type="text" name="centro_formacion" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-50 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
+                            <input autocomplete="off" type="text" name="centro_formacion" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-50 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
                         </div>
                     </div>
                 </div>
@@ -1895,7 +1895,7 @@
 
         <!-- Cuerpo del Formulario con Estilos ERP -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-4">
-            <form id="form-editar-instructor" action="/egresados/superadmin/instructores/1" method="POST" class="space-y-4">
+            <form autocomplete="off" id="form-editar-instructor" action="/egresados/superadmin/instructores/1" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
                 
@@ -1905,7 +1905,7 @@
                             <i class="fa-solid fa-id-card text-[#39A900]"></i>
                             <span>Tipo Doc.</span>
                         </label>
-                        <select name="tipo_documento" id="edit_inst_tipo_doc" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
+                        <select autocomplete="off" name="tipo_documento" id="edit_inst_tipo_doc" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
                             <option value="Cédula de ciudadanía">CC - Cédula</option>
                             <option value="Tarjeta de identidad">TI - Tarjeta</option>
                             <option value="Cédula de extranjería">CE - Extranjería</option>
@@ -1918,7 +1918,7 @@
                             <span>Número de Documento</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="documento" id="edit_inst_doc" required pattern="[0-9]{5,15}" inputmode="numeric" title="Ingrese entre 5 y 15 dígitos numéricos sin puntos ni espacios" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-semibold text-gray-800 transition">
+                        <input autocomplete="off" type="text" name="documento" id="edit_inst_doc" required pattern="[0-9]{5,15}" inputmode="numeric" title="Ingrese entre 5 y 15 dígitos numéricos sin puntos ni espacios" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-semibold text-gray-800 transition">
                     </div>
                 </div>
 
@@ -1928,7 +1928,7 @@
                         <span>Nombre Completo</span>
                         <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="nombre" id="edit_inst_nombre" required placeholder="Nombres y Apellidos" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-semibold text-gray-800 transition">
+                    <input autocomplete="off" type="text" name="nombre" id="edit_inst_nombre" required placeholder="Nombres y Apellidos" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-semibold text-gray-800 transition">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1938,14 +1938,14 @@
                             <span>Correo Electrónico</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input type="email" name="correo" id="edit_inst_correo" required placeholder="instructor@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
+                        <input autocomplete="off" type="email" name="correo" id="edit_inst_correo" required placeholder="instructor@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
                             <i class="fa-solid fa-phone text-[#39A900]"></i>
                             <span>Teléfono / Celular</span>
                         </label>
-                        <input type="tel" name="telefono" id="edit_inst_telefono" pattern="[0-9]{7,15}" inputmode="numeric" title="Ingrese entre 7 y 15 dígitos numéricos sin caracteres especiales" placeholder="Ej. 3161234567" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
+                        <input autocomplete="off" type="tel" name="telefono" id="edit_inst_telefono" pattern="[0-9]{7,15}" inputmode="numeric" title="Ingrese entre 7 y 15 dígitos numéricos sin caracteres especiales" placeholder="Ej. 3161234567" class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
                     </div>
                 </div>
 
@@ -1956,7 +1956,7 @@
                             <i class="fa-solid fa-graduation-cap text-[#39A900]"></i>
                             <span>Programa Vinculado</span>
                         </label>
-                        <input type="text" 
+                        <input autocomplete="off" type="text" 
                                name="programa" 
                                id="edit_inst_programa" 
                                list="lista_programas_instructor_edit" 
@@ -1988,7 +1988,7 @@
                             <i class="fa-solid fa-building-columns text-[#39A900]"></i>
                             <span>Centro de Formación</span>
                         </label>
-                        <input type="text" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-100 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
+                        <input autocomplete="off" type="text" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-100 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
                     </div>
                 </div>
             </form>

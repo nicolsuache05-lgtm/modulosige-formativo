@@ -38,7 +38,7 @@
 
         <!-- Cuerpo del Formulario con Scroll -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-            <form id="form-editar-perfil" action="/egresados/1/update" method="POST" class="space-y-5">
+            <form autocomplete="off" id="form-editar-perfil" action="/egresados/1/update" method="POST" class="space-y-5">
                 @csrf
                 @method('PUT')
                 
@@ -61,23 +61,23 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">Número de Documento <span class="text-red-500">*</span></label>
-                            <input type="text" name="documento" id="edit_documento" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                            <input autocomplete="off" type="text" name="documento" id="edit_documento" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                         </div>
                     </div>
                     
                     <div class="mt-4">
                         <label class="block text-xs font-bold text-gray-700 mb-1">Nombre Completo (Nombres y Apellidos) <span class="text-red-500">*</span></label>
-                        <input type="text" name="nombre" id="edit_nombre" required placeholder="Nombres y Apellidos" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                        <input autocomplete="off" type="text" name="nombre" id="edit_nombre" required placeholder="Nombres y Apellidos" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Correo Electrónico <span class="text-red-500">*</span></label>
-                            <input type="email" name="correo" id="edit_correo" required placeholder="correo@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                            <input autocomplete="off" type="email" name="correo" id="edit_correo" required placeholder="correo@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Teléfono / Celular</label>
-                            <input type="tel" name="telefono" id="edit_telefono" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 3201234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                            <input autocomplete="off" type="tel" name="telefono" id="edit_telefono" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 3201234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                         </div>
                     </div>
                     <p class="text-[11px] text-gray-400 mt-2">Los datos de contacto (correo y teléfono) deben ser únicos y no pertenecer a otro registro.</p>
@@ -93,7 +93,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación</label>
-                            <input type="text" name="programa" id="edit_programa" list="lista_programas_formacion_edit" placeholder="Escribe el programa de formación" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                            <input autocomplete="off" type="text" name="programa" id="edit_programa" list="lista_programas_formacion_edit" placeholder="Escribe el programa de formación" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                             <datalist id="lista_programas_formacion_edit">
                                 <option value="Análisis y Desarrollo de Software (ADSO)">
                                 <option value="Gestión de Empresas Agropecuarias">
@@ -108,7 +108,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Código de Ficha SENA</label>
-                            <input type="text" name="ficha" id="edit_ficha" placeholder="Ej. 3230026" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
+                            <input autocomplete="off" type="text" name="ficha" id="edit_ficha" placeholder="Ej. 3230026" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -117,10 +117,25 @@
                                 <i class="fa-solid fa-power-off text-[#39A900]"></i>
                                 <span>Estado en SIGE (Acceso al Sistema) <span class="text-red-500">*</span></span>
                             </label>
-                            <select name="is_active" id="edit_is_active" required class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
-                                <option value="1">🟢 Activo (Habilitado)</option>
-                                <option value="0">🔴 Inactivo (Desactivado)</option>
-                            </select>
+                            <div class="relative" x-data="{ expanded: false, selected: '1' }" @click.outside="expanded = false" @sige-estado-sync="selected = $event.detail; expanded = false" @keydown.escape.stop="expanded = false; $refs.trigger.focus()">
+                                <select name="is_active" id="edit_is_active" required hidden x-ref="native">
+                                    <option value="1">Activo (Habilitado)</option>
+                                    <option value="0">Inactivo (Desactivado)</option>
+                                </select>
+                                <button type="button" x-ref="trigger" @click="expanded = !expanded" :aria-expanded="expanded.toString()" aria-controls="sige-edit-estados" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 text-left">
+                                    <i class="fa-solid fa-circle text-xs" :class="selected === '1' ? 'text-[#39A900]' : 'text-red-500'"></i>
+                                    <span class="flex-1" x-text="selected === '1' ? 'Activo (Habilitado)' : 'Inactivo (Desactivado)'"></span>
+                                    <i class="fa-solid fa-chevron-down text-[#39A900] text-xs transition-transform" :class="expanded ? 'rotate-180' : ''"></i>
+                                </button>
+                                <div id="sige-edit-estados" x-show="expanded" x-cloak x-transition class="absolute left-0 right-0 bottom-full mb-1 z-30 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden">
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2 bg-gray-50 border-b border-gray-100 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Estados disponibles</span><span>2 opciones</span></div>
+                                    <template x-for="option in [{value:'1', label:'Activo (Habilitado)'}, {value:'0', label:'Inactivo (Desactivado)'}]" :key="option.value">
+                                        <button type="button" @click="selected = option.value; $refs.native.value = selected; $refs.native.dispatchEvent(new Event('change', { bubbles: true })); expanded = false; $refs.trigger.focus()" :aria-pressed="(selected === option.value).toString()" :class="selected === option.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'" class="w-full flex items-center gap-2 px-3 py-3 text-sm text-left hover:bg-emerald-50 focus:bg-emerald-50 outline-none transition">
+                                            <i class="fa-solid fa-circle text-xs" :class="option.value === '1' ? 'text-[#39A900]' : 'text-red-500'"></i><span class="flex-1" x-text="option.label"></span><i x-show="selected === option.value" class="fa-solid fa-check text-[#39A900]"></i>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
                             <p class="text-[11px] text-gray-400 mt-1">Permite activar o desactivar al egresado en el sistema.</p>
                         </div>
                         <div>
@@ -284,6 +299,7 @@
         if (activeSelect) {
             const isAct = (data.is_active === true || data.is_active === 1 || data.is_active === '1' || data.is_active === 'true');
             activeSelect.value = isAct ? '1' : '0';
+            activeSelect.dispatchEvent(new CustomEvent('sige-estado-sync', { bubbles: true, detail: activeSelect.value }));
         }
 
         // 9. Estado Ocupacional / Formativo

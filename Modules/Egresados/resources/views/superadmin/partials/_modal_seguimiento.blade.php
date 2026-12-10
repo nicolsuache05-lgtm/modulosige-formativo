@@ -53,7 +53,7 @@
 
         <!-- Formulario Básico -->
         <div class="p-6">
-            <form id="form-seguimiento-simple" action="{{ (request()->is('*instructor*') || (Auth::check() && Auth::user()->hasRole('instructor'))) ? route('egresados.instructor.seguimiento.store') : route('egresados.superadmin.seguimiento.store') }}" method="POST" class="space-y-4">
+            <form autocomplete="off" id="form-seguimiento-simple" action="{{ (request()->is('*instructor*') || (Auth::check() && Auth::user()->hasRole('instructor'))) ? route('egresados.instructor.seguimiento.store') : route('egresados.superadmin.seguimiento.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <input type="hidden" name="egresado_id" id="seguimiento_egresado_id" value="{{ $apprentice->id ?? 1 }}">
 
@@ -61,11 +61,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Canal de Contacto *</label>
-                        <input type="text" name="tipo_contacto" required maxlength="100" placeholder="Ej: Llamada telefónica, WhatsApp..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input autocomplete="off" type="text" name="tipo_contacto" required maxlength="100" placeholder="Ej: Llamada telefónica, WhatsApp..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Fecha del Contacto *</label>
-                        <input type="date" name="fecha" required min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input autocomplete="off" type="date" name="fecha" required min="{{ date('Y-m-d') }}" value="" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                 </div>
 
@@ -73,18 +73,18 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Estado Laboral Actual *</label>
-                        <input type="text" name="nuevo_estado_laboral" required maxlength="100" placeholder="Ej: Empleado, independiente, buscando empleo..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input autocomplete="off" type="text" name="nuevo_estado_laboral" required maxlength="100" placeholder="Ej: Empleado, independiente, buscando empleo..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Empresa / Ocupación</label>
-                        <input type="text" name="empresa_actual" placeholder="Ej: Agropecuaria / Freelance" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input autocomplete="off" type="text" name="empresa_actual" placeholder="Ej: Agropecuaria / Freelance" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                 </div>
 
                 <!-- Fila 3: Observaciones -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Observaciones / Resultado del Contacto *</label>
-                    <textarea name="observaciones" rows="3" required placeholder="Escriba brevemente el resultado del contacto, acuerdos o novedades del egresado..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition resize-none"></textarea>
+                    <textarea autocomplete="off" name="observaciones" rows="3" required placeholder="Escriba brevemente el resultado del contacto, acuerdos o novedades del egresado..." class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition resize-none"></textarea>
                 </div>
             </form>
         </div>

@@ -142,21 +142,9 @@
         </div>
 
         <!-- Pie de la Ventana Flotante con Botones Institucionales ERP -->
-        <div class="border-t border-gray-100 px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#f8faf9]">
-            <button type="button" 
-                    @click="openModalPerfilEgresado = false" 
-                    class="w-full sm:w-auto px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition cursor-pointer text-center">
-                Cerrar Expediente
-            </button>
+        <div class="border-t border-gray-100 px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-end gap-3 bg-[#f8faf9]">
 
             <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                <button type="button" 
-                        @click="openModalPerfilEgresado = false; openEditarModal(); openModalEditar = true;" 
-                        class="px-5 py-2.5 bg-gradient-to-r from-[#00131E] to-[#001A29] hover:from-[#001A29] hover:to-[#00283d] text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer border border-white/10 flex items-center gap-1.5">
-                    <i class="fa-solid fa-pen-to-square text-[#62E31D]"></i>
-                    <span>Editar Datos</span>
-                </button>
-
                 <button type="button" 
                         @click="openModalPerfilEgresado = false; openModalSeguimiento = true;" 
                         class="px-5 py-2.5 bg-gradient-to-r from-[#39A900] to-[#2e8b00] hover:from-[#2e8b00] hover:to-[#247000] text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-md shadow-[#39A900]/25 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer flex items-center gap-2 border-0">

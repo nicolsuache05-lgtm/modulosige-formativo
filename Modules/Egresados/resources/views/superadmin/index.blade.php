@@ -442,7 +442,7 @@
         border-radius: 16px;
         border: 1px solid var(--line);
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
-        overflow: hidden;
+        overflow: visible;
       }
 
       .table-toolbar {
@@ -1039,21 +1039,21 @@
               <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por documento o nombre..." autocomplete="off">
             </div>
 
-            <select name="apprentice_status" onchange="this.form.submit()" class="filter-select">
-              <option value="TODOS" {{ request('apprentice_status', 'TODOS') == 'TODOS' ? 'selected' : '' }}>Todos los Egresados (Módulo)</option>
-              <optgroup label="Estado en el Módulo">
-                <option value="ACTIVOS" {{ request('apprentice_status') == 'ACTIVOS' ? 'selected' : '' }}>Egresados Activos</option>
-                <option value="INACTIVOS" {{ request('apprentice_status') == 'INACTIVOS' ? 'selected' : '' }}>Egresados Inactivos</option>
-              </optgroup>
-              <optgroup label="Estado Académico">
-                <option value="CANCELADO" {{ request('apprentice_status') == 'CANCELADO' ? 'selected' : '' }}>Cancelado</option>
-                <option value="CERTIFICADO" {{ request('apprentice_status') == 'CERTIFICADO' ? 'selected' : '' }}>Certificados</option>
-                <option value="CONDICIONADO" {{ request('apprentice_status') == 'CONDICIONADO' ? 'selected' : '' }}>Condicionado</option>
-                <option value="EN FORMACIÓN" {{ request('apprentice_status') == 'EN FORMACIÓN' ? 'selected' : '' }}>En Formación</option>
-                <option value="INDUCCIÓN" {{ request('apprentice_status') == 'INDUCCIÓN' ? 'selected' : '' }}>Inducción</option>
-                <option value="RETIRO VOLUNTARIO" {{ request('apprentice_status') == 'RETIRO VOLUNTARIO' ? 'selected' : '' }}>Retiro Voluntario</option>
-              </optgroup>
+            <div class="relative" style="min-width:245px" x-data="{ expanded:false, selected:'', labels:{'ACTIVOS': 'Egresados Activos', 'INACTIVOS': 'Egresados Inactivos'} }" x-init="selected = $refs.native.value" @click.outside="expanded=false" @keydown.escape="expanded=false; $refs.trigger.focus()">
+              <select name="apprentice_status" onchange="this.form.submit()" class="filter-select" x-ref="native" x-show="false">
+              <option value="TODOS" hidden {{ !in_array(request('apprentice_status'), ['ACTIVOS', 'INACTIVOS']) ? 'selected' : '' }}>Seleccionar estado</option>
+              <option value="ACTIVOS" {{ request('apprentice_status') == 'ACTIVOS' ? 'selected' : '' }}>🟢 Egresados Activos</option>
+              <option value="INACTIVOS" {{ request('apprentice_status') == 'INACTIVOS' ? 'selected' : '' }}>🔴 Egresados Inactivos</option>
             </select>
+              <button type="button" x-ref="trigger" @click="expanded=!expanded" :aria-expanded="expanded.toString()" aria-controls="sige-directory-filter" class="filter-select w-full flex items-center justify-between gap-3 text-left hover:border-[#39A900] focus:border-[#39A900]">
+                <span x-text="labels[selected] || 'Seleccionar estado'"></span><i class="fa-solid fa-chevron-down text-[#39A900] text-xs transition-transform" :class="expanded ? 'rotate-180' : ''"></i>
+              </button>
+              <div id="sige-directory-filter" x-show="expanded" style="display:none; min-width:100%;" x-transition class="absolute top-full left-0 mt-1 z-30 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden">
+                <div class="flex items-center justify-between gap-3 px-3 py-2 bg-gray-50 border-b border-gray-100 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Filtros disponibles</span><span>2 opciones</span></div>
+                <div class="max-h-72 overflow-y-auto">
+<button type="button" @click="selected='ACTIVOS'; $refs.native.value=selected; expanded=false; $refs.native.dispatchEvent(new Event('change', {bubbles:true}))" :aria-pressed="(selected === 'ACTIVOS').toString()" :class="selected === 'ACTIVOS' ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'" class="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left hover:bg-emerald-50 focus:bg-emerald-50 outline-none"><i class="fa-solid fa-circle" style="color:#39A900"></i><span class="flex-1">Egresados Activos</span><i x-show="selected === 'ACTIVOS'" class="fa-solid fa-check text-[#39A900]"></i></button>
+<button type="button" @click="selected='INACTIVOS'; $refs.native.value=selected; expanded=false; $refs.native.dispatchEvent(new Event('change', {bubbles:true}))" :aria-pressed="(selected === 'INACTIVOS').toString()" :class="selected === 'INACTIVOS' ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'" class="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left hover:bg-emerald-50 focus:bg-emerald-50 outline-none"><i class="fa-solid fa-circle" style="color:#ef4444"></i><span class="flex-1">Egresados Inactivos</span><i x-show="selected === 'INACTIVOS'" class="fa-solid fa-check text-[#39A900]"></i></button>
+</div></div></div>
 
             <button type="submit" class="btn-filter" title="Filtrar egresados">
               Filtrar

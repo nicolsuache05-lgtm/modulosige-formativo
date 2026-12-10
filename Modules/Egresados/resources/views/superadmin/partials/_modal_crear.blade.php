@@ -38,7 +38,7 @@
 
         <!-- Cuerpo del Formulario (Con scroll suave) -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-            <form id="form-crear-egresado-modal" action="{{ (request()->is('*instructor*') || (Auth::check() && Auth::user()->hasRole('instructor'))) ? route('egresados.instructor.store') : route('egresados.superadmin.store') }}" method="POST" class="space-y-6">
+            <form autocomplete="off" id="form-crear-egresado-modal" action="{{ (request()->is('*instructor*') || (Auth::check() && Auth::user()->hasRole('instructor'))) ? route('egresados.instructor.store') : route('egresados.superadmin.store') }}" method="POST" class="space-y-6">
                 @csrf
                 
                 <!-- 1. Datos personales -->
@@ -51,11 +51,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Nombres <span class="text-red-500">*</span></label>
-                            <input type="text" name="nombres" required placeholder="Ej. Juan Carlos" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="nombres" required placeholder="Ej. Juan Carlos" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Apellidos <span class="text-red-500">*</span></label>
-                            <input type="text" name="apellidos" required placeholder="Ej. Pérez Rodríguez" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="apellidos" required placeholder="Ej. Pérez Rodríguez" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
 
@@ -71,7 +71,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">DNI / Cédula <span class="text-red-500">*</span></label>
-                            <input type="text" name="documento" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 1060123456" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="text" name="documento" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 1060123456" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
                 </div>
@@ -87,11 +87,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Correo electrónico <span class="text-red-500">*</span></label>
-                            <input type="email" name="correo" required placeholder="egresado@correo.com" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="email" name="correo" required placeholder="egresado@correo.com" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Teléfono / Celular</label>
-                            <input type="tel" name="telefono" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 3001234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="tel" name="telefono" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 3001234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación <span class="text-red-500">*</span></label>
-                            <input type="text" 
+                            <input autocomplete="off" type="text" 
                                    name="programa" 
                                    id="crear_programa" 
                                    list="lista_programas_formacion" 
@@ -136,14 +136,14 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Código de Ficha <span class="text-red-500">*</span></label>
-                            <input type="number" name="ficha" required placeholder="Ej. 3145614" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                            <input autocomplete="off" type="number" name="ficha" required placeholder="Ej. 3145614" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Centro de Formación</label>
-                            <input type="text" name="centro_formacion" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-50 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
+                            <input autocomplete="off" type="text" name="centro_formacion" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-50 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Estado Ocupacional <span class="text-red-500">*</span></label>
