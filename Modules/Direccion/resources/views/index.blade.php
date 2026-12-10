@@ -85,7 +85,7 @@
                 <label class="form-label fs-7 fw-bold text-muted">Buscador</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
-                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control border-start-0 bg-light" placeholder="Buscar por código, título, responsable...">
+                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control border-start-0 bg-light" placeholder="Buscar por código, título, responsable..." autocomplete="off">
                 </div>
             </div>
 

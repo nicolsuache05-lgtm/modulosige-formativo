@@ -1029,7 +1029,7 @@
           <form action="{{ route('egresados.instructores') }}" method="GET" class="table-toolbar">
             <div class="search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar instructor por documento o nombre...">
+              <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar instructor por documento o nombre..." autocomplete="off">
             </div>
 
             <button type="submit" class="btn-filter" title="Filtrar instructores">

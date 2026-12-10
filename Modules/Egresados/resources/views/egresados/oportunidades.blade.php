@@ -486,7 +486,7 @@
           <div class="search-bar">
             <div class="search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" placeholder="Buscar por cargo, empresa o palabra clave...">
+              <input type="text" placeholder="Buscar por cargo, empresa o palabra clave..." autocomplete="off">
             </div>
             <select class="filter-select">
               <option>📍 Todas las ubicaciones</option>

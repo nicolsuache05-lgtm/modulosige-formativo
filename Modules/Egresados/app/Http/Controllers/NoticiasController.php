@@ -421,8 +421,10 @@ class NoticiasController extends Controller
             'target' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'fecha_vigencia' => 'nullable|date|after_or_equal:today',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'image' => 'required_without:image_url|nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
+        ], [
+            'image.required_without' => 'La imagen de la noticia es un campo obligatorio.',
         ]);
 
         $cat = trim($validated['category']);
@@ -636,8 +638,10 @@ class NoticiasController extends Controller
             'target' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'fecha_vigencia' => 'nullable|date|after_or_equal:today',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'image' => 'required_without:image_url|nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
+        ], [
+            'image.required_without' => 'La imagen de la noticia es un campo obligatorio.',
         ]);
 
         $cat = trim($validated['category']);

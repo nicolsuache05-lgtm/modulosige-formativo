@@ -565,6 +565,7 @@
                          name="search" 
                          value="{{ $filterSearch ?? '' }}" 
                          placeholder="Buscar por título, contenido, autor o categoría..." 
+                         autocomplete="off"
                          class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-gray-50/50">
               </div>
 
@@ -747,7 +748,7 @@
 
         <!-- Formulario con scroll suave -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-5">
-            <form action="{{ route('egresados.superadmin.noticias.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            <form action="{{ route('egresados.superadmin.noticias.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{ imageError: false }" @submit="if (!imagePreview && !(imageUrlInput || '').trim()) { $event.preventDefault(); imageError = true; }">
                 @csrf
 
                 <!-- Título -->
@@ -766,10 +767,7 @@
                     @endforeach
                 </datalist>
                 <datalist id="noticiasEstadosList">
-                    <option value="Publicada">
-                    <option value="Destacada">
-                    <option value="Borrador">
-                    @foreach($statuses ?? [] as $st)
+                    @foreach(collect($statuses ?? ['PUBLICADA', 'DESTACADA', 'BORRADOR'])->map(fn($s) => strtoupper(trim($s)))->unique() as $st)
                         <option value="{{ $st }}">
                     @endforeach
                 </datalist>
@@ -804,7 +802,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            Imagen / Portada de la Noticia
+                            Imagen / Portada de la Noticia <span class="text-red-500">*</span>
                         </label>
                         <!-- Selector de Modo: Archivo o URL -->
                         <div class="inline-flex rounded-lg bg-gray-100 p-0.5 border border-gray-200">
@@ -826,6 +824,9 @@
                     </div>
                     
                     <!-- Opción A: Subir Archivo Local -->
+                    <p x-show="imageError" x-cloak class="mb-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> La imagen de la noticia es un campo obligatorio.
+                    </p>
                     <div x-show="imageMode === 'file'" x-transition>
                         <div class="border-2 border-dashed border-gray-200 hover:border-[#39A900] rounded-2xl p-4 transition bg-gray-50/50 hover:bg-emerald-50/20 text-center relative cursor-pointer"
                              @click="$refs.superImageInput.click()">
@@ -839,7 +840,7 @@
                                        const file = $event.target.files[0];
                                        if (file) {
                                            const reader = new FileReader();
-                                           reader.onload = (e) => { imagePreview = e.target.result; imageUrlInput = ''; };
+                                           reader.onload = (e) => { imagePreview = e.target.result; imageUrlInput = ''; imageError = false; };
                                            reader.readAsDataURL(file);
                                        }
                                    ">
@@ -1085,7 +1086,7 @@
                                        const file = $event.target.files[0];
                                        if (file) {
                                            const reader = new FileReader();
-                                           reader.onload = (e) => { imagePreview = e.target.result; imageUrlInput = ''; };
+                                           reader.onload = (e) => { imagePreview = e.target.result; imageUrlInput = ''; imageError = false; };
                                            reader.readAsDataURL(file);
                                        }
                                    ">

@@ -1103,7 +1103,7 @@
             <div class="filters">
               <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Buscar encuesta...">
+                <input type="text" placeholder="Buscar encuesta..." autocomplete="off">
               </div>
               <select class="filter-select">
                 <option>Todas las categorías</option>

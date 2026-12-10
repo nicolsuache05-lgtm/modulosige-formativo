@@ -2684,7 +2684,7 @@
           <div class="search-inputs-group">
             <div class="input-search-field">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="search-survey" placeholder="Buscar por título o target..." onkeyup="searchSurveys(this.value)">
+              <input type="text" id="search-survey" placeholder="Buscar por título o target..." autocomplete="off" onkeyup="searchSurveys(this.value)">
             </div>
             <select class="select-filter-dropdown" onchange="filterSurveyCategory(this.value)">
               <option value="todas">-- Todos los estados --</option>
@@ -2851,7 +2851,7 @@
           <div class="search-inputs-group" style="width:100%; justify-content:space-between; flex-wrap:wrap;">
             <div class="input-search-field" style="flex:1; max-width:340px;">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="input-buscar-ofertas" placeholder="Buscar por cargo, empresa o tecnología..." style="width:100%;" oninput="filtrarOfertasLaborales()">
+              <input type="text" id="input-buscar-ofertas" placeholder="Buscar por cargo, empresa o tecnología..." style="width:100%;" autocomplete="off" oninput="filtrarOfertasLaborales()">
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <select class="select-filter-dropdown" id="select-filtro-ubicacion" onchange="filtrarOfertasLaborales()">
@@ -3036,7 +3036,7 @@
           <div class="search-inputs-group" style="width:100%; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div class="input-search-field" style="flex:1; max-width:380px;">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="input-buscar-noticias" placeholder="Buscar por título, contenido o autor..." style="width:100%;" oninput="filtrarNoticiasEgresado()">
+              <input type="text" id="input-buscar-noticias" placeholder="Buscar por título, contenido o autor..." style="width:100%;" autocomplete="off" oninput="filtrarNoticiasEgresado()">
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <select class="select-filter-dropdown" id="select-filtro-categoria-noticia" onchange="filtrarNoticiasEgresado()">

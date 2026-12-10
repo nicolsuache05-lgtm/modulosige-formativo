@@ -1036,7 +1036,7 @@
           <form action="{{ route('egresados.index') }}" method="GET" class="table-toolbar">
             <div class="search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por documento o nombre...">
+              <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por documento o nombre..." autocomplete="off">
             </div>
 
             <select name="apprentice_status" onchange="this.form.submit()" class="filter-select">
