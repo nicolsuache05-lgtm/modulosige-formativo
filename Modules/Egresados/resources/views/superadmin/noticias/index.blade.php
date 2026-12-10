@@ -776,17 +776,27 @@
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                             Categoría <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="category" list="noticiasCategoriasList" required
-                               placeholder="Escribe la categoría..."
-                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                        @include('egresados::partials._select_combobox', [
+                            'name' => 'category',
+                            'placeholder' => 'Escribe o selecciona...',
+                            'headerLabel' => 'Categorías',
+                            'icon' => 'fa-tag',
+                            'required' => true,
+                            'items' => array_merge(['Convocatorias', 'Empleabilidad', 'Capacitación', 'Institucional', 'Comunidad'], $categories ?? [])
+                        ])
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                             Estado <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="status" list="noticiasEstadosList" required
-                               placeholder="Escribe el estado..."
-                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                        @include('egresados::partials._select_combobox', [
+                            'name' => 'status',
+                            'placeholder' => 'Escribe o selecciona...',
+                            'headerLabel' => 'Estados',
+                            'icon' => 'fa-circle-check',
+                            'required' => true,
+                            'items' => collect($statuses ?? ['PUBLICADA', 'DESTACADA', 'BORRADOR'])->map(fn($s) => strtoupper(trim($s)))->unique()->values()->all()
+                        ])
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
@@ -1026,15 +1036,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Categoría *</label>
-                        <input type="text" name="category" list="noticiasCategoriasList" required x-model="noticiaActiva.category"
-                               placeholder="Escribe la categoría..."
-                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                        @include('egresados::partials._select_combobox', [
+                            'name' => 'category',
+                            'placeholder' => 'Escribe o selecciona...',
+                            'headerLabel' => 'Categorías',
+                            'icon' => 'fa-tag',
+                            'required' => true,
+                            'xModel' => 'noticiaActiva.category',
+                            'items' => array_merge(['Convocatorias', 'Empleabilidad', 'Capacitación', 'Institucional', 'Comunidad'], $categories ?? [])
+                        ])
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Estado de Publicación *</label>
-                        <input type="text" name="status" list="noticiasEstadosList" required x-model="noticiaActiva.status"
-                               placeholder="Escribe el estado..."
-                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
+                        @include('egresados::partials._select_combobox', [
+                            'name' => 'status',
+                            'placeholder' => 'Escribe o selecciona...',
+                            'headerLabel' => 'Estados',
+                            'icon' => 'fa-circle-check',
+                            'required' => true,
+                            'xModel' => 'noticiaActiva.status',
+                            'items' => collect($statuses ?? ['PUBLICADA', 'DESTACADA', 'BORRADOR'])->map(fn($s) => strtoupper(trim($s)))->unique()->values()->all()
+                        ])
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Vigencia / Fecha Límite</label>
