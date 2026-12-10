@@ -436,28 +436,73 @@ class EncuestasController extends Controller
     /**
      * Muestra la vista de análisis y resultados gráficos con ApexCharts para una encuesta específica.
      */
+    public static function datosResultados($id): array
+    {
+        $encuesta = collect(self::getAllEncuestas())->firstWhere('id', $id);
+        abort_unless($encuesta, 404);
+        $file = storage_path('app/sige_respuestas_encuestas.json');
+        $records = is_file($file) ? json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR) : [];
+        $envios = collect($records)->filter(fn($r) => (string)($r['encuesta_id'] ?? '') === (string)$id);
+        $participantes = $envios->count();
+        $preguntas = array_values($encuesta['preguntas'] ?? []);
+        $legacy = [
+            ['texto'=>'¿Qué tan satisfecho está con la formación técnica/tecnológica recibida en el CEFA?', 'opciones'=>['Excelente','Buena','Regular','Deficiente']],
+            ['texto'=>'¿Se encuentra vinculado laboralmente o desarrollando un emprendimiento actualmente?', 'opciones'=>['Si','Independiente','No']],
+            ['texto'=>'¿Su empleo actual se relaciona con el programa cursado en el SENA?', 'opciones'=>['Totalmente','Parcialmente','No']],
+        ];
+        // The current graduate dashboard submits q1, q2, q3 from its fixed form.
+        // Never attribute those answers to unrelated custom questions.
+        $hasLegacy = $envios->contains(fn($r) => array_key_exists('q1', $r['respuestas'] ?? []));
+        $groups = [];
+        foreach ($preguntas as $i => $p) {
+            $groups[] = [$p, $i, false];
+        }
+        if ($hasLegacy) {
+            foreach ($legacy as $i => $p) $groups[] = [$p, $i, true];
+        }
+        $preguntasResultados = [];
+        foreach ($groups as [$p, $i, $fixed]) {
+            $tipo = $p['tipo'] ?? 'opcion_multiple';
+            $counts = [];
+            foreach (($p['opciones'] ?? []) as $option) {
+                if (is_scalar($option)) $counts[(string)$option] = 0;
+            }
+            $texts = [];
+            $n = 0;
+            foreach ($envios as $record) {
+                $payload = $record['respuestas'] ?? [];
+                $nested = $payload['respuestas'] ?? [];
+                $answer = $fixed ? ($payload['q'.($i+1)] ?? null) : ($nested[$i] ?? null);
+                $values = array_values(array_unique(array_map('strval', array_filter(is_array($answer) ? $answer : [$answer], fn($v) => is_scalar($v) && trim((string)$v) !== ''))));
+                if (!$values) continue;
+                $n++;
+                foreach ($values as $value) {
+                    if (in_array($tipo, ['texto_corto','parrafo'], true)) $texts[] = $value;
+                    else $counts[$value] = ($counts[$value] ?? 0) + 1;
+                }
+            }
+            $rows = [];
+            foreach ($counts as $label => $count) $rows[] = ['respuesta'=>(string)$label,'cantidad'=>$count,'porcentaje'=>$n ? round(100*$count/$n, 1) : 0.0];
+            $preguntasResultados[] = ['texto'=>$p['texto'] ?? 'Pregunta '.($i+1),'tipo'=>$tipo,'participantes'=>$n,'respuestas'=>$rows,'respuestas_texto'=>$texts];
+        }
+        return compact('encuesta','participantes','preguntasResultados');
+    }
+
     public function resultados($id)
     {
-        $all = self::getAllEncuestas();
-        $encuesta = collect($all)->firstWhere('id', $id);
-
-        if (!$encuesta) {
-            $encuesta = [
-                'id'          => $id,
-                'title'       => 'Encuesta ' . $id,
-                'full_title'  => 'Resultados de Encuesta ' . $id,
-                'description' => 'Análisis de respuestas e indicadores del instrumento institucional.',
-                'date'        => date('d/m/Y'),
-                'status'      => 'ACTIVA',
-                'target'      => 'Comunidad de Egresados',
-                'enviadas'    => 100,
-                'respondidas' => 75,
-                'pendientes'  => 25,
-                'rate'        => '75%',
-            ];
+        $data = self::datosResultados($id) + ['role' => 'superadmin'];
+        if (request()->query('download') === 'pdf') {
+            $pdf = new \Dompdf\Dompdf();
+            $pdf->loadHtml(view('egresados::superadmin.encuestas.reporte_pdf', $data)->render(), 'UTF-8');
+            $pdf->setPaper('A4', 'portrait');
+            $pdf->render();
+            return response($pdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="encuesta-' . preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$id) . '.pdf"',
+                'Cache-Control' => 'private, no-store',
+            ]);
         }
-
-        return view('egresados::superadmin.encuestas.resultados', compact('encuesta'));
+        return view('egresados::superadmin.encuestas.resultados', $data);
     }
 
     /**

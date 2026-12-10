@@ -24,12 +24,12 @@
         <!-- Estadísticas de respuesta con barra ERP -->
         <div class="bg-gray-50 p-3.5 rounded-xl space-y-2">
             <span class="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">Estadísticas</span>
-            <div class="flex justify-between text-xs text-gray-600"><span>Egresados Convocados:</span> <span id="detailEnviadas" class="font-bold text-gray-900">120</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>Cuestionarios Respondidos:</span> <span id="detailRespondidas" class="font-bold text-[#39A900]">90</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>En Trámite (Pendientes):</span> <span id="detailPendientes" class="font-bold text-gray-900">30</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>Tasa de Respuesta:</span> <span id="detailRate" class="font-bold text-emerald-700">75%</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Egresados Convocados:</span> <span id="detailEnviadas" class="font-bold text-gray-900">0</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Cuestionarios Respondidos:</span> <span id="detailRespondidas" class="font-bold text-[#39A900]">0</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>En Trámite (Pendientes):</span> <span id="detailPendientes" class="font-bold text-gray-900">0</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Tasa de Respuesta:</span> <span id="detailRate" class="font-bold text-emerald-700">0%</span></div>
             <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden mt-1">
-                <div id="detailProgressBar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 75%"></div>
+                <div id="detailProgressBar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
         </div>
 
@@ -45,7 +45,7 @@
             <!-- 1. Ver Resultados y Gráficas (Estilo SENA ERP) -->
             <button type="button" 
                     id="detailResultsBtn" 
-                    @click="openModalResultados = true; abrirResultadosModal();"
+                    onclick="abrirResultadosModal()"
                     class="w-full py-2.5 bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002336] hover:from-[#001A29] hover:to-[#00283d] text-white border border-white/10 text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-chart-pie text-[#62E31D] text-xs"></i>
                 <span>Ver Resultados y Gráficas</span>
@@ -54,7 +54,7 @@
             <!-- 2. Descargar Reporte Escrito (PDF) -->
             <button type="button" 
                     id="btnDescargarResumenPDF" 
-                    onclick="descargarResumenPDF()" 
+                    onclick="if (currentEncuestaData && currentEncuestaData.resultados_url) { window.location.href = currentEncuestaData.resultados_url + '?download=pdf'; }"
                     class="w-full py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-file-pdf text-red-500 text-xs"></i>
                 <span id="btnDescargarResumenText">Descargar Reporte (PDF)</span>

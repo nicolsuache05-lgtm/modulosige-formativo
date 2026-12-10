@@ -173,26 +173,7 @@ class InstructorEncuestasController extends Controller
      */
     public function resultados($id)
     {
-        $all = \Modules\Egresados\Http\Controllers\EncuestasController::getAllEncuestas();
-        $encuesta = collect($all)->firstWhere('id', $id);
-
-        if (!$encuesta) {
-            $encuesta = [
-                'id'          => $id,
-                'title'       => 'Encuesta ' . $id,
-                'full_title'  => 'Resultados de Encuesta ' . $id,
-                'description' => 'Análisis de respuestas e indicadores del instrumento institucional.',
-                'date'        => date('d/m/Y'),
-                'status'      => 'ACTIVA',
-                'target'      => 'Comunidad de Egresados',
-                'enviadas'    => 100,
-                'respondidas' => 75,
-                'pendientes'  => 25,
-                'rate'        => '75%',
-            ];
-        }
-
-        return view('egresados::superadmin.encuestas.resultados', compact('encuesta'));
+        return view('egresados::superadmin.encuestas.resultados', EncuestasController::datosResultados($id) + ['role' => 'instructor']);
     }
 
     /**

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="view-transition" content="same-origin">
+    
     <title>SIGE · Resultados de Encuesta {{ $encuesta['id'] ?? 'ENC-025' }} — CEFA La Angostura</title>
 
     <!-- Favicon -->
@@ -19,13 +19,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.tailwindcss.com"></script>
 
     <!-- ApexCharts CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
     <!-- html2pdf.js CDN para generación de PDFs de alta fidelidad con gráficas vectoriales -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
       :root {
@@ -67,9 +67,7 @@
         --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
-      @view-transition {
-        navigation: auto;
-      }
+      
 
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
@@ -246,16 +244,6 @@
         top: 0;
         z-index: 50;
       }
-        box-shadow: 0 4px 14px rgba(0, 19, 30, 0.15);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 36px;
-        position: sticky;
-        top: 0;
-        z-index: 20;
-      }
 
       .portal-link-btn {
         display: inline-flex;
@@ -316,17 +304,36 @@
         .content { padding: 20px 16px 36px; }
         .topbar { padding: 0 16px; }
       }
-    </style>
-</head>
-<body>
+    
+      .survey-shell{max-width:1100px;margin:0 auto;background:white;border-radius:24px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 18px 60px #001a2920;display:flex;flex-direction:column;max-height:calc(100dvh - 115px)}
+      .survey-head{display:flex;align-items:center;gap:16px;padding:24px 28px;background:linear-gradient(115deg,#00131e,#002336);color:white;border-bottom:2px solid #39a900;flex-shrink:0}.survey-head h1{font-size:21px;font-weight:800;overflow-wrap:anywhere}.survey-kicker{font-size:11px;font-weight:800;color:#83e64b;letter-spacing:.06em}.survey-icon{width:48px;height:48px;border-radius:15px;background:#39a900;display:grid;place-items:center;font-size:22px;flex-shrink:0}.survey-close{padding:12px;color:white}.survey-body{padding:26px;background:#f5f8f7;overflow:auto;min-height:0}.survey-kpi{min-width:0;overflow-wrap:anywhere}.survey-kpi:last-child{background:linear-gradient(125deg,#079669,#318900);color:white}.survey-kpi:last-child h3,.survey-kpi:last-child p{color:white}.survey-question{min-width:0;overflow-wrap:anywhere;break-inside:avoid}.survey-number{display:inline-grid;place-items:center;background:#eaf7e5;color:#267800;border-radius:8px;width:28px;height:28px;margin-right:5px}.survey-note{display:flex;gap:12px;padding:18px;border:1px solid #b9e9d6;background:#ecfaf4;border-radius:16px;color:#08654e;font-size:12px}.survey-note i{font-size:20px}.survey-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid #e2e8f0;background:white;flex-shrink:0}.survey-footer>div{flex-wrap:wrap}.survey-back{background:#f1f5f4;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13px}.survey-export .survey-body{overflow:visible}.survey-export{max-height:none}.survey-export .survey-question{break-inside:avoid}@media(max-width:640px){.survey-shell{max-height:calc(100dvh - 90px)}.survey-head,.survey-body{padding:16px}.survey-head h1{font-size:16px}.survey-footer{padding:12px}.survey-icon{display:none}}
 
+html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflow:hidden;background:white}
+.survey-embedded .sidebar,.survey-embedded .topbar{display:none!important}
+.survey-embedded .app,.survey-embedded .main,.survey-embedded .content{display:block!important;width:100%;height:100%;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden}
+.survey-embedded .survey-shell{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
+.survey-embedded .survey-body{flex:1;min-height:0;overflow-y:auto}
+.survey-embedded .survey-export .survey-body{overflow:visible;flex:none}
+.survey-embedded .survey-export{height:auto}
+
+.survey-embedded .survey-close{display:none!important}
+.survey-kpi{padding:16px!important}.survey-body{padding:22px!important}
+.sige-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.sige-chart{border:1px solid #e2e8f0;border-radius:16px;padding:16px;background:white;min-width:0}.sige-chart h4{font-size:12px;font-weight:800;color:#001a29;border-bottom:1px solid #eef2f6;padding-bottom:12px;text-transform:uppercase}.sige-ring{width:160px;height:160px;border-radius:50%;margin:20px auto;display:grid;place-items:center}.sige-ring-inner{width:112px;height:112px;background:white;border-radius:50%;display:grid;place-content:center;text-align:center;color:#001a29}.sige-ring-inner strong{font-size:26px}.sige-ring-inner small{font-size:10px;color:#5a6e7d}.sige-legend{display:grid;gap:6px;font-size:11px;color:#001a29}.sige-legend-row{display:flex;align-items:center;gap:7px}.sige-legend-row span:nth-child(2){flex:1;overflow-wrap:anywhere}.sige-dot{width:10px;height:10px;border-radius:3px;flex:none}.sige-bars{display:grid;gap:12px;margin-top:18px}.sige-track{height:16px;background:#eef2f6;border-radius:5px;overflow:hidden}.sige-fill{height:100%;border-radius:5px}.sige-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:5px;color:#001a29}.sige-axis{display:flex;justify-content:space-between;font-size:10px;color:#5a6e7d;margin-top:8px}.sige-zero{font-size:11px;color:#5a6e7d;text-align:center;margin-top:10px}@media(max-width:600px){.sige-charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="{{ request()->boolean('modal') ? 'survey-embedded' : '' }}">
+
+@php
+    $isInstructor = ($role ?? 'superadmin') === 'instructor';
+    $surveyIndexRoute = $isInstructor ? 'egresados.instructor.encuestas.index' : 'egresados.superadmin.encuestas.index';
+@endphp
 <div class="app">
 
   <!-- ============================================== -->
   <!-- 1. SIDEBAR INSTITUCIONAL -->
   <!-- ============================================== -->
   <aside class="sidebar">
-    <a href="{{ route('egresados.dashboard') }}" class="brand">
+    <a href="{{ route($isInstructor ? 'egresados.instructor.dashboard' : 'egresados.dashboard') }}" class="brand">
       @include('egresados::partials._sidebar_brand_logo')
       <div>
         <div class="brand-name">
@@ -338,31 +345,33 @@
 
     <div class="nav-label">General</div>
     <nav>
-      <a href="{{ route('egresados.dashboard') }}">
+      <a href="{{ route($isInstructor ? 'egresados.instructor.dashboard' : 'egresados.dashboard') }}">
         <i class="fa-solid fa-gauge-high"></i>
         <span>Inicio</span>
       </a>
-      <a href="{{ route('egresados.index') }}">
+      <a href="{{ route($isInstructor ? 'egresados.instructor.directorio' : 'egresados.index') }}">
         <i class="fa-solid fa-user-graduate"></i>
         <span>Egresados</span>
       </a>
-      <a href="{{ route('egresados.instructores') }}">
-        <i class="fa-solid fa-chalkboard-user"></i>
-        <span>Instructores</span>
-      </a>
-      <a href="{{ route('egresados.superadmin.encuestas.index') }}" class="active">
+      @unless($isInstructor)
+        <a href="{{ route('egresados.instructores') }}">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span>Instructores</span>
+        </a>
+      @endunless
+      <a href="{{ route($surveyIndexRoute) }}" class="active">
         <i class="fa-solid fa-clipboard-question"></i>
         <span>Encuestas</span>
       </a>
-      <a href="{{ route('egresados.reportes') }}">
+      <a href="{{ route($isInstructor ? 'egresados.instructor.reportes.index' : 'egresados.reportes') }}">
         <i class="fa-solid fa-file-invoice"></i>
         <span>Reportes</span>
       </a>
-      <a href="{{ route('egresados.eventos') }}">
+      <a href="{{ route($isInstructor ? 'egresados.instructor.eventos.index' : 'egresados.eventos') }}">
         <i class="fa-regular fa-calendar-check"></i>
         <span>Eventos</span>
       </a>
-      <a href="{{ route('egresados.noticias') }}">
+      <a href="{{ route($isInstructor ? 'egresados.instructor.noticias.index' : 'egresados.noticias') }}">
         <i class="fa-solid fa-newspaper"></i>
         <span>Noticias</span>
       </a>
@@ -384,38 +393,19 @@
     <!-- Main Content -->
     <div class="content space-y-6">
 
-      <!-- Navegación y Acciones Superiores (ESTO NO SALE EN EL PDF) -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="flex items-center gap-3">
-              <a href="{{ route('egresados.superadmin.encuestas.index') }}" class="p-2.5 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition cursor-pointer border border-gray-200 shadow-2xs" title="Volver a Encuestas">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-              </a>
-              <div>
-                  <h1 class="text-2xl sm:text-3xl font-bold font-editorial text-gray-900 tracking-tight">
-                      Resultados de <span class="text-[#39A900]">Encuesta</span>
-                  </h1>
-                  <p class="text-xs sm:text-sm text-gray-500 mt-0.5 font-medium">
-                      {{ $encuesta['full_title'] ?? $encuesta['title'] ?? 'Inserción Laboral 2026' }} (ID: <span class="font-bold text-gray-800">{{ $encuesta['id'] ?? 'ENC-025' }}</span>) • Dirigido a: <span class="text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">{{ $encuesta['target'] ?? 'Egresado ADSO' }}</span>
-                  </p>
-              </div>
-          </div>
-          <div class="flex items-center gap-2">
-              <button onclick="alert('Exportando datos consolidados a Excel (.xlsx)...');" type="button" class="px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
-                  <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                  Exportar Excel
-              </button>
-              
-              <!-- BOTÓN QUE DISPARA EL PDF CON html2pdf -->
-              <button id="btn-descargar-pdf" onclick="generarPDF()" type="button" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
-                  <svg id="pdf-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                  <span id="pdf-btn-text">Imprimir PDF</span>
-              </button>
-          </div>
-      </div>
-
+      <section class="survey-shell" role="dialog" aria-labelledby="survey-heading">
+      <header class="survey-head">
+        <div class="survey-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <div class="min-w-0 flex-1">
+          <p class="survey-kicker">INDICADORES Y ESTADÍSTICAS · SIGE ERP · {{ $encuesta['id'] ?? 'ENC' }}</p>
+          <h1 id="survey-heading">{{ $encuesta['full_title'] ?? $encuesta['title'] ?? 'Resultados de encuesta' }}</h1>
+          <p class="text-sm text-white/80">Público: {{ $encuesta['target'] ?? 'No especificado' }} · {{ $encuesta['status'] ?? 'ACTIVA' }}</p>
+        </div>
+        <a class="survey-close" href="{{ route($surveyIndexRoute) }}" aria-label="Cerrar resultados"><i class="fa-solid fa-xmark"></i></a>
+      </header>
       <!-- =============== INICIO ÁREA DEL PDF =============== -->
       <!-- Todo lo que esté dentro de este div 'area-imprimir' es lo que saldrá en el reporte PDF -->
-      <div id="area-imprimir" class="space-y-6 bg-gray-50/50 p-4 sm:p-6 rounded-2xl border border-gray-100">
+      <div id="area-imprimir" class="survey-body space-y-6">
 
           <!-- Encabezado Institucional Exclusivo para el PDF -->
           <div class="hidden print-header mb-4 p-5 bg-white rounded-2xl border border-gray-200 text-center shadow-xs">
@@ -436,54 +426,76 @@
               </div>
           </div>
 
-          <!-- KPIs Rápidos de la Encuesta -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition">
-                  <div class="p-3 bg-blue-50 text-blue-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg></div>
-                  <div><p class="text-xs font-bold text-gray-400 uppercase">Enviadas</p><h3 class="text-2xl font-black text-gray-800">{{ $encuesta['enviadas'] ?? 120 }}</h3></div>
-              </div>
-              <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition">
-                  <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                  <div><p class="text-xs font-bold text-gray-400 uppercase">Respondidas</p><h3 class="text-2xl font-black text-emerald-700">{{ $encuesta['respondidas'] ?? 90 }}</h3></div>
-              </div>
-              <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 hover:shadow-md transition">
-                  <div class="p-3 bg-amber-50 text-amber-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                  <div><p class="text-xs font-bold text-gray-400 uppercase">Pendientes</p><h3 class="text-2xl font-black text-amber-700">{{ $encuesta['pendientes'] ?? 30 }}</h3></div>
-              </div>
-              <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 border-b-4 border-b-emerald-500 hover:shadow-md transition">
-                  <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
-                  <div><p class="text-xs font-bold text-gray-400 uppercase">Tasa Respuesta</p><h3 class="text-2xl font-black text-emerald-700">{{ $encuesta['rate'] ?? '75%' }}</h3></div>
-              </div>
+          @php
+              $totalRespuestas = collect($preguntasResultados)->sum('participantes');
+              $convocados = max(0, (int) ($encuesta['enviadas'] ?? 0));
+              $respondidos = max(0, (int) ($encuesta['respondidas'] ?? $participantes));
+              $pendientes = max(0, (int) ($encuesta['pendientes'] ?? ($convocados - $respondidos)));
+              $tasa = $convocados ? round(100 * $respondidos / $convocados, 1) : 0;
+              $porcion = ($respondidos + $pendientes) ? 100 * $respondidos / ($respondidos + $pendientes) : 0;
+          @endphp
+          <div class="survey-kpis grid grid-cols-2 md:grid-cols-4 gap-4">
+              @foreach([['Egresados convocados',$convocados],['Cuestionarios respondidos',$respondidos],['Pendientes',$pendientes],['Tasa de respuesta',$tasa.'%']] as $kpi)
+              <div class="survey-kpi bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-400 uppercase">{{ $kpi[0] }}</p><h3 class="text-2xl font-black">{{ $kpi[1] }}</h3></div>
+              @endforeach
           </div>
-
-          <!-- Malla de Gráficas Profesionales -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-              
-              <!-- Gráfica 1: Estado Laboral (Gráfico de Dona) -->
-              <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition">
-                  <h3 class="text-sm font-bold text-gray-800 mb-1">¿Cuál es su estado laboral actual?</h3>
-                  <p class="text-[11px] text-gray-400 mb-4">Distribución porcentual de los {{ $encuesta['respondidas'] ?? 90 }} egresados que respondieron.</p>
-                  <div id="grafica-estado-laboral" class="w-full flex justify-center"></div>
-              </div>
-
-              <!-- Gráfica 2: Rango Salarial (Gráfico de Barras) -->
-              <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition">
-                  <h3 class="text-sm font-bold text-gray-800 mb-1">Rango Salarial Promedio (SMMLV)</h3>
-                  <p class="text-[11px] text-gray-400 mb-4">Ingresos reportados por los egresados empleados.</p>
-                  <div id="grafica-salarios" class="w-full"></div>
-              </div>
-
-              <!-- Gráfica 3: Relación Programa/Empleo (Gráfico de Barra Apilada) -->
-              <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition">
-                  <h3 class="text-sm font-bold text-gray-800 mb-1">¿Su empleo actual está relacionado con lo que estudió en el CEFA?</h3>
-                  <p class="text-[11px] text-gray-400 mb-4">Análisis de pertinencia y afinidad formativa de los programas académicos.</p>
-                  <div id="grafica-pertinencia" class="w-full"></div>
-              </div>
-
+          <div class="sige-charts" style="margin-bottom:24px">
+              <section class="sige-chart"><h4>Participación de egresados</h4>
+              <div class="sige-ring" style="background:{{ ($respondidos + $pendientes) ? 'conic-gradient(#39A900 0% '.$porcion.'%, #001A29 '.$porcion.'% 100%)' : '#e2e8f0' }}"><div class="sige-ring-inner"><strong>{{ $tasa }}%</strong><small>Tasa de respuesta</small></div></div>
+              <p style="text-align:center;font-size:12px"><span style="color:#39A900">● Respondidos: {{ $respondidos }}</span> &nbsp; <span style="color:#001A29">● Pendientes: {{ $pendientes }}</span></p></section>
+              <section class="sige-chart"><h4>Actividad de la encuesta</h4><svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Convocados {{ $convocados }}, respondidos {{ $respondidos }}, pendientes {{ $pendientes }}">
+              @php $maxActividad = max(1,$convocados,$respondidos,$pendientes); @endphp
+              @for($i=0;$i<=4;$i++)<line x1="35" x2="310" y1="{{155-$i*32}}" y2="{{155-$i*32}}" stroke="#e2e8f0"/>@endfor
+              @foreach([['Convocados',$convocados,'#001A29'],['Respondidos',$respondidos,'#39A900'],['Pendientes',$pendientes,'#079669']] as $actividad)
+              @php $altura=128*$actividad[1]/$maxActividad; $x=65+$loop->index*90; @endphp
+              <rect x="{{ $x }}" y="{{155-$altura}}" width="40" height="{{ $altura }}" rx="5" fill="{{ $actividad[2] }}"/><text x="{{ $x+20 }}" y="{{148-$altura}}" text-anchor="middle" font-size="13" font-weight="bold" fill="{{ $actividad[2] }}">{{ $actividad[1] }}</text><text x="{{ $x+20 }}" y="177" text-anchor="middle" font-size="10" fill="#475569">{{ $actividad[0] }}</text>
+              @endforeach</svg></section>
           </div>
+          <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 items-start">
+              @forelse($preguntasResultados as $index => $pregunta)
+                  <article class="survey-question bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                      <h3 class="text-base font-bold text-gray-800 mb-2"><span class="survey-number">{{ $loop->iteration }}</span> {{ $pregunta['texto'] }}</h3>
+                      <p class="text-[11px] text-gray-400 mb-4">
+                          {{ $pregunta['participantes'] }} participantes respondieron · {{ $pregunta['tipo'] }}
+                      </p>
 
+                      @if(in_array($pregunta['tipo'], ['texto_corto', 'parrafo'], true))
+                          @if(count($pregunta['respuestas_texto']))
+                              <ul class="space-y-2">
+                                  @foreach($pregunta['respuestas_texto'] as $respuesta)
+                                      <li class="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $respuesta }}</li>
+                                  @endforeach
+                              </ul>
+                          @else
+                              <p class="text-sm text-gray-400">Aún no hay respuestas para esta pregunta.</p>
+                          @endif
+                      @else
+                          <div id="grafica-pregunta-{{ $index }}" class="w-full"></div>
+                          <div class="overflow-x-auto mt-3">
+                              <table class="w-full text-left text-xs">
+                                  <thead><tr class="border-b text-gray-500"><th class="py-2">Respuesta</th><th class="py-2">Cantidad</th><th class="py-2">Porcentaje</th></tr></thead>
+                                  <tbody>
+                                      @foreach($pregunta['respuestas'] as $respuesta)
+                                          <tr class="border-b border-gray-100">
+                                              <td class="py-2">{{ $respuesta['respuesta'] }}</td>
+                                              <td class="py-2">{{ $respuesta['cantidad'] }}</td>
+                                              <td class="py-2">{{ number_format($respuesta['porcentaje'], 1) }}%</td>
+                                          </tr>
+                                      @endforeach
+                                  </tbody>
+                              </table>
+                          </div>
+                      @endif
+                  </article>
+              @empty
+                  <p class="sige-zero">No hay preguntas individuales disponibles para desglosar las respuestas. Los indicadores superiores corresponden a las estadísticas generales de la encuesta.</p>
+              @endforelse
+          </div>
+          <div class="survey-note"><i class="fa-solid fa-circle-check"></i><div><strong>Resultados registrados en SIGE</strong><p>Los indicadores generales corresponden al detalle de la encuesta. El desglose por pregunta utiliza únicamente las respuestas individuales disponibles. En preguntas de selección múltiple, los porcentajes pueden sumar más del 100%.</p></div></div>
       </div>
       <!-- =============== FIN ÁREA DEL PDF =============== -->
+      <footer class="survey-footer" style="justify-content:flex-end"><a class="survey-back" href="{{ route($surveyIndexRoute) }}">Cerrar</a></footer>
+      </section>
 
     </div>
   </div>
@@ -492,116 +504,80 @@
 
 <!-- LIBRERÍA APEXCHARTS Y CONFIGURACIÓN -->
 <script>
+if (document.body.classList.contains('survey-embedded') && window.parent !== window) {
+ document.querySelectorAll('.survey-close,.survey-back').forEach(link => link.addEventListener('click', event => { event.preventDefault(); window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); }));
+ document.addEventListener('keydown', event => { if(event.key==='Escape') window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); });
+}
+const SURVEY_RESULTS_DATA = @json($preguntasResultados);
+
 document.addEventListener("DOMContentLoaded", function() {
-    
-    // ---------------------------------------------------------
-    // 1. GRÁFICA DE DONA (ESTADO LABORAL)
-    // ---------------------------------------------------------
-    var optionsDona = {
-        series: [60, 20, 10], // 60 Empleados, 20 Desempleados, 10 Estudiando
-        labels: ['Empleados', 'Desempleados', 'Estudiando'],
-        chart: {
-            type: 'donut',
-            height: 320,
-            fontFamily: 'inherit',
-            animations: { enabled: true }
-        },
-        colors: ['#047857', '#f59e0b', '#3b82f6'], // Emerald, Amber, Blue de Tailwind
-        plotOptions: {
-            pie: {
-                donut: { size: '65%' },
-                expandOnClick: true
-            }
-        },
-        dataLabels: { enabled: false },
-        legend: {
-            position: 'bottom',
-            fontSize: '13px',
-            fontWeight: 500,
-            markers: { radius: 12 }
-        },
-        tooltip: {
-            theme: 'light',
-            y: { formatter: function (val) { return val + " Egresados" } }
-        }
-    };
-    var chartDona = new ApexCharts(document.querySelector("#grafica-estado-laboral"), optionsDona);
-    chartDona.render();
+    SURVEY_RESULTS_DATA.forEach((question, index) => {
+        if (['texto_corto', 'parrafo'].includes(question.tipo)) return;
+        const container = document.getElementById(`grafica-pregunta-${index}`);
+        if (!container) return;
 
-    // ---------------------------------------------------------
-    // 2. GRÁFICA DE BARRAS (SALARIOS)
-    // ---------------------------------------------------------
-    var optionsBarras = {
-        series: [{
-            name: 'Cantidad',
-            data: [15, 35, 25, 5] // Datos por rango
-        }],
-        chart: {
-            type: 'bar',
-            height: 320,
-            toolbar: { show: false },
-            fontFamily: 'inherit',
-            animations: { enabled: true }
-        },
-        colors: ['#10b981'], // Emerald 500
-        plotOptions: {
-            bar: {
-                borderRadius: 6,
-                columnWidth: '45%',
-                distributed: true
-            }
-        },
-        dataLabels: { enabled: false },
-        legend: { show: false },
-        xaxis: {
-            categories: ['1 SMMLV', '1 a 2 SMMLV', '2 a 3 SMMLV', 'Más de 3'],
-            labels: { style: { cssClass: 'text-xs font-semibold text-gray-500' } }
-        },
-        tooltip: {
-            theme: 'light'
-        }
-    };
-    var chartBarras = new ApexCharts(document.querySelector("#grafica-salarios"), optionsBarras);
-    chartBarras.render();
+        const items = question.respuestas || [];
+        const colors = ['#39A900','#001A29','#079669','#D9A441','#00324D','#62E31D'];
+        const counts = items.map(item => Math.max(0, Number(item.cantidad) || 0));
+        const total = counts.reduce((a,b)=>a+b,0);
+        const el = (tag, cls, text) => { const node=document.createElement(tag); if(cls) node.className=cls; if(text!==undefined) node.textContent=text; return node; };
+        const grid=el('div','sige-charts');
+        const left=el('section','sige-chart'); left.append(el('h4','','Distribución de respuestas'));
+        const ring=el('div','sige-ring'); let pos=0;
+        const stops=counts.map((n,i)=>{const start=pos; pos+=total?n/total*100:0; return `${colors[i%colors.length]} ${start}% ${pos}%`;});
+        ring.style.background=total ? `conic-gradient(${stops.join(',')})` : '#e2e8f0';
+        const inner=el('div','sige-ring-inner'); inner.append(el('strong','',String(total)),el('small','','Respuestas')); ring.append(inner); left.append(ring);
+        const legend=el('div','sige-legend');
+        const right=el('section','sige-chart'); right.append(el('h4','','Porcentaje por opción'));
+        const bars=el('div','sige-bars');
+        items.forEach((item,i)=>{const color=colors[i%colors.length]; const pct=Math.max(0,Math.min(100,Number(item.porcentaje)||0)); const row=el('div','sige-legend-row'); const dot=el('span','sige-dot'); dot.style.background=color; row.append(dot,el('span','',String(item.respuesta)),el('strong','',String(counts[i]))); legend.append(row); const bar=el('div'); const label=el('div','sige-bar-label'); label.append(el('span','',String(item.respuesta)),el('strong','',pct.toFixed(1)+'%')); const track=el('div','sige-track'); const fill=el('div','sige-fill'); fill.style.width=pct+'%'; fill.style.background=color; track.append(fill); bar.append(label,track); bars.append(bar);});
+        left.append(legend); right.append(bars); const axis=el('div','sige-axis'); ['0%','25%','50%','75%','100%'].forEach(v=>axis.append(el('span','',v))); right.append(axis);
+        if(!total) left.append(el('p','sige-zero','Sin respuestas registradas todavía'));
+        grid.append(left,right); container.replaceChildren(grid);
+    });
 
-    // ---------------------------------------------------------
-    // 3. GRÁFICA DE BARRA APILADA (PERTINENCIA POR PROGRAMA)
-    // ---------------------------------------------------------
-    var optionsArea = {
-        series: [{
-            name: 'Sí, totalmente',
-            data: [45, 30] // ADSO, GAE
-        }, {
-            name: 'No, nada relacionado',
-            data: [5, 10]
-        }],
-        chart: {
-            type: 'bar', // Barra apilada horizontal
-            stacked: true,
-            height: 250,
-            toolbar: { show: false },
-            fontFamily: 'inherit',
-            animations: { enabled: true }
-        },
-        colors: ['#047857', '#ef4444'], // Emerald (Sí) y Red (No)
-        plotOptions: {
-            bar: {
-                horizontal: true,
-                borderRadius: 4,
-            },
-        },
-        dataLabels: { enabled: true },
-        xaxis: {
-            categories: ['ADSO', 'Gestión Agroempresarial'],
-        },
-        legend: {
-            position: 'top',
-            horizontalAlign: 'left'
-        }
-    };
-    var chartArea = new ApexCharts(document.querySelector("#grafica-pertinencia"), optionsArea);
-    chartArea.render();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('download') === 'pdf') {
+        setTimeout(() => generarPDF(), 350);
+    }
 });
+
+function exportarResultadosExcel() {
+    const rows = [['ID Encuesta', 'Título', 'Participantes Totales', 'Pregunta', 'Tipo', 'Respuesta', 'Cantidad', 'Porcentaje (%)']];
+    const surveyId = @json($encuesta['id'] ?? 'ENC');
+    const surveyTitle = @json($encuesta['full_title'] ?? ($encuesta['title'] ?? 'Encuesta'));
+    const totalParticipants = @json($participantes);
+
+    rows.push([surveyId, surveyTitle, totalParticipants, "Resumen general", "Indicador", "Convocados", @json($convocados), ""]);
+    rows.push([surveyId, surveyTitle, totalParticipants, "Resumen general", "Indicador", "Respondidos", @json($respondidos), @json($tasa)]);
+    rows.push([surveyId, surveyTitle, totalParticipants, "Resumen general", "Indicador", "Pendientes", @json($pendientes), ""]);
+    SURVEY_RESULTS_DATA.forEach(question => {
+        if (['texto_corto', 'parrafo'].includes(question.tipo)) {
+            const textAnswers = Array.isArray(question.respuestas_texto) ? question.respuestas_texto : [];
+            if (textAnswers.length === 0) {
+                rows.push([surveyId, surveyTitle, totalParticipants, question.texto, question.tipo, 'Sin respuestas', 0, '0.0']);
+            } else {
+                textAnswers.forEach(ans => {
+                    rows.push([surveyId, surveyTitle, totalParticipants, question.texto, question.tipo, ans, 1, '100.0']);
+                });
+            }
+        } else {
+            (question.respuestas || []).forEach(item => {
+                rows.push([surveyId, surveyTitle, totalParticipants, question.texto, question.tipo, item.respuesta, item.cantidad, Number(item.porcentaje || 0).toFixed(1)]);
+            });
+        }
+    });
+
+    const escapeCsv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = '\uFEFF' + rows.map(row => row.map(escapeCsv).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Resultados_${surveyId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 
 // FUNCIÓN PARA DESCARGAR EL PDF CON CALIDAD VECTORIAL
 function generarPDF() {
@@ -615,6 +591,7 @@ function generarPDF() {
 
     // Mostramos el encabezado institucional solo para el PDF
     if (header) header.classList.remove('hidden');
+    document.querySelector('.survey-shell').classList.add('survey-export');
 
     // Seleccionamos el contenedor que tiene el ID "area-imprimir"
     const elemento = document.getElementById('area-imprimir');
@@ -632,12 +609,14 @@ function generarPDF() {
     // Generar y descargar automáticamente
     html2pdf().set(opciones).from(elemento).save().then(() => {
         if (header) header.classList.add('hidden');
-        if (btnText) btnText.innerText = 'Imprimir PDF';
+        document.querySelector('.survey-shell').classList.remove('survey-export');
+        if (btnText) btnText.innerText = 'Descargar PDF';
         if (btn) btn.disabled = false;
     }).catch(err => {
         console.error('Error generando PDF:', err);
         if (header) header.classList.add('hidden');
-        if (btnText) btnText.innerText = 'Imprimir PDF';
+        document.querySelector('.survey-shell').classList.remove('survey-export');
+        if (btnText) btnText.innerText = 'Descargar PDF';
         if (btn) btn.disabled = false;
         alert('Hubo un inconveniente al generar el PDF. Puedes usar Ctrl+P como alternativa.');
     });

@@ -76,7 +76,8 @@
                 <tbody class="divide-y divide-gray-100 text-gray-700">
                     @forelse($encuestas as $index => $item)
                         @php
-                            $jsonData = json_encode($item);
+                            $item['resultados_url'] = route('egresados.superadmin.encuestas.resultados', $item['id'], false);
+                            $jsonData = json_encode($item, JSON_INVALID_UTF8_SUBSTITUTE);
                             $isFirst = ($index === 0);
                         @endphp
                         <tr class="encuesta-row hover:bg-emerald-50/40 cursor-pointer transition {{ $isFirst ? 'bg-emerald-50/60 font-semibold border-l-4 border-[#39A900]' : '' }}" 
@@ -85,7 +86,8 @@
                             data-title="{{ $item['title'] }}"
                             data-target="{{ $item['target'] }}"
                             data-status="{{ $item['status'] }}"
-                            onclick="selectEncuesta({{ $jsonData }}, 'survey-row-{{ $item['id'] }}')">
+                            data-survey="{{ $jsonData }}"
+                            onclick="selectEncuesta(JSON.parse(this.dataset.survey), this.id)">
                             
                             <!-- ID con color institucional -->
                             <td class="py-3.5 px-4 font-bold text-emerald-800 whitespace-nowrap">
