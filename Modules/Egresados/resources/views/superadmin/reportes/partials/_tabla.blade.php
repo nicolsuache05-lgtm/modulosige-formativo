@@ -14,15 +14,73 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
+            @php
+                $reportProgramOptions = [['label' => 'Todos los programas', 'value' => '']];
+                foreach (\Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->unique() as $progName) {
+                    $cleanName = trim($progName);
+                    if ($cleanName !== '') {
+                        $reportProgramOptions[] = ['label' => $cleanName, 'value' => $cleanName];
+                    }
+                }
+            @endphp
+            <div x-data="{
+                    openProg: false,
+                    searchProg: '',
+                    selectedProg: '',
+                    options: {{ json_encode($reportProgramOptions) }},
+                    get filtered() {
+                        const q = (this.searchProg || '').trim().toLowerCase();
+                        if (!q) return this.options;
+                        return this.options.filter(o => o.label.toLowerCase().includes(q));
+                    },
+                    pick(item) {
+                        this.selectedProg = item.value;
+                        this.searchProg = item.value ? item.label : '';
+                        this.openProg = false;
+                        $nextTick(() => applyFilters());
+                    }
+                }" class="relative" @click.away="openProg = false">
                 <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Programa</label>
-                <select id="filterPrograma" onchange="applyFilters()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-emerald-600 outline-none transition">
-                    <option value="">Todos los programas</option>
-                    <option value="ADSO">ADSO (Software)</option>
-                    <option value="Gestión Agroempresarial">Gestión Agroempresarial</option>
-                    <option value="Producción Agrícola">Producción Agrícola</option>
-                    <option value="Contabilización">Contabilización</option>
-                </select>
+                <input type="hidden" id="filterPrograma" :value="selectedProg">
+                <div class="relative flex items-center">
+                    <input type="text"
+                           x-model="searchProg"
+                           @focus="openProg = true"
+                           @click="openProg = true"
+                           @input="openProg = true; if (!searchProg.trim()) { selectedProg = ''; $nextTick(() => applyFilters()); }"
+                           autocomplete="off"
+                           placeholder="Todos los programas..."
+                           class="w-full pl-3 pr-8 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-emerald-600 outline-none transition">
+                    <button type="button" @click.prevent="openProg = !openProg" class="absolute right-0 top-0 bottom-0 px-2.5 flex items-center justify-center text-gray-400 hover:text-emerald-600 transition cursor-pointer">
+                        <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" :class="openProg ? 'rotate-180 text-emerald-600' : ''"></i>
+                    </button>
+                </div>
+                <div x-show="openProg" style="display: none;"
+                     x-transition:enter="transition ease-out duration-150"
+                     x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
+                     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                     x-transition:leave="transition ease-in duration-100"
+                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                     x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
+                     class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-60 flex flex-col">
+                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-emerald-600"></i> Programas</span>
+                        <span class="text-[10px] text-gray-400" x-text="filtered.length + ' opciones'"></span>
+                    </div>
+                    <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
+                        <template x-for="item in filtered" :key="item.value + item.label">
+                            <button type="button" @click="pick(item)"
+                                    class="w-full text-left px-3 py-2 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
+                                    :class="selectedProg === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                                <i class="fa-solid text-[11px]" :class="item.value === '' ? 'fa-users text-emerald-600' : 'fa-graduation-cap text-gray-400'"></i>
+                                <span class="text-xs truncate" x-text="item.label"></span>
+                            </button>
+                        </template>
+                        <div x-show="filtered.length === 0" class="p-3 text-center text-xs text-gray-400">
+                            No se encontró ningún programa.
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div>
