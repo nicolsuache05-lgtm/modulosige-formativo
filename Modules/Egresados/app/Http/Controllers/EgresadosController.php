@@ -923,6 +923,7 @@ class EgresadosController extends Controller
         }
 
         $instructores = $query->orderBy('id', 'desc')->paginate(10);
+        $competenciasInstructor = \DB::table('egresado_instructor_competencias')->whereIn('user_id', $instructores->pluck('id'))->pluck('competencias', 'user_id');
 
         // Métricas superiores reales y sincronizadas con ERP (5 métricas)
         $totalInstructores = \App\Models\User::whereHas('roles', function ($q) {
@@ -940,6 +941,7 @@ class EgresadosController extends Controller
 
         return view('egresados::superadmin.instructores', compact(
             'instructores',
+            'competenciasInstructor',
             'totalInstructores',
             'activos',
             'programas',
@@ -978,6 +980,7 @@ class EgresadosController extends Controller
     public function instructoresStore(Request $request)
     {
         $request->validate([
+            'competencias' => 'nullable|string|max:4000',
             'tipo_documento' => 'nullable|string|max:50',
             'documento'      => 'required|string',
             'nombres'        => 'nullable|string|max:255',
@@ -1132,6 +1135,10 @@ class EgresadosController extends Controller
                 }
             }
 
+            if ($request->exists('competencias')) {
+                $items = array_values(array_unique(array_filter(array_map(fn ($v) => trim(strip_tags($v)), preg_split('/\R/u', (string) $request->input('competencias'))), fn ($v) => $v !== '')));
+                \DB::table('egresado_instructor_competencias')->updateOrInsert(['user_id' => $user->id], ['competencias' => json_encode($items, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+            }
             \DB::commit();
 
             return redirect()->back()->with('success', '¡Instructor registrado y rol asignado exitosamente en el ERP!');
@@ -1148,6 +1155,7 @@ class EgresadosController extends Controller
     public function instructoresUpdate(Request $request, $id)
     {
         $request->validate([
+            'competencias' => 'nullable|string|max:4000',
             'documento' => 'required|string',
             'nombre'    => 'required|string|max:255',
             'correo'    => 'required|email|max:255',
@@ -1278,6 +1286,10 @@ class EgresadosController extends Controller
                 }
             }
 
+            if ($request->exists('competencias')) {
+                $items = array_values(array_unique(array_filter(array_map(fn ($v) => trim(strip_tags($v)), preg_split('/\R/u', (string) $request->input('competencias'))), fn ($v) => $v !== '')));
+                \DB::table('egresado_instructor_competencias')->updateOrInsert(['user_id' => $user->id], ['competencias' => json_encode($items, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+            }
             \DB::commit();
 
             return redirect()->back()->with('success', '¡Información del instructor actualizada exitosamente!');

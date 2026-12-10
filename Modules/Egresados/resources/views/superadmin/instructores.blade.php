@@ -1075,6 +1075,7 @@
                     // Serializar datos para JavaScript
                     $jsonData = json_encode([
                         'id' => $inst->id,
+                        'competencias' => json_decode($competenciasInstructor[$inst->id] ?? '[]', true) ?: [],
                         'name' => $fullName,
                         'initials' => $initials ?: 'IN',
                         'avatar' => $avatarUrl,
@@ -1208,12 +1209,7 @@
           <!-- Bloque Competencias -->
           <div class="info-box">
             <span class="info-box-label">Competencias</span>
-            <div class="competencias-tags">
-              <span class="comp-tag">Programación</span>
-              <span class="comp-tag">Bases de datos</span>
-              <span class="comp-tag">Desarrollo web</span>
-              <span class="comp-tag">Seguimiento Egresados</span>
-            </div>
+            <div class="competencias-tags" id="detailCompetencias"></div>
           </div>
 
           <!-- Botones de Acción -->
@@ -1256,6 +1252,13 @@
     function selectInstructor(data, rowId) {
         if (!data) return;
         instructorSeleccionadoParaEditar = data;
+        for (const id of ['detailCompetencias','modalCompetencias']) {
+            const el = document.getElementById(id); if (!el) continue;
+            el.replaceChildren();
+            const items = data.competencias || [];
+            if (!items.length) { el.textContent = 'Sin competencias registradas'; continue; }
+            items.forEach(value => { const tag = document.createElement('span'); tag.className = 'comp-tag'; tag.textContent = value; el.appendChild(tag); });
+        }
 
         // Actualizar fila activa
         document.querySelectorAll('.instructor-row').forEach(row => {
@@ -1316,6 +1319,7 @@
         if (form && data.id) {
             form.action = '/egresados/superadmin/instructores/' + data.id;
         }
+        document.getElementById('edit_inst_competencias').value = (data.competencias || []).join('\n');
         const nameLabel = document.getElementById('edit_inst_name_label');
         if (nameLabel) nameLabel.innerText = data.name || 'Docente';
 
@@ -1433,12 +1437,7 @@
             <!-- Competencias -->
             <div>
                 <h4 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100">Competencias e Instrucción</h4>
-                <div class="flex flex-wrap gap-2">
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Desarrollo de Software Web</span>
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Bases de Datos Relacionales</span>
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Seguimiento a Egresados</span>
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Tutoría de Proyectos SENA</span>
-                </div>
+                <div class="competencias-tags" id="modalCompetencias"></div>
             </div>
         </div>
 
@@ -1766,9 +1765,7 @@
 
         <!-- Cuerpo del Formulario (Con scroll suave) -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-
             <form autocomplete="off" id="form-crear-instructor" action="{{ route('egresados.superadmin.instructores.store') }}" method="POST" class="space-y-6">
-
                 @csrf
                 <input type="hidden" name="rol" value="instructor_egresados">
                 
@@ -1782,13 +1779,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Nombres <span class="text-red-500">*</span></label>
-
                             <input autocomplete="off" type="text" name="nombres" required placeholder="Ej. Carlos Alberto" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Apellidos <span class="text-red-500">*</span></label>
                             <input autocomplete="off" type="text" name="apellidos" required placeholder="Ej. Mendoza Castro" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
-
                         </div>
                     </div>
 
@@ -1804,9 +1799,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">DNI / Cédula <span class="text-red-500">*</span></label>
-
                             <input autocomplete="off" type="text" name="documento" required pattern="[0-9]{5,15}" inputmode="numeric" title="Ingrese entre 5 y 15 dígitos numéricos sin puntos ni espacios" placeholder="Ej. 107584578" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
-
                         </div>
                     </div>
                 </div>
@@ -1822,13 +1815,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Correo Electrónico Institucional <span class="text-red-500">*</span></label>
-
                             <input autocomplete="off" type="email" name="correo" required placeholder="instructor@sena.edu.co" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Teléfono / Celular</label>
                             <input autocomplete="off" type="tel" name="telefono" pattern="[0-9]{7,15}" inputmode="numeric" title="Ingrese entre 7 y 15 dígitos numéricos sin caracteres especiales" placeholder="Ej. 3161234567" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
-
                         </div>
                     </div>
                 </div>
@@ -1843,16 +1834,33 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación <span class="text-red-500">*</span></label>
-
-                            @include('egresados::partials._select_combobox', [
-                                'name' => 'programa',
-                                'placeholder' => 'Escribe o selecciona el programa...',
-                                'headerLabel' => 'Programas de Formación',
-                                'icon' => 'fa-graduation-cap',
-                                'required' => true,
-                                'items' => \Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->map(fn($n) => trim($n))->filter()->unique()->sort()->values()->all()
-                            ])
-
+                            <input autocomplete="off" type="text" 
+                                   name="programa" 
+                                   id="crear_inst_programa" 
+                                   list="lista_programas_instructor_crear" 
+                                   required 
+                                   placeholder="Escribe el programa de formación (ej. ADSO, Agropecuaria...)" 
+                                   class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium text-gray-800">
+                            <datalist id="lista_programas_instructor_crear">
+                                <option value="Análisis y Desarrollo de Software (ADSO)">
+                                <option value="Gestión de Empresas Agropecuarias">
+                                <option value="Procesamiento de Alimentos">
+                                <option value="Producción Ganadera">
+                                <option value="Gestión Administrativa">
+                                <option value="Gestión del Talento Humano">
+                                <option value="Contabilización de Operaciones Comerciales y Financieras">
+                                <option value="Producción Agropecuaria Ecológica">
+                                <option value="Riego, Drenaje y Manejo de Suelos Agrícolas">
+                                <option value="Mantenimiento Mecatrónico de Automotores">
+                                <option value="Sistemas">
+                                <option value="Construcción de Edificaciones">
+                                <option value="Cocina">
+                                <option value="Agroindustria">
+                                <option value="Mecanización Agrícola">
+                                <option value="Acuicultura">
+                                <option value="Recursos Humanos">
+                                <option value="Salud Ocupacional">
+                            </datalist>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Centro de Formación</label>
@@ -1863,6 +1871,7 @@
 
 
 
+            <div class="space-y-2"><label for="crear_inst_competencias" class="block text-sm font-bold text-[#00131E]">Competencias del instructor</label><textarea autocomplete="off" id="crear_inst_competencias" name="competencias" rows="4" maxlength="4000" placeholder="Ej. Programación&#10;Bases de datos" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:border-[#39A900] outline-none"></textarea><p class="text-xs text-gray-500">Escribe una competencia por línea. Puedes agregar o eliminar las que necesites.</p></div>
             </form>
         </div>
 
@@ -2014,6 +2023,7 @@
                         <input autocomplete="off" type="text" value="CEFA La Angostura" readonly class="w-full px-3.5 py-2.5 text-sm bg-gray-100 text-gray-500 border border-gray-200 rounded-xl cursor-not-allowed font-medium">
                     </div>
                 </div>
+            <div class="space-y-2"><label for="edit_inst_competencias" class="block text-sm font-bold text-[#00131E]">Competencias del instructor</label><textarea autocomplete="off" id="edit_inst_competencias" name="competencias" rows="4" maxlength="4000" placeholder="Ej. Programación&#10;Bases de datos" class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:border-[#39A900] outline-none"></textarea><p class="text-xs text-gray-500">Escribe una competencia por línea. Puedes agregar o eliminar las que necesites.</p></div>
             </form>
         </div>
 
