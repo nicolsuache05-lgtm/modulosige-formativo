@@ -156,13 +156,26 @@
                                 <i class="fa-solid fa-flag text-[#39A900]"></i>
                                 <span>Estado del Evento</span>
                             </label>
-                            <select name="status" id="edit_status" 
-                                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition">
+                            <div class="relative" x-data="{ abierto: false, estado: 'PROGRAMADO', estados: ['PROGRAMADO','REALIZADO','EN CURSO','CANCELADO'], elegir(e) { this.estado = e; $refs.estado.value = e; $refs.estado.dispatchEvent(new Event('change', { bubbles: true })); this.abierto = false; $refs.activador.focus(); } }" @click.outside="abierto = false" @keydown.escape.stop="abierto = false" @abrir-modal-editar-evento.window="estado = $refs.estado.value; abierto = false">
+                                <select name="status" id="edit_status" 
+                                    x-ref="estado" hidden class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition">
                                 <option value="PROGRAMADO">PROGRAMADO</option>
                                 <option value="REALIZADO">REALIZADO</option>
                                 <option value="EN CURSO">EN CURSO</option>
                                 <option value="CANCELADO">CANCELADO</option>
                             </select>
+                                <button type="button" x-ref="activador" @click="abierto = !abierto" :aria-expanded="abierto" class="w-full flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 hover:border-[#39A900] focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition">
+                                    <span x-text="estado"></span><i class="fa-solid fa-chevron-down text-[#39A900] transition-transform" :class="abierto ? 'rotate-180' : ''"></i>
+                                </button>
+                                <div x-show="abierto" x-transition.opacity style="display:none" class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 text-[11px] font-semibold text-gray-500"><i class="fa-solid fa-flag text-[#39A900] mr-1"></i> Estados disponibles</div>
+                                    <template x-for="e in estados" :key="e">
+                                        <button type="button" @click="elegir(e)" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-left text-xs hover:bg-emerald-50 focus:bg-emerald-50 outline-none transition" :class="estado === e ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
+                                            <i class="fa-solid" :class="{'PROGRAMADO':'fa-calendar text-[#39A900]','REALIZADO':'fa-circle-check text-[#39A900]','EN CURSO':'fa-clock text-amber-500','CANCELADO':'fa-circle-xmark text-red-500'}[e]"></i><span x-text="e"></span><i x-show="estado === e" class="fa-solid fa-check ml-auto text-[#39A900]"></i>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

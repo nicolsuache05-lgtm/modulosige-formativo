@@ -9,7 +9,7 @@
         <label class="text-[11px] font-bold text-[#00131E] uppercase tracking-wider flex items-center gap-2">
             <i class="fa-solid fa-image text-[#39A900]"></i>
             <span>{{ $label }}</span>
-            @if($imageRequired ?? false)<span class="text-red-500">*</span>@endif
+            @if($imageRequired ?? true)<span class="text-red-500">*</span>@endif
         </label>
         <div class="inline-flex rounded-lg bg-gray-100 p-0.5 border border-gray-200">
             <button type="button"
@@ -63,9 +63,10 @@
                    placeholder="https://... (enlace directo de la foto del evento)"
                    class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
         </div>
-        <p class="text-[11px] text-gray-400">{{ ($imageRequired ?? false) ? 'Pega el enlace directo de una imagen web si no subes un archivo.' : 'Opcional: pega el enlace directo de una imagen web para mostrarla en el inicio.' }}</p>
+        <p class="text-[11px] text-gray-400">{{ ($imageRequired ?? true) ? 'Pega el enlace directo de una imagen web si no subes un archivo.' : 'Opcional: pega el enlace directo de una imagen web para mostrarla en el inicio.' }}</p>
     </div>
 
+    <p id="{{ $prefix }}_error" role="alert" class="hidden text-xs font-bold text-red-600">La foto o portada del evento es obligatoria.</p>
     <!-- Vista previa -->
     <div id="{{ $prefix }}_preview_wrap" class="{{ $initialUrl !== '' ? '' : 'hidden' }} relative">
         <img id="{{ $prefix }}_preview_img"
@@ -83,6 +84,20 @@
 
 @once
 <script>
+    document.addEventListener('submit', function(e) {
+        const widget = e.target.querySelector('[data-evento-img-widget]');
+        if (!widget) return;
+        const p = widget.dataset.eventoImgWidget;
+        const file = document.getElementById(p + '_file');
+        const url = document.getElementById(p + '_url');
+        const error = document.getElementById(p + '_error');
+        if (!file.files.length && !url.value.trim()) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            error.classList.remove('hidden');
+            widget.scrollIntoView({block:'center'});
+            document.getElementById(p + '_tab_file').focus();
+        } else { error.classList.add('hidden'); }
+    }, true);
     window.sigeEventoImgMode = function(prefix, mode) {
         const paneFile = document.getElementById(prefix + '_pane_file');
         const paneUrl = document.getElementById(prefix + '_pane_url');
@@ -114,6 +129,7 @@
         const removeInput = document.getElementById(prefix + '_remove');
         if (fileInput) fileInput.value = '';
         if (removeInput) removeInput.value = '0';
+        document.getElementById(prefix + '_error')?.classList.add('hidden');
 
         const cleanSrc = (src || '').trim();
         if (urlInput) {
@@ -137,6 +153,7 @@
         const removeInput = document.getElementById(prefix + '_remove');
         const urlInput = document.getElementById(prefix + '_url');
         if (removeInput) removeInput.value = '0';
+        document.getElementById(prefix + '_error')?.classList.add('hidden');
         if (urlInput) urlInput.value = '';
 
         const reader = new FileReader();
@@ -157,6 +174,7 @@
         const img = document.getElementById(prefix + '_preview_img');
         const removeInput = document.getElementById(prefix + '_remove');
         if (removeInput) removeInput.value = '0';
+        document.getElementById(prefix + '_error')?.classList.add('hidden');
         if (wrap && img) {
             if (clean.length > 5) {
                 img.src = clean;

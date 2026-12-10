@@ -63,6 +63,22 @@
                                    class="w-full px-4 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-semibold text-gray-800" 
                                    placeholder="Ej. Consolidado Empleabilidad ADSO 2026">
                         </div>
+            <div class="relative" x-data="{ open: false, selected: @js(old('categoria_reporte', '')), options: [{'value': 'EMPLEABILIDAD', 'label': 'Empleabilidad', 'icon': 'fa-briefcase'}, {'value': 'SEGUIMIENTO', 'label': 'Seguimiento', 'icon': 'fa-list-check'}, {'value': 'ENCUESTAS', 'label': 'Encuestas', 'icon': 'fa-square-poll-vertical'}, {'value': 'DIRECTORIO', 'label': 'Directorio', 'icon': 'fa-address-book'}] }" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1" for="categoria-reporte">Tipo de Reporte <span class="text-red-500">*</span></label>
+                <input type="hidden" name="categoria_reporte" :value="selected">
+                <button id="categoria-reporte" x-ref="trigger" type="button" @click="open = !open" :aria-expanded="open.toString()" class="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 flex items-center justify-between gap-2 hover:border-emerald-600 focus:border-emerald-600 outline-none transition">
+                    <span x-text="(options.find(o => o.value === selected) || {}).label || 'Selecciona el tipo de reporte'"></span><i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="open ? 'rotate-180 text-emerald-600' : ''"></i>
+                </button>
+                <div x-show="open" x-transition style="display:none" class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between gap-1 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Tipos disponibles</span><span x-text="options.length + ' opciones'"></span></div>
+                    <template x-for="item in options" :key="item.value">
+                        <button type="button" @click="selected = item.value; open = false; $nextTick(() => { $refs.trigger.focus(); })" :aria-pressed="(selected === item.value).toString()" class="w-full text-left px-3 py-2.5 text-xs flex items-center gap-2 hover:bg-emerald-50 transition" :class="selected === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                            <i class="fa-solid" :class="[item.icon, item.value === 'PDF' ? 'text-red-500' : 'text-[#39A900]']"></i><span class="flex-1" x-text="item.label"></span><i x-show="selected === item.value" class="fa-solid fa-check text-[#39A900]"></i>
+                        </button>
+                    </template>
+                </div>
+            @error('categoria_reporte')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-solid fa-align-left text-[#39A900]"></i>
@@ -86,99 +102,23 @@
                         <span class="text-[10.5px] text-gray-400 font-medium">Opcional</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        @php
-                            $modalProgramOptions = [['label' => 'Todos los programas (CEFA)', 'value' => 'TODOS']];
-                            if (isset($programs) && count($programs) > 0) {
-                                foreach (collect($programs)->unique(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8'))->sortBy(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8')) as $prog) {
-                                    $cleanName = trim($prog->name);
-                                    if ($cleanName !== '') {
-                                        $modalProgramOptions[] = ['label' => $cleanName, 'value' => $cleanName];
-                                    }
-                                }
-                            } else {
-                                $modalProgramOptions[] = ['label' => 'Análisis y Desarrollo de Software (ADSO)', 'value' => 'ADSO'];
-                                $modalProgramOptions[] = ['label' => 'Gestión Agroempresarial', 'value' => 'GAE'];
-                                $modalProgramOptions[] = ['label' => 'Producción Agrícola', 'value' => 'Producción Agrícola'];
-                                $modalProgramOptions[] = ['label' => 'Contabilización de Operaciones', 'value' => 'Contabilización'];
-                            }
-                        @endphp
-                        <div x-data="{
-                                openProg: false,
-                                progValue: 'TODOS',
-                                options: {{ json_encode($modalProgramOptions) }},
-                                get filtered() {
-                                    const q = (this.progValue || '').trim().toLowerCase();
-                                    if (!q || q === 'todos') return this.options;
-                                    return this.options.filter(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
-                                },
-                                pick(item) {
-                                    this.progValue = item.value;
-                                    this.openProg = false;
-                                }
-                            }" class="relative" @click.away="openProg = false">
+                        <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Programa de Formación</label>
-<<<<<<< HEAD
-                            <input autocomplete="off" type="text"
-                                   name="filtro_programa"
-                                   list="programas-formacion-superadmin"
-                                   value="TODOS"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
-                                   placeholder="Escriba o seleccione un programa">
-                            <datalist id="programas-formacion-superadmin">
-                                <option value="TODOS">Todos los programas (CEFA)</option>
-                                @if(isset($programs) && count($programs) > 0)
-                                    @foreach($programs as $prog)
-                                        <option value="{{ $prog->name }}">{{ $prog->name }}</option>
-                                    @endforeach
-                                @else
-                                    <option value="ADSO">Análisis y Desarrollo de Software (ADSO)</option>
-                                    <option value="GAE">Gestión Agroempresarial</option>
-                                    <option value="Producción Agrícola">Producción Agrícola</option>
-                                    <option value="Contabilización">Contabilización de Operaciones</option>
-                                @endif
-                            </datalist>
-=======
-                            <div class="relative flex items-center">
-                                <input type="text"
-                                       name="filtro_programa"
-                                       x-model="progValue"
-                                       @focus="openProg = true"
-                                       @click="openProg = true"
-                                       @input="openProg = true"
-                                       autocomplete="off"
-                                       class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
-                                       placeholder="Escriba o seleccione un programa">
-                                <button type="button" @click.prevent="openProg = !openProg" class="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer">
-                                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="openProg ? 'rotate-180 text-[#39A900]' : ''"></i>
-                                </button>
-                            </div>
-                            <div x-show="openProg" style="display: none;"
-                                 x-transition:enter="transition ease-out duration-150"
-                                 x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
-                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                                 x-transition:leave="transition ease-in duration-100"
-                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                                 x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
-                                 class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-60 flex flex-col">
-                                <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
-                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i> Programas de Formación</span>
-                                    <span class="text-[10px] text-gray-400" x-text="filtered.length + ' opciones'"></span>
+                            <div class="relative" x-data="{ expanded: false, search: '', selected: 'TODOS', closeList() { this.expanded=false; this.search=this.selected==='TODOS' ? '' : this.selected; }, normalize(v) { return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); } }" @click.outside="closeList()" @keydown.escape.stop="closeList()">
+                                <input type="hidden" name="filtro_programa" :value="selected">
+                                <div class="flex items-center bg-gray-50 border border-gray-200 rounded-xl focus-within:border-[#39A900] focus-within:ring-2 focus-within:ring-[#39A900]/20">
+                                    <input type="text" x-ref="programSearch" x-model="search" autocomplete="off" placeholder="Buscar programa..." aria-label="Buscar programa de formación" :aria-expanded="expanded" @focus="expanded=true" @click="expanded=true" @input="expanded=true; selected='TODOS'" @keydown.enter.prevent class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-transparent outline-none rounded-xl">
+                                    <button type="button" aria-label="Mostrar programas" @click="if(expanded) { closeList(); } else { expanded=true; $nextTick(() => $refs.programSearch.focus()); }" class="px-3 py-2 text-[#39A900]"><i class="fa-solid fa-chevron-down" :class="expanded ? 'rotate-180' : ''"></i></button>
                                 </div>
-                                <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
-                                    <template x-for="item in filtered" :key="item.value + item.label">
-                                        <button type="button" @click="pick(item)"
-                                                class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
-                                                :class="progValue === item.value ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
-                                            <i class="fa-solid text-xs" :class="item.value === 'TODOS' ? 'fa-users text-[#39A900]' : 'fa-graduation-cap text-gray-400'"></i>
-                                            <span class="text-xs truncate" x-text="item.label"></span>
-                                        </button>
-                                    </template>
-                                    <div x-show="filtered.length === 0" class="p-4 text-center text-xs text-gray-400">
-                                        No se encontró ningún programa con ese nombre.
+                                <div x-show="expanded" x-cloak style="display:none; z-index:60; min-width:100%;" class="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
+                                    <div class="p-3 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500"><i class="fa-solid fa-list text-[#39A900]"></i> Programas disponibles</div>
+                                    <div class="overflow-y-auto" style="max-height:220px">
+                                        @foreach(($programs ?? []) as $prog)
+                                            <button type="button" data-program="{{ $prog->name }}" x-show="!search || normalize($el.dataset.program).includes(normalize(search))" @click="selected=$el.dataset.program; search=selected; expanded=false" :class="selected === $el.dataset.program ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-3 text-sm border-t border-gray-50 hover:bg-green-50"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i><span class="flex-1 break-words min-w-0">{{ $prog->name }}</span><i x-show="selected === $el.dataset.program" class="fa-solid fa-check text-[#39A900]"></i></button>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>
->>>>>>> 34c37c6f76f952bdff79ee6930225682fe05575e
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Número de Ficha</label>

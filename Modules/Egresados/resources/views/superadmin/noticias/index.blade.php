@@ -569,20 +569,50 @@
                          class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-gray-50/50">
               </div>
 
-              <div class="flex items-center gap-2 w-full md:w-auto">
-                  <select name="category" class="px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-white text-gray-700 font-medium">
+              <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                  <div class="relative flex-1 min-w-0 md:flex-none md:w-48" x-data="{ open: false, selected: '', options: [] }" x-init="options = Array.from($refs.native.options).map(o => ({value:o.value,label:o.textContent.trim()})); selected = $refs.native.value" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+                    <select x-ref="native" x-show="false" name="category" class="px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-white text-gray-700 font-medium">
                       <option value="Todas" {{ ($filterCategory ?? '') == 'Todas' ? 'selected' : '' }}>Todas las categorías</option>
                       @foreach($categories as $cat)
                           <option value="{{ $cat }}" {{ ($filterCategory ?? '') == $cat ? 'selected' : '' }}>{{ $cat }}</option>
                       @endforeach
                   </select>
+                    <button type="button" x-ref="trigger" @click="open = !open" aria-label="Categoría" :aria-expanded="open.toString()" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm bg-white text-gray-700 font-medium flex items-center justify-between gap-2 hover:border-[#39A900] focus:border-[#39A900] outline-none transition">
+                        <span class="truncate" x-text="options.find(o => o.value === selected)?.label || ''"></span><i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="open ? 'rotate-180 text-[#39A900]' : ''"></i>
+                    </button>
+                    <div x-show="open" x-transition style="display:none" class="absolute left-0 mt-1.5 w-full min-w-[190px] bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                        <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between gap-2 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Categorías disponibles</span><span x-text="options.length + ' opciones'"></span></div>
+                        <div class="max-h-64 overflow-y-auto">
+                            <template x-for="item in options" :key="item.value">
+                                <button type="button" @click="selected = item.value; $refs.native.value = item.value; $refs.native.dispatchEvent(new Event('change', {bubbles:true})); open = false; $refs.trigger.focus()" :aria-pressed="(selected === item.value).toString()" class="w-full text-left px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2 hover:bg-emerald-50 transition" :class="selected === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                                    <i class="fa-solid text-[#39A900]" :class="({'todas':'fa-layer-group','convocatorias':'fa-bullhorn','empleabilidad':'fa-briefcase','capacitación':'fa-graduation-cap','institucional':'fa-building-columns','comunidad':'fa-users'})[item.value.toLowerCase()] || 'fa-tag'"></i><span class="flex-1" x-text="item.label"></span><i x-show="selected === item.value" class="fa-solid fa-check text-[#39A900]"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                  </div>
 
-                  <select name="status" class="px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-white text-gray-700 font-medium">
+                  <div class="relative flex-1 min-w-0 md:flex-none md:w-48" x-data="{ open: false, selected: '', options: [] }" x-init="options = Array.from($refs.native.options).map(o => ({value:o.value,label:o.textContent.trim()})); selected = $refs.native.value" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+                    <select x-ref="native" x-show="false" name="status" class="px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#39A900] bg-white text-gray-700 font-medium">
                       <option value="Todos" {{ ($filterStatus ?? '') == 'Todos' ? 'selected' : '' }}>Todos los estados</option>
                       @foreach($statuses ?? ['PUBLICADA', 'DESTACADA', 'BORRADOR', 'EXPIRADA'] as $st)
                           <option value="{{ $st }}" {{ ($filterStatus ?? '') == $st ? 'selected' : '' }}>{{ $st }}</option>
                       @endforeach
                   </select>
+                    <button type="button" x-ref="trigger" @click="open = !open" aria-label="Estado" :aria-expanded="open.toString()" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm bg-white text-gray-700 font-medium flex items-center justify-between gap-2 hover:border-[#39A900] focus:border-[#39A900] outline-none transition">
+                        <span class="truncate" x-text="options.find(o => o.value === selected)?.label || ''"></span><i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="open ? 'rotate-180 text-[#39A900]' : ''"></i>
+                    </button>
+                    <div x-show="open" x-transition style="display:none" class="absolute left-0 mt-1.5 w-full min-w-[190px] bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                        <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between gap-2 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Estados disponibles</span><span x-text="options.length + ' opciones'"></span></div>
+                        <div class="max-h-64 overflow-y-auto">
+                            <template x-for="item in options" :key="item.value">
+                                <button type="button" @click="selected = item.value; $refs.native.value = item.value; $refs.native.dispatchEvent(new Event('change', {bubbles:true})); open = false; $refs.trigger.focus()" :aria-pressed="(selected === item.value).toString()" class="w-full text-left px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2 hover:bg-emerald-50 transition" :class="selected === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                                    <i class="fa-solid text-[#39A900]" :class="({'todos':'fa-layer-group','publicada':'fa-circle-check','destacada':'fa-star','borrador':'fa-pen','expirada':'fa-clock'})[item.value.toLowerCase()] || 'fa-circle'"></i><span class="flex-1" x-text="item.label"></span><i x-show="selected === item.value" class="fa-solid fa-check text-[#39A900]"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                  </div>
 
                   <button type="submit" class="px-4 py-2 bg-gray-800 hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer flex items-center gap-1.5" title="Filtrar noticias">
                       <i class="fa-solid fa-filter"></i> <span>Filtrar</span>

@@ -167,7 +167,7 @@ class EncuestasController extends Controller
         } catch (\Throwable $e) {}
 
         $combined = [];
-        foreach (array_merge($fileList, (array)$cacheList, (array)$sessionCustom, (array)$sessionNuevas) as $enc) {
+        foreach ((file_exists($file) ? $fileList : (array)$cacheList) as $enc) {
             if (!empty($enc['id']) && !isset($combined[$enc['id']])) {
                 $combined[$enc['id']] = $enc;
             }
@@ -197,7 +197,7 @@ class EncuestasController extends Controller
         }
 
         $file = self::getCustomEncuestasFile();
-        @file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        if (file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), LOCK_EX) === false) { throw new \RuntimeException("No se pudo guardar el registro compartido."); }
         
         try {
             \Illuminate\Support\Facades\Cache::forever('sige_custom_encuestas', $custom);
@@ -525,35 +525,11 @@ class EncuestasController extends Controller
      */
     public function cerrar($id)
     {
-        $custom = self::getCustomEncuestas();
-        $found = false;
-        foreach ($custom as &$item) {
-            if ($item['id'] === $id) {
-                $item['status'] = 'CERRADA';
-                $item['status_pill'] = 'status-gray';
-                $found = true;
-                break;
-            }
-        }
-        unset($item);
-
-        if ($found) {
-            $file = self::getCustomEncuestasFile();
-            @file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            \Illuminate\Support\Facades\Cache::forever('sige_custom_encuestas', $custom);
-        }
-
-        $cerradasCache = \Illuminate\Support\Facades\Cache::get('sige_encuestas_cerradas', []);
-        if (!in_array($id, $cerradasCache)) {
-            $cerradasCache[] = $id;
-            \Illuminate\Support\Facades\Cache::forever('sige_encuestas_cerradas', $cerradasCache);
-        }
-
-        $cerradas = session('encuestas_cerradas', []);
-        if (!in_array($id, $cerradas)) {
-            $cerradas[] = $id;
-            session(['encuestas_cerradas' => $cerradas]);
-        }
+        $encuesta = collect(self::getAllEncuestas())->firstWhere('id', $id);
+        abort_unless($encuesta, 404);
+        $encuesta['status'] = 'CERRADA';
+        $encuesta['status_pill'] = 'status-gray';
+        self::saveCustomEncuesta($encuesta);
 
         return redirect()->back()
             ->with('success', "La encuesta {$id} ha sido cerrada exitosamente. Ya no se recibirán más respuestas.");

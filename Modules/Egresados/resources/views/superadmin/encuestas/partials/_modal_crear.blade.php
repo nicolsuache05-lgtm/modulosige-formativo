@@ -15,6 +15,9 @@
         }
     }
 
+    if (isset($courses) && $courses instanceof \Illuminate\Database\Eloquent\Collection) {
+        $courses->loadCount('apprentices');
+    }
     $fichasOptions = [];
     $fichasOptions[] = [
         'code' => 'TODOS',
@@ -28,7 +31,7 @@
         foreach($courses as $c) {
             $fCode = (string)$c->code;
             $pName = $c->program ? $c->program->name : 'Programa General';
-            $apprCount = method_exists($c, 'apprentices') ? $c->apprentices->count() : 0;
+            $apprCount = (int) ($c->apprentices_count ?? 0);
             $fichasOptions[] = [
                 'code' => $fCode,
                 'program' => $pName,
@@ -76,11 +79,11 @@
             get fichasFiltradas() {
                 const q = (this.publicoObjetivo || '').trim().toLowerCase();
                 if (!q) {
-                    return this.fichasLista;
+                    return this.fichasLista.slice(0, 100);
                 }
                 return this.fichasLista.filter(item => {
                     return item.search.includes(q) || item.label.toLowerCase().includes(q) || (item.value && item.value.toLowerCase().includes(q));
-                });
+                }).slice(0, 100);
             },
 
             seleccionarOpcion(item) {
@@ -283,11 +286,11 @@
                                             <i class="fa-solid fa-list-check text-[#39A900]"></i>
                                             <span>Fichas y Públicos Disponibles</span>
                                         </span>
-                                        <span class="text-[10px] text-gray-400" x-text="fichasFiltradas.length + ' opciones'"></span>
+                                        <span class="text-[10px] text-gray-400" x-text="fichasFiltradas.length + ' opciones (busca por ficha o programa)'"></span>
                                     </div>
 
                                     <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
-                                        <template x-for="item in fichasFiltradas" :key="item.code">
+                                        <template x-for="(item, fichaIndex) in fichasFiltradas" :key="fichaIndex + '-' + item.code">
                                             <button type="button" 
                                                     @click="seleccionarOpcion(item)"
                                                     class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center justify-between gap-2 group cursor-pointer"

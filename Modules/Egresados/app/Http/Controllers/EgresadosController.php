@@ -836,17 +836,17 @@ class EgresadosController extends Controller
         // Encuestas creadas en el sistema
         $nuevasEnc = session('nuevas_encuestas', []);
         $customEnc = session('custom_encuestas', []);
-        $totalEncuestas = 5 + count($nuevasEnc) + count($customEnc);
+        $totalEncuestas = count(EncuestasController::getAllEncuestas());
 
         // Eventos programados sincronizados con SICA (tabla events) y SIGE
         $sicaEventos = \Illuminate\Support\Facades\Schema::hasTable('events') 
             ? \Modules\SICA\Entities\Event::whereNull('deleted_at')->where('state', '!=', 'No disponible')->count() 
             : 0;
-        $customEventos = session('custom_eventos', []);
+        $customEventos = EventosController::getCustomEventos();
         $totalEventos = max(2, $sicaEventos + 2) + count($customEventos);
 
         // Reportes generados sincronizados con el módulo de reportes
-        $customReports = session('custom_reports', []);
+        $customReports = ReportesController::sharedReports();
         $totalReportes = 5 + count($customReports);
 
         $tasaEmpleo = $totalActivos > 0 ? round(($totalEmpleados / $totalActivos) * 100) : 100;

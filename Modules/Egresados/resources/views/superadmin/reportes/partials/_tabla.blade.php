@@ -83,24 +83,36 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Tipo de Reporte</label>
-                <select id="filterTipo" onchange="applyFilters()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-emerald-600 outline-none transition">
-                    <option value="">Todos los tipos</option>
-                    <option value="EMPLEABILIDAD">Empleabilidad</option>
-                    <option value="SEGUIMIENTO">Seguimiento</option>
-                    <option value="ENCUESTAS">Encuestas</option>
-                    <option value="DIRECTORIO">Directorio</option>
-                </select>
+            <div class="relative" x-data="{ open: false, selected: '', options: [{'value': '', 'label': 'Todos los tipos', 'icon': 'fa-layer-group'}, {'value': 'EMPLEABILIDAD', 'label': 'Empleabilidad', 'icon': 'fa-briefcase'}, {'value': 'SEGUIMIENTO', 'label': 'Seguimiento', 'icon': 'fa-list-check'}, {'value': 'ENCUESTAS', 'label': 'Encuestas', 'icon': 'fa-square-poll-vertical'}, {'value': 'DIRECTORIO', 'label': 'Directorio', 'icon': 'fa-address-book'}] }" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1" for="filterTipo-trigger">Tipo de Reporte</label>
+                <input type="hidden" id="filterTipo" :value="selected">
+                <button id="filterTipo-trigger" x-ref="trigger" type="button" @click="open = !open" :aria-expanded="open.toString()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 flex items-center justify-between gap-2 hover:border-emerald-600 focus:border-emerald-600 outline-none transition">
+                    <span x-text="options.find(o => o.value === selected).label"></span><i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="open ? 'rotate-180 text-emerald-600' : ''"></i>
+                </button>
+                <div x-show="open" x-transition style="display:none" class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between gap-1 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Tipos disponibles</span><span x-text="options.length + ' opciones'"></span></div>
+                    <template x-for="item in options" :key="item.value">
+                        <button type="button" @click="selected = item.value; open = false; $nextTick(() => { applyFilters(); $refs.trigger.focus(); })" :aria-pressed="(selected === item.value).toString()" class="w-full text-left px-3 py-2.5 text-xs flex items-center gap-2 hover:bg-emerald-50 transition" :class="selected === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                            <i class="fa-solid" :class="[item.icon, item.value === 'PDF' ? 'text-red-500' : 'text-[#39A900]']"></i><span class="flex-1" x-text="item.label"></span><i x-show="selected === item.value" class="fa-solid fa-check text-[#39A900]"></i>
+                        </button>
+                    </template>
+                </div>
             </div>
 
-            <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Formato</label>
-                <select id="filterFormato" onchange="applyFilters()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-emerald-600 outline-none transition">
-                    <option value="">Todos</option>
-                    <option value="EXCEL">Excel (.xlsx)</option>
-                    <option value="PDF">PDF Institucional</option>
-                </select>
+            <div class="relative" x-data="{ open: false, selected: '', options: [{'value': '', 'label': 'Todos', 'icon': 'fa-layer-group'}, {'value': 'EXCEL', 'label': 'Excel (.xlsx)', 'icon': 'fa-file-excel'}, {'value': 'PDF', 'label': 'PDF Institucional', 'icon': 'fa-file-pdf'}] }" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1" for="filterFormato-trigger">Formato</label>
+                <input type="hidden" id="filterFormato" :value="selected">
+                <button id="filterFormato-trigger" x-ref="trigger" type="button" @click="open = !open" :aria-expanded="open.toString()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 flex items-center justify-between gap-2 hover:border-emerald-600 focus:border-emerald-600 outline-none transition">
+                    <span x-text="options.find(o => o.value === selected).label"></span><i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="open ? 'rotate-180 text-emerald-600' : ''"></i>
+                </button>
+                <div x-show="open" x-transition style="display:none" class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between gap-1 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Formatos disponibles</span><span x-text="options.length + ' opciones'"></span></div>
+                    <template x-for="item in options" :key="item.value">
+                        <button type="button" @click="selected = item.value; open = false; $nextTick(() => { applyFilters(); $refs.trigger.focus(); })" :aria-pressed="(selected === item.value).toString()" class="w-full text-left px-3 py-2.5 text-xs flex items-center gap-2 hover:bg-emerald-50 transition" :class="selected === item.value ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                            <i class="fa-solid" :class="[item.icon, item.value === 'PDF' ? 'text-red-500' : 'text-[#39A900]']"></i><span class="flex-1" x-text="item.label"></span><i x-show="selected === item.value" class="fa-solid fa-check text-[#39A900]"></i>
+                        </button>
+                    </template>
+                </div>
             </div>
 
             <div>

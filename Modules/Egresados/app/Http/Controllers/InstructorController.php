@@ -32,9 +32,9 @@ class InstructorController extends Controller
 
         $nuevasEnc = session('nuevas_encuestas', []);
         $customEnc = session('custom_encuestas', []);
-        $totalEncuestas = 5 + count($nuevasEnc) + count($customEnc);
-        $totalEventos = 5;
-        $customReports = session('custom_reports', []);
+        $totalEncuestas = count(EncuestasController::getAllEncuestas());
+        $totalEventos = count(EventosController::getAllEventos());
+        $customReports = ReportesController::sharedReports(true);
         $totalReportes = 5 + count($customReports);
 
         $recentEgresados = (clone $baseQuery)
@@ -147,8 +147,8 @@ class InstructorController extends Controller
         // Estadísticas de egresados de este módulo
         $baseCount = Apprentice::withTrashed()->whereHas('person');
 
-        $totalEgresados = (clone $baseCount)->count() ?: 6;
-        $totalActivos = (clone $baseCount)->whereNull('deleted_at')->whereNotIn('apprentice_status', ['CANCELADO', 'RETIRO VOLUNTARIO'])->count() ?: $totalEgresados;
+        $totalEgresados = (clone $baseCount)->count();
+        $totalActivos = (clone $baseCount)->whereNull('deleted_at')->whereNotIn('apprentice_status', ['CANCELADO', 'RETIRO VOLUNTARIO'])->count();
         $totalInactivos = max(0, $totalEgresados - $totalActivos);
         $totalEmpleados = (clone $baseCount)->whereNull('deleted_at')->where('apprentice_status', 'CERTIFICADO')->count();
         $totalEmprendedores = (clone $baseCount)->whereNull('deleted_at')->where('apprentice_status', 'INDUCCIÓN')->count();
@@ -189,7 +189,8 @@ class InstructorController extends Controller
         $rateValue = $totalEgresadosCount > 0 ? 100 : 0;
         $tasaEmpleabilidad = $rateValue . '%';
 
-        $totalGenerados = session('custom_instructor_reports') ? count(session('custom_instructor_reports')) + 5 : 5;
+        $customReports = ReportesController::sharedReports(true);
+        $totalGenerados = count($customReports) + 5;
         $totalEgresados = number_format($totalEgresadosCount, 0, ',', '.');
 
         $courses = Course::with('program')->orderBy('code')->get();
@@ -201,7 +202,6 @@ class InstructorController extends Controller
         $reportesController = app(\Modules\Egresados\Http\Controllers\ReportesController::class);
         $baseReports = $reportesController->getBaseReports($totalEgresadosCount, $totalEmpleadosCount, $totalDesempleadosCount, $tasaEmpleabilidad, $rateValue);
 
-        $customReports = session('custom_instructor_reports', []);
         $reportes = array_merge($customReports, $baseReports);
         $reports = $reportes;
 
@@ -226,6 +226,7 @@ class InstructorController extends Controller
         $request->validate([
             'nombre_reporte' => 'required|string',
             'tipo_reporte' => 'required|string',
+            'categoria_reporte' => 'required|in:EMPLEABILIDAD,SEGUIMIENTO,ENCUESTAS,DIRECTORIO',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
             'fecha_inicio' => 'nullable|date|after_or_equal:today',
@@ -234,13 +235,13 @@ class InstructorController extends Controller
             'columnas' => 'nullable|array',
         ], [
             'nombre_reporte.required' => 'El nombre del reporte es obligatorio.',
+            'categoria_reporte.required' => 'Debe seleccionar el tipo de reporte.',
+            'categoria_reporte.in' => 'Seleccione un tipo de reporte válido.',
             'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
 
-        $customReports = session('custom_instructor_reports', []);
-        $count = count($customReports) + 6;
-        $newId = 'REP_' . str_pad($count, 3, '0', STR_PAD_LEFT);
+        $newId = 'REP_' . (string) \Illuminate\Support\Str::uuid();
 
         $columnLabels = [
             'datos_personales' => 'Datos Personales',
@@ -308,7 +309,8 @@ class InstructorController extends Controller
             'date' => date('d/m/Y'),
             'generated_by' => auth()->check() ? (auth()->user()->full_name ?? auth()->user()->name ?? 'Instructor') : 'Instructor',
             'program' => $programName,
-            'type' => $request->input('tipo_reporte'),
+            'type' => $request->input('categoria_reporte'),
+            'description' => $request->input('tipo_reporte'),
             'format' => $request->input('formato_exportacion'),
             'status' => 'GENERADO',
             'status_pill' => 'status-green',
@@ -327,8 +329,7 @@ class InstructorController extends Controller
             'columns' => $selectedColumns,
         ];
 
-        array_unshift($customReports, $newReport);
-        session(['custom_instructor_reports' => $customReports]);
+        ReportesController::saveSharedReport($newReport);
 
         return redirect()->route('egresados.instructor.reportes.index')
             ->with('success', '¡El reporte "' . $request->input('nombre_reporte') . '" (' . $newId . ') ha sido configurado y generado exitosamente!');
@@ -351,11 +352,11 @@ class InstructorController extends Controller
      */
     public function destroyReporte($id)
     {
-        $customReports = session('custom_instructor_reports', []);
+        $customReports = ReportesController::sharedReports(true);
         $filtered = array_filter($customReports, function ($r) use ($id) {
             return ($r['id'] ?? '') !== $id;
         });
-        session(['custom_instructor_reports' => array_values($filtered)]);
+        ReportesController::deleteSharedReport($id, true);
 
         return redirect()->route('egresados.instructor.reportes.index')
             ->with('success', '¡Reporte ' . $id . ' eliminado correctamente!');
@@ -452,16 +453,16 @@ class InstructorController extends Controller
         }
 
         $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
-            'image_url' => 'nullable|string|max:1000',
+            'image' => 'required_without:image_url|nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'image_url' => 'required_without:image|nullable|url:http,https|max:1000',
         ]);
 
         $tipoLabel = EventosController::resolveEventTypeLabel($tipo);
         $uploadedImage = \Modules\Egresados\Http\Controllers\EventosController::processUploadedImage($request);
 
-        $customEventos = session('custom_instructor_eventos', session('custom_eventos', []));
+        $customEventos = EventosController::getCustomEventos();
         $count = count($customEventos) + 13;
-        $newId = 'EVT-' . str_pad($count, 3, '0', STR_PAD_LEFT);
+        $newId = 'EVT-' . str_pad(1 + max(array_merge([5], array_map(fn($e) => (int) substr($e['id'], 4), EventosController::getAllEventos()))), 3, '0', STR_PAD_LEFT);
 
         try {
             $parsedDate = date('Y-m-d', strtotime($fecha));
@@ -509,6 +510,15 @@ class InstructorController extends Controller
      */
     public function updateEvento(Request $request, string $id)
     {
+        $existingImage = trim((string) (EventosController::findEvento($id)['image'] ?? ''));
+        $submittedUrl = trim((string) $request->input('image_url', ''));
+        if (!$request->hasFile('image') && $submittedUrl === '' && ($request->boolean('remove_image') || $existingImage === '')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['image' => 'La foto o portada del evento es obligatoria.']);
+        }
+        if ($submittedUrl !== '' && $submittedUrl !== $existingImage) {
+            $request->validate(['image_url' => 'url:http,https|max:1000']);
+        }
+
         $request->validate([
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             'image_url' => 'nullable|string|max:1000',
@@ -518,7 +528,7 @@ class InstructorController extends Controller
         $removeImage = $request->boolean('remove_image');
         $defaultImg = 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80';
 
-        $customEventos = session('custom_instructor_eventos', session('custom_eventos', []));
+        $customEventos = EventosController::getCustomEventos();
         $found = false;
         $eventoGuardar = null;
 
@@ -596,7 +606,7 @@ class InstructorController extends Controller
      */
     public function cancelarEvento(Request $request, string $id)
     {
-        $customEventos = session('custom_instructor_eventos', session('custom_eventos', []));
+        $customEventos = EventosController::getCustomEventos();
         $found = false;
         $eventoGuardar = null;
 

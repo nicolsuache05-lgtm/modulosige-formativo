@@ -14,6 +14,45 @@ class ReportesController extends Controller
     /**
      * Muestra la vista principal de Gestión de Reportes para el Superadmin.
      */
+    // Shared persistent report registry, scoped to the instructor when requested.
+    public static function sharedReports(bool $instructor = false): array
+    {
+        $query = \Illuminate\Support\Facades\DB::table('sige_reportes_compartidos');
+        if ($instructor) self::scopeInstructorVisibleReports($query);
+        return $query->orderByDesc('created_at')->get()->map(fn($row) => json_decode($row->payload, true, 512, JSON_THROW_ON_ERROR))->all();
+    }
+
+    private static function scopeInstructorVisibleReports($query): void
+    {
+        $query->where(function ($visible) {
+            $visible->where('owner_id', auth()->id())
+                ->orWhereIn('owner_id', function ($admins) {
+                    $admins->select('role_user.user_id')->from('role_user')
+                        ->join('roles', 'roles.id', '=', 'role_user.role_id')
+                        ->whereNull('roles.deleted_at')
+                        ->where(function ($roles) {
+                            $roles->whereIn('roles.slug', ['egresados.admin', 'superadmin'])
+                                ->orWhere('roles.full_access', 'Si');
+                        });
+                });
+        });
+    }
+
+    public static function saveSharedReport(array $report): void
+    {
+        \Illuminate\Support\Facades\DB::table('sige_reportes_compartidos')->insert([
+            'id' => $report['id'], 'owner_id' => auth()->id(),
+            'payload' => json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'created_at' => now(),
+        ]);
+    }
+
+    public static function deleteSharedReport(string $id, bool $instructor = false): void
+    {
+        $query = \Illuminate\Support\Facades\DB::table('sige_reportes_compartidos')->where('id', $id);
+        if ($instructor) $query->where('owner_id', auth()->id());
+        abort_unless($query->delete(), 404);
+    }
+
     public function index(Request $request)
     {
         // Métricas reales y dinámicas
@@ -25,7 +64,8 @@ class ReportesController extends Controller
         $rateValue = $totalEgresadosCount > 0 ? round(($totalEmpleadosCount / $totalEgresadosCount) * 100) : 0;
         $tasaEmpleabilidad = $rateValue . '%';
 
-        $totalGenerados = session('custom_reports') ? count(session('custom_reports')) + 5 : 5;
+        $customReports = self::sharedReports();
+        $totalGenerados = count($customReports) + 5;
         $totalEgresados = number_format($totalEgresadosCount, 0, ',', '.');
 
         // Cursos / Programas disponibles para el filtro
@@ -38,7 +78,7 @@ class ReportesController extends Controller
         $baseReports = $this->getBaseReports($totalEgresadosCount, $totalEmpleadosCount, $totalDesempleadosCount, $tasaEmpleabilidad, $rateValue);
 
         // Añadir los reportes creados por el usuario en esta sesión
-        $customReports = session('custom_reports', []);
+        
         $reportes = array_merge($customReports, $baseReports);
 
         return view('egresados::superadmin.reportes.index', compact(
@@ -60,6 +100,7 @@ class ReportesController extends Controller
         $request->validate([
             'nombre_reporte' => 'required|string',
             'tipo_reporte' => 'required|string',
+            'categoria_reporte' => 'required|in:EMPLEABILIDAD,SEGUIMIENTO,ENCUESTAS,DIRECTORIO',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
             'fecha_inicio' => 'nullable|date|after_or_equal:today',
@@ -68,11 +109,13 @@ class ReportesController extends Controller
             'columnas' => 'nullable|array',
         ], [
             'nombre_reporte.required' => 'El nombre del reporte es obligatorio.',
+            'categoria_reporte.required' => 'Debe seleccionar el tipo de reporte.',
+            'categoria_reporte.in' => 'Seleccione un tipo de reporte válido.',
             'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
 
-        $newId = 'REP_' . str_pad(rand(10, 999), 3, '0', STR_PAD_LEFT);
+        $newId = 'REP_' . (string) \Illuminate\Support\Str::uuid();
         
         // Mapear nombres de columnas
         $columnLabels = [
@@ -142,7 +185,8 @@ class ReportesController extends Controller
             'date' => date('d/m/Y'),
             'generated_by' => auth()->check() ? auth()->user()->full_name : 'Super Administrador',
             'program' => $programName,
-            'type' => $request->input('tipo_reporte'),
+            'type' => $request->input('categoria_reporte'),
+            'description' => $request->input('tipo_reporte'),
             'format' => $request->input('formato_exportacion'),
             'status' => 'GENERADO',
             'status_pill' => 'status-green',
@@ -162,9 +206,7 @@ class ReportesController extends Controller
         ];
 
         // Guardar en sesión
-        $customReports = session('custom_reports', []);
-        array_unshift($customReports, $newReport);
-        session(['custom_reports' => $customReports]);
+        self::saveSharedReport($newReport);
 
         return redirect()->route('egresados.superadmin.reportes.index')
             ->with('success', '¡El reporte "' . $request->input('nombre_reporte') . '" (' . $newId . ') ha sido configurado y generado exitosamente!');
@@ -188,42 +230,24 @@ class ReportesController extends Controller
     {
         $formato = strtolower($formato ?: 'excel');
 
-        try {
-            $totalEgresadosCount = Apprentice::where('apprentice_status', 'CERTIFICADO')->count();
-        } catch (\Throwable $e) {
-            $totalEgresadosCount = 4;
-        }
-        $totalEmpleadosCount = $totalEgresadosCount;
-        $totalDesempleadosCount = 0;
-        $rateValue = $totalEgresadosCount > 0 ? 100 : 0;
-        $tasaEmpleabilidad = $rateValue . '%';
-
-        // Obtener listado de reportes base y creados en sesión con métricas reales
-        $baseReports = $this->getBaseReports($totalEgresadosCount, $totalEmpleadosCount, $totalDesempleadosCount, $tasaEmpleabilidad, $rateValue);
-        $customReports = [];
-        try {
-            if (app()->bound('session')) {
-                $customReports = session('custom_reports', []) ?? [];
-            }
-        } catch (\Throwable $e) {
-            $customReports = [];
-        }
-        $allReports = array_merge($customReports, $baseReports);
-
-        // Caso Especial: Descargar el Listado Consolidado de Todos los Reportes Organizados
-        if ($id === 'LISTADO' || $id === 'TODOS') {
-            return $this->exportarListadoReportesExcel($allReports, $formato);
-        }
-
-        // Buscar información contextual del reporte específico
+        $instructor = $request->routeIs('egresados.instructor.*');
         $targetReport = null;
-        foreach ($allReports as $rep) {
-            if (($rep['id'] ?? '') === $id) {
-                $targetReport = $rep;
-                break;
+        $isList = in_array($id, ['LISTADO', 'TODOS'], true);
+        if (!$isList) {
+            $query = \Illuminate\Support\Facades\DB::table('sige_reportes_compartidos')->where('id', $id);
+            if ($instructor) self::scopeInstructorVisibleReports($query);
+            $payload = $query->value('payload');
+            if ($payload !== null) $targetReport = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
+        }
+        if ($isList || (!$targetReport && in_array($id, ['REP_001','REP_002','REP_003','REP_004','REP_005'], true))) {
+            $baseReports = $this->getBaseReports();
+            if ($isList) return $this->exportarListadoReportesExcel(array_merge(self::sharedReports($instructor), $baseReports), $formato);
+            foreach ($baseReports as $rep) {
+                if (($rep['id'] ?? '') === $id) { $targetReport = $rep; break; }
             }
         }
 
+        abort_unless($targetReport, 404);
         $reportTitle = $request->query('title', $targetReport['full_title'] ?? $targetReport['title'] ?? 'Reporte_Egresados_' . $id);
         $programFilter = $targetReport['program'] ?? $request->query('program', 'ADSO');
         $fichaFilter = $targetReport['filters']['ficha'] ?? 'Todas';
@@ -1195,13 +1219,13 @@ class ReportesController extends Controller
      */
     public function destroy($id)
     {
-        $customReports = session('custom_reports', []);
+        $customReports = self::sharedReports();
         
         $filtered = array_filter($customReports, function ($item) use ($id) {
             return ($item['id'] ?? '') !== $id;
         });
 
-        session(['custom_reports' => array_values($filtered)]);
+        self::deleteSharedReport($id);
 
         return redirect()->route('egresados.superadmin.reportes.index')
             ->with('success', "El reporte #{$id} ha sido eliminado correctamente del sistema.");

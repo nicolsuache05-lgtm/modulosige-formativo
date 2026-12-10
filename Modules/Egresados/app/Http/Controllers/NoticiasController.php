@@ -223,7 +223,7 @@ class NoticiasController extends Controller
         $sessionNoticias = session('custom_noticias', []);
 
         $merged = [];
-        foreach (array_merge($sessionNoticias, $fileNoticias) as $item) {
+        foreach ((file_exists($filePath) ? $fileNoticias : []) as $item) {
             if (!empty($item['id']) && !isset($merged[$item['id']])) {
                 $merged[$item['id']] = $item;
             }
@@ -253,7 +253,7 @@ class NoticiasController extends Controller
         }
 
         session(['custom_noticias' => $custom]);
-        @file_put_contents(self::getCustomNoticiasFile(), json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        if (file_put_contents(self::getCustomNoticiasFile(), json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), LOCK_EX) === false) { throw new \RuntimeException("No se pudo guardar la noticia compartida."); }
     }
 
     /**
@@ -264,7 +264,7 @@ class NoticiasController extends Controller
         $custom = self::getCustomNoticias();
         $custom = array_values(array_filter($custom, fn($n) => $n['id'] !== $id));
         session(['custom_noticias' => $custom]);
-        @file_put_contents(self::getCustomNoticiasFile(), json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        if (file_put_contents(self::getCustomNoticiasFile(), json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), LOCK_EX) === false) { throw new \RuntimeException("No se pudo guardar la noticia compartida."); }
     }
 
     /**

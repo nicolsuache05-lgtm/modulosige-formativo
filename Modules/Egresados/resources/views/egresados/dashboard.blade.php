@@ -2398,6 +2398,21 @@
     @media (max-width: 900px) {
       .home-two-col-grid { grid-template-columns: 1fr; }
     }
+  
+    #eventos-egresado-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; align-items:stretch; }
+    #eventos-egresado-list .event-card-item { position:relative; flex-direction:column; gap:0; padding:14px; margin:0; min-width:0; border-radius:18px; box-shadow:0 5px 18px rgba(0,31,44,.07); }
+    #eventos-egresado-list .event-card-item > .card-icon-pill { position:absolute; top:22px; left:22px; z-index:1; width:34px; height:34px; font-size:15px; box-shadow:0 2px 8px #0002; }
+    #eventos-egresado-list .card-body-content { display:flex; flex-direction:column; min-width:0; }
+    #eventos-egresado-list .evento-portada-erp { width:100%; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#f1f5f9; margin-bottom:15px; border:1px solid #e2e8f0; }
+    #eventos-egresado-list .card-top-header { flex-direction:column; gap:12px; align-items:stretch; }
+    #eventos-egresado-list .card-title-text { font-size:16px; line-height:1.4; overflow-wrap:anywhere; }
+    #eventos-egresado-list .card-meta-list { flex-direction:column; gap:8px; overflow-wrap:anywhere; }
+    #eventos-egresado-list .card-meta-list i { flex-shrink:0; }
+    #eventos-egresado-list .card-action-bar { margin-top:auto; flex-wrap:wrap; gap:10px; }
+    #eventos-egresado-list .card-action-bar button, #eventos-egresado-list .card-top-header button { width:100%; justify-content:center; white-space:normal; }
+    @media(max-width:1250px){ #eventos-egresado-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:760px){ #eventos-egresado-list { grid-template-columns:minmax(0,1fr); } }
+
   </style>
 </head>
 <body>
@@ -2686,11 +2701,6 @@
               <i class="fa-solid fa-magnifying-glass"></i>
               <input type="text" id="search-survey" placeholder="Buscar por título o target..." autocomplete="off" onkeyup="searchSurveys(this.value)">
             </div>
-            <select class="select-filter-dropdown" onchange="filterSurveyCategory(this.value)">
-              <option value="todas">-- Todos los estados --</option>
-              <option value="institucional">Institucional</option>
-              <option value="laboral">Seguimiento Laboral</option>
-            </select>
           </div>
         </div>
 
@@ -3039,14 +3049,18 @@
               <input type="text" id="input-buscar-noticias" placeholder="Buscar por título, contenido o autor..." style="width:100%;" autocomplete="off" oninput="filtrarNoticiasEgresado()">
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <select class="select-filter-dropdown" id="select-filtro-categoria-noticia" onchange="filtrarNoticiasEgresado()">
+              <style>
+.news-category-erp{position:relative;min-width:235px;max-width:100%;color:#142b35}.news-category-erp summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid #dce5df;border-radius:12px;padding:11px 14px;background:white;font-weight:600}.news-category-erp summary::-webkit-details-marker{display:none}.news-category-erp summary:focus-visible,.news-category-erp button:focus-visible{outline:2px solid #39a900;outline-offset:2px}.news-category-erp[open] summary{border-color:#39a900}.news-category-erp .news-arrow{margin-left:auto;transition:transform .2s}.news-category-erp[open] .news-arrow{transform:rotate(180deg)}.news-category-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:100%;width:max-content;max-width:85vw;background:white;border:1px solid #e1e9e3;border-radius:12px;padding:6px;box-shadow:0 12px 28px #102b2526;z-index:100}.news-category-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:white;text-align:left;padding:10px;border-radius:8px;cursor:pointer;color:#142b35;font:inherit}.news-category-menu button:hover,.news-category-menu button[aria-pressed=true]{background:#eaf7ee;color:#257b00}.news-category-erp i{color:#39a900}.news-category-menu .news-check{margin-left:auto;visibility:hidden}.news-category-menu button[aria-pressed=true] .news-check{visibility:visible}
+</style><select hidden style="display:none" class="select-filter-dropdown" id="select-filtro-categoria-noticia" onchange="filtrarNoticiasEgresado()">
                 <option value="todas">🏷 Todas las categorías</option>
                 <option value="convocatorias">Convocatorias</option>
                 <option value="empleabilidad">Empleabilidad</option>
                 <option value="capacitación">Capacitación</option>
                 <option value="institucional">Institucional</option>
                 <option value="comunidad">Comunidad</option>
-              </select>
+              </select><details class="news-category-erp" id="news-category-erp"><summary><i class="fa-solid fa-layer-group" data-news-icon></i><span data-news-label>Todas las categorías</span><i class="fa-solid fa-chevron-down news-arrow"></i></summary><div class="news-category-menu" role="group" aria-label="Categorías de noticias"><button type="button" data-news-value="todas" data-news-symbol="layer-group" aria-pressed="true"><i class="fa-solid fa-layer-group"></i><span>Todas las categorías</span><i class="fa-solid fa-check news-check"></i></button><button type="button" data-news-value="convocatorias" data-news-symbol="bullhorn" aria-pressed="false"><i class="fa-solid fa-bullhorn"></i><span>Convocatorias</span><i class="fa-solid fa-check news-check"></i></button><button type="button" data-news-value="empleabilidad" data-news-symbol="briefcase" aria-pressed="false"><i class="fa-solid fa-briefcase"></i><span>Empleabilidad</span><i class="fa-solid fa-check news-check"></i></button><button type="button" data-news-value="capacitación" data-news-symbol="graduation-cap" aria-pressed="false"><i class="fa-solid fa-graduation-cap"></i><span>Capacitación</span><i class="fa-solid fa-check news-check"></i></button><button type="button" data-news-value="institucional" data-news-symbol="building" aria-pressed="false"><i class="fa-solid fa-building"></i><span>Institucional</span><i class="fa-solid fa-check news-check"></i></button><button type="button" data-news-value="comunidad" data-news-symbol="users" aria-pressed="false"><i class="fa-solid fa-users"></i><span>Comunidad</span><i class="fa-solid fa-check news-check"></i></button></div></details><script>
+(function(){const root=document.getElementById('news-category-erp'), select=document.getElementById('select-filtro-categoria-noticia');if(!root||!select)return;const buttons=[...root.querySelectorAll('[data-news-value]')];function sync(){const active=buttons.find(b=>b.dataset.newsValue===select.value)||buttons[0];buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));root.querySelector('[data-news-label]').textContent=active.querySelector('span').textContent;root.querySelector('[data-news-icon]').className='fa-solid fa-'+active.dataset.newsSymbol;}buttons.forEach(b=>b.addEventListener('click',()=>{select.value=b.dataset.newsValue;select.dispatchEvent(new Event('change',{bubbles:true}));root.open=false;root.querySelector('summary').focus();}));select.addEventListener('change',sync);document.addEventListener('click',e=>{if(!root.contains(e.target))root.open=false;});root.addEventListener('keydown',e=>{if(e.key==='Escape'){root.open=false;root.querySelector('summary').focus();}});sync();})();
+</script>
             </div>
           </div>
         </div>
@@ -3182,7 +3196,7 @@
           </div>
         </div>
 
-        <div id="eventos-egresado-list" data-record-pagination-list style="display: flex; flex-direction: column;">
+        <div id="eventos-egresado-list" data-record-pagination-list class="eventos-grid-erp">
 
           @if(isset($invitacionesEventos) && count($invitacionesEventos) > 0)
             @foreach($invitacionesEventos as $invKey => $invItem)
@@ -3192,8 +3206,8 @@
                   <i class="fa-solid fa-calendar-check"></i>
                 </div>
                 <div class="card-body-content">
-                  <div style="width: 100%; height: 170px; border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid #E2E8F0; background: #00131E; position: relative;">
-                    <img src="{{ $invItem['image'] ?? 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80' }}" alt="{{ $invItem['title'] ?? 'Evento Institucional' }}" class="event-card-img" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                  <div class="evento-portada-erp">
+                    <img src="{{ $invItem['image'] ?? 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80' }}" alt="{{ $invItem['title'] ?? 'Evento Institucional' }}" class="event-card-img" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                   </div>
                   <div class="card-top-header">
                     <div>
@@ -3238,8 +3252,8 @@
                   <i class="fa-solid fa-calendar-check"></i>
                 </div>
                 <div class="card-body-content">
-                  <div style="width: 100%; height: 170px; border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid #E2E8F0; background: #00131E; position: relative;">
-                    <img src="{{ $ev['image'] ?? 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80' }}" alt="{{ $ev['title'] ?? 'Evento Institucional' }}" class="event-card-img" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                  <div class="evento-portada-erp">
+                    <img src="{{ $ev['image'] ?? 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80' }}" alt="{{ $ev['title'] ?? 'Evento Institucional' }}" class="event-card-img" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                   </div>
                   <div class="card-top-header">
                     <div>
@@ -3632,7 +3646,7 @@
 
       <!-- IMAGEN DE PORTADA DEL EVENTO -->
       <div id="modal-event-img-wrap" style="display: none; width: 100%; height: 195px; border-radius: 14px; overflow: hidden; margin-bottom: 18px; border: 1px solid #E2E8F0; background: #00131E;">
-        <img id="modal-event-img" src="" alt="Foto del Evento" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        <img id="modal-event-img" src="" alt="Foto del Evento" style="width: 100%; height: 100%; object-fit: contain; display: block;">
       </div>
 
       <!-- FICHA TÉCNICA E INFORMACIÓN DETALLADA DEL EVENTO -->
@@ -3774,10 +3788,48 @@
           <label style="display:block; font-size:11.5px; font-weight:700; color:#334155; margin-bottom:5px;">
             Modalidad de Participación
           </label>
-          <select id="modal-event-select-modalidad" style="width:100%; border:1px solid #CBD5E1; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:600; color:#0F172A; background:#fff; font-family:inherit;">
-            <option value="Presencial">🏢 Asistencia Presencial (Auditorio Principal / Instalaciones CEFA)</option>
-            <option value="Virtual">💻 Asistencia Virtual (Transmisión en Vivo / Enlace Meet)</option>
+          <style>
+          .sige-modalidad { position:relative; width:100%; font-family:inherit; }
+          .sige-modalidad summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; color:#0F172A; font-size:13px; font-weight:700; }
+          .sige-modalidad summary::-webkit-details-marker { display:none; }
+          .sige-modalidad[open] summary,.sige-modalidad summary:focus-visible { border-color:#39A900; outline:2px solid #39A90033; }
+          .sige-modalidad .sige-arrow { margin-left:auto; color:#39A900; transition:transform .15s; }
+          .sige-modalidad[open] .sige-arrow { transform:rotate(180deg); }
+          .sige-modalidad-menu { margin-top:6px; padding:5px; border:1px solid #DCE5DA; border-radius:12px; background:#fff; box-shadow:0 8px 20px #0F172A12; }
+          .sige-modalidad-menu button { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:10px; border:0; border-radius:8px; background:white; color:#0F172A; cursor:pointer; font-family:inherit; }
+          .sige-modalidad-menu button:hover,.sige-modalidad-menu button:focus-visible,.sige-modalidad-menu button[aria-pressed=true] { background:#EAF7E5; }
+          .sige-modalidad-menu small { display:block; color:#475569; font-size:11px; margin-top:3px; }
+          .sige-modalidad-menu i,.sige-modalidad summary i { color:#39A900; }
+          </style>
+          <select id="modal-event-select-modalidad" hidden style="display:none" aria-label="Modalidad de Participación">
+            <option value="Presencial">Asistencia Presencial</option>
+            <option value="Virtual">Asistencia Virtual</option>
           </select>
+          <details class="sige-modalidad" id="sige-modalidad-details">
+            <summary><i class="fa-solid fa-building" id="sige-modalidad-icon"></i><span id="sige-modalidad-label">Asistencia Presencial</span><i class="fa-solid fa-chevron-down sige-arrow"></i></summary>
+            <div class="sige-modalidad-menu">
+              <button type="button" data-modalidad="Presencial" aria-pressed="true"><i class="fa-solid fa-building"></i><span><strong>Asistencia Presencial</strong><small>Auditorio Principal / Instalaciones CEFA</small></span></button>
+              <button type="button" data-modalidad="Virtual" aria-pressed="false"><i class="fa-solid fa-desktop"></i><span><strong>Asistencia Virtual</strong><small>Transmisión en Vivo / Enlace Meet</small></span></button>
+            </div>
+          </details>
+          <script>
+          (() => {
+            const root = document.getElementById('sige-modalidad-details');
+            const select = document.getElementById('modal-event-select-modalidad');
+            const sync = () => {
+              const virtual = select.value === 'Virtual';
+              document.getElementById('sige-modalidad-label').textContent = virtual ? 'Asistencia Virtual' : 'Asistencia Presencial';
+              document.getElementById('sige-modalidad-icon').className = virtual ? 'fa-solid fa-desktop' : 'fa-solid fa-building';
+              root.querySelectorAll('[data-modalidad]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modalidad === select.value)));
+            };
+            root.querySelectorAll('[data-modalidad]').forEach(b => b.addEventListener('click', () => { select.value = b.dataset.modalidad; select.dispatchEvent(new Event('change', {bubbles:true})); root.open = false; root.querySelector('summary').focus(); }));
+            select.addEventListener('change', sync);
+            root.addEventListener('toggle', sync);
+            root.addEventListener('keydown', e => { if(e.key === 'Escape' && root.open) { e.stopPropagation(); root.open = false; root.querySelector('summary').focus(); } });
+            document.addEventListener('click', e => { if(!root.contains(e.target)) root.open = false; });
+            sync();
+          })();
+          </script>
         </div>
 
         <!-- Botones de Acción SENA ERP -->
@@ -6170,7 +6222,6 @@
     .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, data })))
     .then(({ status, ok, data }) => {
       if (ok && data.success) {
-        sessionStorage.setItem('mostrar_bienvenida_sige', '1');
         sucBox.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + (data.message || '¡Contraseña actualizada con éxito! Entrando al sistema...');
         sucBox.style.display = 'block';
         errBox.style.display = 'none';
@@ -6185,7 +6236,7 @@
         }
 
         setTimeout(() => {
-          window.location.href = "{{ route('egresados.dashboard_egresado') }}?bienvenida=1";
+          window.location.href = "{{ route('egresados.dashboard_egresado') }}";
         }, 700);
       } else {
         btn.disabled = false;
@@ -6226,8 +6277,6 @@
     if (modal) {
       modal.classList.remove('active');
     }
-    sessionStorage.removeItem('mostrar_bienvenida_sige');
-    sessionStorage.setItem('sige_bienvenida_modal_vista', '1');
   }
 
   document.addEventListener('DOMContentLoaded', function() {
@@ -6241,16 +6290,9 @@
       });
     }
 
-    const hasFlashBienvenida = {{ (session('sige_bienvenida') || session('success')) ? 'true' : 'false' }};
-    const hasQueryBienvenida = window.location.search.includes('bienvenida');
-    const hasSessionStoragePrompt = sessionStorage.getItem('mostrar_bienvenida_sige') === '1';
-    const yaVistaEnSesion = sessionStorage.getItem('sige_bienvenida_modal_vista') === '1';
-
-    // Abrir modal si viene de login, cambio de contraseña, parámetro URL o primera entrada a la sesión
-    if (hasFlashBienvenida || hasQueryBienvenida || hasSessionStoragePrompt || !yaVistaEnSesion) {
-      setTimeout(() => {
-        openModalBienvenidaSige();
-      }, 350);
+    const hasFlashBienvenida = {{ session()->pull('sige_bienvenida', false) ? 'true' : 'false' }};
+    if (hasFlashBienvenida) {
+      setTimeout(openModalBienvenidaSige, 350);
     }
   });
 

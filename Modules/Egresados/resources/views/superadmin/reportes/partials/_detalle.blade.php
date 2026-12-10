@@ -43,7 +43,7 @@
         <div class="space-y-2 pt-2">
             
             <!-- 1. Descargar Excel -->
-            <a id="btnActionExcel" 
+            <a id="btnActionExcel" style="display:none" 
                href="{{ route('egresados.superadmin.reportes.exportar', ['id' => 'REP_002', 'formato' => 'excel']) }}?title=Reporte%20de%20empleabilidad%20ADSO&program=ADSO" 
                download
                class="w-full py-2.5 bg-gradient-to-r from-[#39A900] to-[#2e8b00] hover:from-[#2e8b00] hover:to-[#247000] text-white text-xs font-bold rounded-xl transition shadow-md shadow-[#39A900]/25 flex items-center justify-center gap-2 cursor-pointer">
@@ -53,7 +53,7 @@
 
             <!-- 2. Descargar PDF -->
             <button type="button" 
-               id="btnActionPdf" 
+               id="btnActionPdf" style="display:none" 
                onclick="descargarReportePDF()" 
                class="w-full py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-file-pdf text-red-500 text-xs"></i>

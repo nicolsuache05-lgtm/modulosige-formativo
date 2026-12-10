@@ -170,6 +170,16 @@
         </button>
         @endif
 
+        @if(!$isSuperAdmin && $currentUser && ($currentUser->hasRole('egresados.instructor') || $currentUser->nickname === 'instructor_egresados' || str_contains($userEmail, 'instructor')))
+        <a href="{{ $instructorDashboardUrl }}#seguimientos-asignados" class="user-menu-item">
+          <div class="menu-item-icon bg-green-icon"><i class="fa-solid fa-list-check"></i></div>
+          <div class="menu-item-content">
+            <div class="menu-item-title">Seguimientos asignados</div>
+            <div class="menu-item-desc">Consultar fichas y seguimientos</div>
+          </div>
+        </a>
+        @endif
+
         <a href="{{ $homeUrl }}" class="user-menu-item">
           <div class="menu-item-icon bg-blue-icon">
             <i class="fa-solid fa-layer-group"></i>

@@ -16,12 +16,6 @@
 
     $fichasEventos = [];
     $fichasEventos[] = [
-        'code' => 'TODOS',
-        'program' => 'General CEFA',
-        'label' => 'Todos los Programas / Egresados (General CEFA)',
-        'value' => 'Todos los Programas'
-    ];
-    $fichasEventos[] = [
         'code' => 'TODOS_EGRESADOS',
         'program' => 'General CEFA',
         'label' => 'Todos los Egresados (General CEFA)',
@@ -252,7 +246,7 @@
                                  x-data="{
                                     dropdownOpen: false,
                                     fichasLista: {{ json_encode($fichasEventos) }},
-                                    programaSeleccionado: 'Todos los Programas',
+                                    programaSeleccionado: '',
                                     get fichasFiltradas() {
                                         const q = (this.programaSeleccionado || '').trim().toLowerCase();
                                         if (!q || q === 'todos los programas') {
@@ -281,10 +275,10 @@
                                            @focus="dropdownOpen = true"
                                            @click="dropdownOpen = true"
                                            @input="dropdownOpen = true"
-                                           list="programas_sugeridos"
+                                           
                                            autocomplete="off"
                                            class="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition" 
-                                           placeholder="Escriba la ficha o programa (ej. 3230026, ADSO, Todos...)">
+                                           placeholder="Escriba la ficha o programa...">
 
                                     <button type="button" 
                                             @click.prevent="toggleDropdown()"
@@ -328,27 +322,10 @@
 
                                         <div x-show="fichasFiltradas.length === 0" class="p-4 text-center text-xs text-gray-400">
                                             <i class="fa-solid fa-magnifying-glass text-gray-300 text-base mb-1 block"></i>
-                                            <span>No se encontró ninguna ficha con ese criterio. Puedes seguir digitando o seleccionar 'Todos los Programas'.</span>
+                                            <span>No se encontró ninguna ficha con ese criterio.</span>
                                         </div>
                                     </div>
                                 </div>
-
-                                <datalist id="programas_sugeridos">
-                                    <option value="Todos los Programas">Todos los Programas (General CEFA)</option>
-                                    <option value="Todos los Egresados">Todos los Egresados (General CEFA)</option>
-                                    @foreach($fichasEventos as $item)
-                                        @if($item['code'] !== 'TODOS' && $item['code'] !== 'TODOS_EGRESADOS')
-                                            <option value="{{ $item['value'] }}">{{ $item['label'] }}</option>
-                                            <option value="{{ $item['code'] }}">{{ $item['label'] }}</option>
-                                        @endif
-                                    @endforeach
-                                    <option value="Análisis y Desarrollo de Software (ADSO)">Análisis y Desarrollo de Software (ADSO)</option>
-                                    <option value="Gestión Agroempresarial">Gestión Agroempresarial</option>
-                                    <option value="Producción Ganadera">Producción Ganadera</option>
-                                    <option value="Producción Agrícola">Producción Agrícola</option>
-                                    <option value="Contabilización de Operaciones Comerciales y Financieras">Contabilización de Operaciones Comerciales y Financieras</option>
-                                    <option value="Mantenimiento de Equipos de Cómputo">Mantenimiento de Equipos de Cómputo</option>
-                                </datalist>
                             </div>
                             <p class="text-[10px] text-gray-400 mt-1 flex items-center gap-1">
                                 <i class="fa-solid fa-pen text-[9px] text-[#39A900]"></i>

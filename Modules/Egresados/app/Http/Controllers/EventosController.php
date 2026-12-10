@@ -285,7 +285,7 @@ class EventosController extends Controller
         } catch (\Throwable $e) {}
 
         $merged = [];
-        foreach (array_merge($sessionCustom, $cacheList, $fileList) as $e) {
+        foreach ((file_exists($file) ? $fileList : $cacheList) as $e) {
             if (!empty($e['id']) && !isset($merged[$e['id']])) {
                 $merged[$e['id']] = $e;
             }
@@ -314,8 +314,8 @@ class EventosController extends Controller
 
         try {
             $file = self::getCustomEventosFile();
-            @file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        } catch (\Throwable $e) {}
+            if (file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), LOCK_EX) === false) { throw new \RuntimeException("No se pudo guardar el registro compartido."); }
+        } catch (\Throwable $e) { throw $e; }
 
         try {
             Cache::forever('sige_custom_eventos', $custom);
@@ -691,6 +691,15 @@ class EventosController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $existingImage = trim((string) (EventosController::findEvento($id)['image'] ?? ''));
+        $submittedUrl = trim((string) $request->input('image_url', ''));
+        if (!$request->hasFile('image') && $submittedUrl === '' && ($request->boolean('remove_image') || $existingImage === '')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['image' => 'La foto o portada del evento es obligatoria.']);
+        }
+        if ($submittedUrl !== '' && $submittedUrl !== $existingImage) {
+            $request->validate(['image_url' => 'url:http,https|max:1000']);
+        }
+
         $request->validate([
             'title' => 'required|string|max:255',
             'type' => 'required|string|max:100',

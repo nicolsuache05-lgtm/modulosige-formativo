@@ -141,6 +141,7 @@
 
         </div>
 
+        @unless(request()->routeIs('egresados.instructor.directorio'))
         <!-- Pie de la Ventana Flotante con Botones Institucionales ERP -->
         <div class="border-t border-gray-100 px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-end gap-3 bg-[#f8faf9]">
 
@@ -153,6 +154,7 @@
                 </button>
             </div>
         </div>
+        @endunless
     </div>
 </div>
 

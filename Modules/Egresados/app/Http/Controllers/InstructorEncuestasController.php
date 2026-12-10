@@ -64,16 +64,40 @@ class InstructorEncuestasController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'titulo' => 'required|string|max:255',
-            'descripcion' => 'nullable|string',
-            'publico_objetivo' => 'required|string|max:200',
-            'fecha_cierre' => 'required|date|after_or_equal:today',
-            'estructura_preguntas' => 'nullable|string',
+            'titulo'               => ['required','string','min:10','max:255','regex:/\p{L}/u'],
+            'descripcion'          => ['nullable','string','min:20','regex:/\p{L}/u'],
+            'publico_objetivo'     => 'required|string|max:200',
+            'fecha_cierre'         => 'required|date|after_or_equal:today',
+            'estructura_preguntas' => 'required|json',
         ], [
-            'titulo.required' => 'El título de la encuesta es obligatorio.',
+            'titulo.min' => 'El título debe tener al menos 10 caracteres.',
+            'titulo.regex' => 'El título debe contener letras.',
+            'descripcion.min' => 'La descripción debe tener al menos 20 caracteres.',
+            'descripcion.regex' => 'La descripción debe contener letras.',
+            'titulo.required'           => 'El título de la encuesta es obligatorio.',
             'publico_objetivo.required' => 'Debe indicar el público objetivo.',
-            'fecha_cierre.required' => 'Debe definir la fecha de cierre.',
+            'fecha_cierre.required'     => 'Debe definir la fecha de cierre.',
         ]);
+
+        $estructura = json_decode($request->input('estructura_preguntas'), true);
+        $validator = \Illuminate\Support\Facades\Validator::make(['preguntas' => $estructura], [
+            'preguntas' => 'required|array|min:1',
+            'preguntas.*.texto' => ['required','string','min:10','regex:/\p{L}/u'],
+            'preguntas.*.tipo' => 'required|in:opcion_multiple,casillas,texto_corto,parrafo',
+        ], ['preguntas.*.texto.min' => 'Cada pregunta debe tener al menos 10 caracteres.', 'preguntas.*.texto.regex' => 'Cada pregunta debe contener letras.']);
+        $validator->after(function ($validator) use ($estructura) {
+            foreach (is_array($estructura) ? $estructura : [] as $p) {
+                if (!is_array($p)) continue;
+                if (in_array($p['tipo'] ?? '', ['opcion_multiple','casillas'], true)) {
+                    $ops = $p['opciones'] ?? [];
+                    if (!is_array($ops) || count($ops) < 2 || array_filter($ops, fn($o) => !is_string($o) || mb_strlen(trim($o)) < 2)) {
+                        $validator->errors()->add('preguntas', 'Cada pregunta de selección debe tener dos opciones como mínimo, de al menos 2 caracteres.');
+                    }
+                }
+                if (is_string($p['texto'] ?? null) && mb_strlen(trim($p['texto'])) < 10) $validator->errors()->add('preguntas', 'Cada pregunta debe tener al menos 10 caracteres sin contar espacios externos.');
+            }
+        });
+        $validator->validate();
 
         // Validación de público objetivo: Todos los egresados o ficha ERP válida
         if (!\Modules\Egresados\Http\Controllers\EncuestasController::isValidPublicoObjetivo($request->publico_objetivo)) {
@@ -140,7 +164,19 @@ class InstructorEncuestasController extends Controller
      */
     public function resultados($id)
     {
-        return view('egresados::superadmin.encuestas.resultados', EncuestasController::datosResultados($id) + ['role' => 'instructor']);
+        $data = EncuestasController::datosResultados($id) + ['role' => 'instructor'];
+        if (request()->query('download') === 'pdf') {
+            $pdf = new \Dompdf\Dompdf();
+            $pdf->loadHtml(view('egresados::superadmin.encuestas.reporte_pdf', $data)->render(), 'UTF-8');
+            $pdf->setPaper('A4', 'portrait');
+            $pdf->render();
+            return response($pdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="encuesta-' . preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$id) . '.pdf"',
+                'Cache-Control' => 'private, no-store',
+            ]);
+        }
+        return view('egresados::superadmin.encuestas.resultados', $data);
     }
 
     /**
@@ -148,35 +184,11 @@ class InstructorEncuestasController extends Controller
      */
     public function cerrar($id)
     {
-        $custom = \Modules\Egresados\Http\Controllers\EncuestasController::getCustomEncuestas();
-        $found = false;
-        foreach ($custom as &$item) {
-            if ($item['id'] === $id) {
-                $item['status'] = 'CERRADA';
-                $item['status_pill'] = 'status-gray';
-                $found = true;
-                break;
-            }
-        }
-        unset($item);
-
-        if ($found) {
-            $file = \Modules\Egresados\Http\Controllers\EncuestasController::getCustomEncuestasFile();
-            @file_put_contents($file, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            \Illuminate\Support\Facades\Cache::forever('sige_custom_encuestas', $custom);
-        }
-
-        $cerradasCache = \Illuminate\Support\Facades\Cache::get('sige_encuestas_cerradas', []);
-        if (!in_array($id, $cerradasCache)) {
-            $cerradasCache[] = $id;
-            \Illuminate\Support\Facades\Cache::forever('sige_encuestas_cerradas', $cerradasCache);
-        }
-
-        $cerradas = session('encuestas_cerradas', []);
-        if (!in_array($id, $cerradas)) {
-            $cerradas[] = $id;
-            session(['encuestas_cerradas' => $cerradas]);
-        }
+        $encuesta = collect(EncuestasController::getAllEncuestas())->firstWhere('id', $id);
+        abort_unless($encuesta, 404);
+        $encuesta['status'] = 'CERRADA';
+        $encuesta['status_pill'] = 'status-gray';
+        EncuestasController::saveCustomEncuesta($encuesta);
 
         return redirect()->back()
             ->with('success', "La encuesta {$id} ha sido cerrada exitosamente. Ya no se recibirán más respuestas.");

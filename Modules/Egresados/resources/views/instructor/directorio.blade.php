@@ -1008,21 +1008,18 @@
 
               <div>
                 <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Estado</label>
-                <select id="filterEstado" onchange="filterDirectorioLive()" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none transition">
-                  <option value="">Todos los estados</option>
-                  <optgroup label="Estado en el Módulo">
-                    <option value="ACTIVO">Activos en SIGE</option>
-                    <option value="INACTIVO">Inactivos en SIGE</option>
-                  </optgroup>
-                  <optgroup label="Estado Académico">
-                    <option value="CANCELADO">Cancelado</option>
-                    <option value="CERTIFICADO">Certificados</option>
-                    <option value="CONDICIONADO">Condicionado</option>
-                    <option value="EN FORMACIÓN">En Formación</option>
-                    <option value="INDUCCIÓN">Inducción</option>
-                    <option value="RETIRO VOLUNTARIO">Retiro Voluntario</option>
-                  </optgroup>
-                </select>
+<div class="relative" x-data="{ expanded:false, selected:'', labels:{'ACTIVO': 'Activos en SIGE', 'INACTIVO': 'Inactivos en SIGE'} }" x-init="selected = $refs.native.value" @click.outside="expanded=false" @keydown.escape="expanded=false; $refs.trigger.focus()">
+              <select id="filterEstado" x-ref="native" x-show="false" onchange="filterDirectorioLive()" @change="selected=$event.target.value">
+<option value="" hidden>Seleccionar estado</option><option value="ACTIVO">Activos en SIGE</option><option value="INACTIVO">Inactivos en SIGE</option></select>
+              <button type="button" x-ref="trigger" @click="expanded=!expanded" :aria-expanded="expanded.toString()" aria-controls="sige-directory-filter" class="px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 w-full flex items-center justify-between gap-3 text-left hover:border-[#39A900] focus:border-[#39A900]">
+                <span x-text="labels[selected] || 'Seleccionar estado'"></span><i class="fa-solid fa-chevron-down text-[#39A900] text-xs transition-transform" :class="expanded ? 'rotate-180' : ''"></i>
+              </button>
+              <div id="sige-directory-filter" x-show="expanded" style="display:none; min-width:100%;" x-transition class="absolute top-full left-0 mt-1 z-30 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden">
+                <div class="flex items-center justify-between gap-3 px-3 py-2 bg-gray-50 border-b border-gray-100 text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Filtros disponibles</span><span>2 opciones</span></div>
+                <div class="max-h-72 overflow-y-auto">
+<button type="button" @click="selected='ACTIVO'; $refs.native.value=selected; expanded=false; $refs.native.dispatchEvent(new Event('change', {bubbles:true}))" :aria-pressed="(selected === 'ACTIVO').toString()" :class="selected === 'ACTIVO' ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'" class="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left hover:bg-emerald-50 focus:bg-emerald-50 outline-none"><i class="fa-solid fa-circle" style="color:#39A900"></i><span class="flex-1">Activos en SIGE</span><i x-show="selected === 'ACTIVO'" class="fa-solid fa-check text-[#39A900]"></i></button>
+<button type="button" @click="selected='INACTIVO'; $refs.native.value=selected; expanded=false; $refs.native.dispatchEvent(new Event('change', {bubbles:true}))" :aria-pressed="(selected === 'INACTIVO').toString()" :class="selected === 'INACTIVO' ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'" class="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-left hover:bg-emerald-50 focus:bg-emerald-50 outline-none"><i class="fa-solid fa-circle" style="color:#ef4444"></i><span class="flex-1">Inactivos en SIGE</span><i x-show="selected === 'INACTIVO'" class="fa-solid fa-check text-[#39A900]"></i></button>
+</div></div></div>
               </div>
 
               <div>
@@ -1314,7 +1311,7 @@
     function limpiarFiltrosDirectorio() {
         if (document.getElementById('filterText')) document.getElementById('filterText').value = '';
         if (document.getElementById('filterPrograma')) document.getElementById('filterPrograma').value = '';
-        if (document.getElementById('filterEstado')) document.getElementById('filterEstado').value = '';
+        if (document.getElementById('filterEstado')) { const estado = document.getElementById('filterEstado'); estado.value = ''; estado.dispatchEvent(new Event('change', {bubbles:true})); }
         filterDirectorioLive();
     }
 

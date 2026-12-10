@@ -15,6 +15,9 @@
         }
     }
 
+    if (isset($courses) && $courses instanceof \Illuminate\Database\Eloquent\Collection) {
+        $courses->loadCount('apprentices');
+    }
     $fichasOptions = [];
     $fichasOptions[] = [
         'code' => 'TODOS',
@@ -28,7 +31,7 @@
         foreach($courses as $c) {
             $fCode = (string)$c->code;
             $pName = $c->program ? $c->program->name : 'Programa General';
-            $apprCount = method_exists($c, 'apprentices') ? $c->apprentices->count() : 0;
+            $apprCount = (int) ($c->apprentices_count ?? 0);
             $fichasOptions[] = [
                 'code' => $fCode,
                 'program' => $pName,
@@ -64,22 +67,23 @@
          
          {{-- LÓGICA ALPINE.JS DEL CONSTRUCTOR DE ENCUESTAS --}}
          x-data="{
-            preguntas: [
+            preguntas: @if($errors->any() && is_array(json_decode(old('estructura_preguntas', ''), true)) && count(json_decode(old('estructura_preguntas', ''), true))) {{ json_encode(json_decode(old('estructura_preguntas'), true)) }} @else [
                 { id: Date.now(), texto: '', tipo: 'opcion_multiple', opciones: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo'], obligatoria: true }
-            ],
+            ] @endif,
             fichasLista: {{ json_encode($fichasOptions) }},
             dropdownOpen: false,
-            publicoObjetivo: 'Todos los Egresados (General CEFA)',
+            publicoObjetivo: {{ json_encode($errors->any() ? old('publico_objetivo', '') : '') }},
+            fechaCierre: {{ json_encode($errors->any() ? old('fecha_cierre', '') : '') }},
             publicoError: '',
 
             get fichasFiltradas() {
                 const q = (this.publicoObjetivo || '').trim().toLowerCase();
                 if (!q) {
-                    return this.fichasLista;
+                    return this.fichasLista.slice(0, 100);
                 }
                 return this.fichasLista.filter(item => {
                     return item.search.includes(q) || item.label.toLowerCase().includes(q) || (item.value && item.value.toLowerCase().includes(q));
-                });
+                }).slice(0, 100);
             },
 
             seleccionarOpcion(item) {
@@ -103,15 +107,40 @@
             },
 
             validarFormulario(e) {
+                const mensajes = [];
+                const textoValido = (v, min) => Array.from((v || '').trim()).length >= min && /[\p{L}]/u.test(v || '');
+                const titulo = e.target.elements.titulo.value;
+                const descripcion = e.target.elements.descripcion.value;
+                if (!textoValido(titulo, 10)) mensajes.push('El título debe contener letras y al menos 10 caracteres.');
+                if (descripcion.trim() && !textoValido(descripcion, 20)) mensajes.push('La descripción debe contener letras y al menos 20 caracteres.');
+                this.preguntas.forEach((p, idx) => {
+                    if (!textoValido(p.texto, 10)) mensajes.push('Pregunta ' + (idx + 1) + ': debe contener letras y al menos 10 caracteres.');
+                    if (['opcion_multiple', 'casillas'].includes(p.tipo) && (p.opciones.length < 2 || p.opciones.some(o => Array.from((o || '').trim()).length < 2))) mensajes.push('Pregunta ' + (idx + 1) + ': ingresa al menos dos opciones de mínimo 2 caracteres.');
+                });
+                if (mensajes.length) {
+                    e.preventDefault();
+                    const dialog = document.getElementById('sigeValidationDialog');
+                    const cont = document.getElementById('sigeValidationMessages');
+                    if (dialog && cont) {
+                        cont.replaceChildren();
+                        mensajes.forEach(msg => { const p = document.createElement('p'); p.textContent = msg; cont.appendChild(p); });
+                        if (!dialog.open) dialog.showModal();
+                    } else { window.alert(mensajes.join(' / ')); }
+                    return false;
+                }
                 if (!this.validarPublico()) {
                     e.preventDefault();
-                    const inputEl = document.getElementById('input_publico_objetivo_inst');
-                    if (inputEl) {
+                    const dialog = document.getElementById('sigeValidationDialog');
+                    const cont = document.getElementById('sigeValidationMessages');
+                    if (dialog && cont) { cont.textContent = this.publicoError || 'Debe seleccionar una ficha válida.'; if (!dialog.open) dialog.showModal(); }
+                    const inputEl = document.getElementById('input_publico_objetivo');
+                    if (inputEl && !dialog?.open) {
                         inputEl.focus();
                         inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                     return false;
                 }
+                if (!e.target.reportValidity()) { e.preventDefault(); return false; }
                 return true;
             },
             agregarPregunta() {
@@ -137,7 +166,8 @@
                     this.preguntas[preguntaIndex].opciones.splice(opcionIndex, 1);
                 }
             }
-         }">
+         }"
+         x-init="$watch('openModal', abierto => { if (abierto) { publicoObjetivo = ''; fechaCierre = ''; publicoError = ''; dropdownOpen = false; } })">
         
         <!-- Encabezado del Modal con Identidad SENA ERP -->
         <div class="flex items-center justify-between border-b-2 border-[#39A900] px-6 sm:px-8 py-5 bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002336] text-white">
@@ -158,7 +188,7 @@
 
         <!-- Cuerpo del Formulario con Scroll Suave -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 bg-[#f8fafc]/80">
-            <form id="form-crear-encuesta" 
+            <form autocomplete="off" id="form-crear-encuesta" novalidate 
                   action="{{ route('egresados.instructor.encuestas.store') }}" 
                   method="POST" 
                   @submit="validarFormulario($event)"
@@ -185,8 +215,8 @@
                             <span>Título de la Encuesta</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" 
-                               name="titulo" 
+                        <input type="text" autocomplete="off" 
+                               name="titulo" value="{{ $errors->any() ? old('titulo', '') : '' }}" 
                                required 
                                placeholder="Ej. Encuesta de Seguimiento a la Trayectoria y Pertinencia de Egresados 2026" 
                                class="w-full px-4 py-2.5 text-sm sm:text-base font-semibold text-gray-800 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition">
@@ -198,10 +228,10 @@
                             <i class="fa-solid fa-align-left text-[#39A900]"></i>
                             <span>Descripción / Objetivo Institucional</span>
                         </label>
-                        <textarea name="descripcion" 
+                        <textarea autocomplete="off" name="descripcion" 
                                   rows="2" 
                                   placeholder="Detalle el propósito de la consulta a los egresados o las instrucciones para responder el instrumento..." 
-                                  class="w-full px-4 py-2.5 text-sm text-gray-700 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition resize-none"></textarea>
+                                  class="w-full px-4 py-2.5 text-sm text-gray-700 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition resize-none">{{ $errors->any() ? old('descripcion', '') : '' }}</textarea>
                     </div>
 
                     <!-- Parámetros en 2 columnas -->
@@ -220,9 +250,9 @@
                             <!-- Campo interactivo: permite escribir para filtrar y desplegar la lista con clic -->
                             <div class="relative" @click.away="dropdownOpen = false">
                                 <div class="relative flex items-center">
-                                    <input type="text"
+                                    <input type="text" autocomplete="off"
                                            name="publico_objetivo"
-                                           id="input_publico_objetivo_inst"
+                                           id="input_publico_objetivo"
                                            x-model="publicoObjetivo"
                                            @focus="dropdownOpen = true"
                                            @click="dropdownOpen = true"
@@ -259,11 +289,11 @@
                                             <i class="fa-solid fa-list-check text-[#39A900]"></i>
                                             <span>Fichas y Públicos Disponibles</span>
                                         </span>
-                                        <span class="text-[10px] text-gray-400" x-text="fichasFiltradas.length + ' opciones'"></span>
+                                        <span class="text-[10px] text-gray-400" x-text="fichasFiltradas.length + ' opciones (busca por ficha o programa)'"></span>
                                     </div>
 
                                     <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
-                                        <template x-for="item in fichasFiltradas" :key="item.code">
+                                        <template x-for="(item, fichaIndex) in fichasFiltradas" :key="fichaIndex + '-' + item.code">
                                             <button type="button" 
                                                     @click="seleccionarOpcion(item)"
                                                     class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center justify-between gap-2 group cursor-pointer"
@@ -310,11 +340,12 @@
                                 <span>Fecha Límite de Respuesta</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="date" 
+                            <input type="date" autocomplete="off" 
                                    name="fecha_cierre" 
                                    required 
                                    min="{{ date('Y-m-d') }}"
-                                   value="{{ date('Y-m-d', strtotime('+15 days')) }}"
+                                   x-model="fechaCierre"
+                                   value=""
                                    class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
                             <span class="text-[11px] text-gray-400 mt-1 block">La encuesta se cerrará automáticamente al vencer esta fecha.</span>
                         </div>
@@ -348,7 +379,7 @@
 
                                 <!-- Input Enunciado -->
                                 <div class="flex-1 w-full">
-                                    <input type="text" 
+                                    <input type="text" autocomplete="off" 
                                            x-model="pregunta.texto" 
                                            required 
                                            placeholder="Escriba aquí la pregunta para el egresado..." 
@@ -386,9 +417,9 @@
                                         </div>
                                         
                                         <!-- Input opción -->
-                                        <input type="text" 
+                                        <input type="text" autocomplete="off" 
                                                x-model="pregunta.opciones[opIndex]" 
-                                               required 
+                                               :required="['opcion_multiple', 'casillas'].includes(pregunta.tipo)" 
                                                class="flex-1 px-3 py-1.5 text-sm bg-gray-50/50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] text-gray-800 transition" 
                                                placeholder="Escribe el texto de la opción...">
                                         

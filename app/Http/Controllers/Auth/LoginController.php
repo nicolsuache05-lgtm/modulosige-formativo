@@ -204,7 +204,7 @@ class LoginController extends Controller
             } elseif ($isInstructor) {
                 return redirect()->route('egresados.dashboard_instructor')->with('success', '¡Bienvenido(a) Instructor(a), ' . $user->full_name . '!');
             } elseif ($user->roles->contains('slug', 'egresados.egresado')) {
-                return redirect()->route('egresados.dashboard_egresado')->with('success', '¡Bienvenido(a) a tu Portal de Egresados, ' . $user->full_name . '!');
+                return redirect()->route('egresados.dashboard_egresado')->with('sige_bienvenida', true)->with('success', '¡Bienvenido(a) a tu Portal de Egresados, ' . $user->full_name . '!');
             }
 
             return redirect()->intended(route('direccion.welcome'))->with('success', '¡Bienvenido(a) a SENA Empresa, ' . $user->full_name . '!');

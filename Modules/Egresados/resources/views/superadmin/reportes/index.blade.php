@@ -465,6 +465,7 @@
 <script>
     // Variable global con los datos del reporte seleccionado actualmente
     let currentReportData = null;
+    let pdfPreparado = null;
     let currentReporteData = null;
 
     // Función interactiva para actualizar el panel de detalles reactivo
@@ -516,8 +517,12 @@
         const currentId = data.id || 'REP_002';
         const baseUrl = "{{ url('egresados/superadmin/reportes') }}/" + encodeURIComponent(currentId);
 
+        const formato = String(data.format || '').trim().toUpperCase();
+        const btnPdf = document.getElementById('btnActionPdf');
+        if (btnPdf) btnPdf.style.display = formato === 'PDF' ? '' : 'none';
         const btnExcel = document.getElementById('btnActionExcel');
         if (btnExcel) {
+            btnExcel.style.display = formato === 'EXCEL' ? '' : 'none';
             btnExcel.href = baseUrl + "/exportar/excel?title=" + encodeURIComponent(fullTitle) + "&program=" + encodeURIComponent(data.program || '');
         }
 
@@ -576,8 +581,39 @@
     }
 
     // Exportación y descarga directa del Reporte en PDF (1 Página exacta, Formato Oficial ERP SENA)
-    function descargarReportePDF(customData) {
+    function prepararReportePDF(data) {
+        const key = JSON.stringify(data);
+        if (pdfPreparado && pdfPreparado.key === key) return pdfPreparado.promise;
+        const entry = {key};
+        entry.promise = Promise.resolve().then(() => construirReportePDF(data)).catch(err => {
+            if (pdfPreparado === entry) pdfPreparado = null;
+            throw err;
+        });
+        pdfPreparado = entry;
+        return entry.promise;
+    }
+
+    async function descargarReportePDF(customData) {
+        const data = customData || currentReportData;
+        if (!data || String(data.format || '').trim().toUpperCase() !== 'PDF') return;
+        const btn = document.getElementById('btnActionPdf');
+        if (btn) btn.disabled = true;
+        try {
+            const blob = await prepararReportePDF(data);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Reporte_Institucional_' + String(data.id || 'reporte').replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        } catch (err) {
+            console.error(err); alert('Ocurrió un error al generar el archivo PDF.');
+        } finally { if (btn) btn.disabled = false; }
+    }
+
+    function construirReportePDF(customData) {
         const data = customData || currentReportData || {};
+        if (String(data.format || '').trim().toUpperCase() !== 'PDF') return;
         const reportId = (data.id || document.getElementById('detailReportMeta')?.innerText?.match(/REP[_\-0-9]+/)?.[0] || 'REP_002').trim();
         const reportTitle = (data.full_title || data.title || document.getElementById('detailReportTitle')?.innerText || 'Reporte Institucional de Egresados').trim();
         const program = (data.program || document.getElementById('detailReportProgram')?.innerText || 'ADSO').trim();
@@ -593,11 +629,6 @@
         const filtroFicha = (data.filters?.ficha || document.getElementById('detailFiltroFicha')?.innerText || 'Todas').trim();
         const filtroRegion = (data.filters?.region || document.getElementById('detailFiltroRegion')?.innerText || 'Regional Huila — CEFA').trim();
         const filtroPeriodo = (data.filters?.periodo || document.getElementById('detailFiltroPeriodo')?.innerText || 'Histórico Completo').trim();
-
-        const btn = document.getElementById('btnActionPdf');
-        const btnText = document.getElementById('btnPdfText');
-        if (btnText) btnText.innerText = 'Generando PDF...';
-        if (btn) btn.disabled = true;
 
         const senaLogo = "{{ $senaLogoBase64 ?: route('egresados.assets.image', 'sige-egresado-logo-transparent.png') }}";
 
@@ -848,39 +879,20 @@
             </div>
         `;
 
-        const prevScrollX = window.scrollX || window.pageXOffset || 0;
-        const prevScrollY = window.scrollY || window.pageYOffset || 0;
-
-        // Desplazar instantáneamente arriba para que la captura se inicie en el borde superior de la hoja
-        document.documentElement.style.scrollBehavior = 'auto';
-        document.body.style.scrollBehavior = 'auto';
-        window.scrollTo(0, 0);
-
         const opt = {
             margin:       [4, 6, 4, 6],
             filename:     'Reporte_Institucional_' + reportId.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
+            image:        { type: 'jpeg', quality: 0.90 },
             html2canvas:  {
-                scale: 2,
+                scale: 1.5,
+                imageTimeout: 3000,
                 scrollY: 0,
                 scrollX: 0
             },
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
-        setTimeout(() => {
-            html2pdf().set(opt).from(container).save().then(() => {
-                window.scrollTo(prevScrollX, prevScrollY);
-                if (btnText) btnText.innerText = 'Descargar PDF';
-                if (btn) btn.disabled = false;
-            }).catch(err => {
-                window.scrollTo(prevScrollX, prevScrollY);
-                console.error('Error generando reporte PDF:', err);
-                if (btnText) btnText.innerText = 'Descargar PDF';
-                if (btn) btn.disabled = false;
-                alert('Ocurrió un error al generar el archivo PDF.');
-            });
-        }, 50);
+        return html2pdf().set(opt).from(container).outputPdf('blob');
     }
 
     // =========================================================================

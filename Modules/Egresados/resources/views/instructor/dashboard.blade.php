@@ -1091,10 +1091,6 @@
         <i class="fa-solid fa-user-graduate"></i>
         <span>Egresados</span>
       </a>
-      <a href="#seguimientos-asignados">
-        <i class="fa-solid fa-list-check"></i>
-        <span>Seguimientos asignados</span>
-      </a>
       <a href="{{ route('egresados.instructor.encuestas.index') }}">
         <i class="fa-solid fa-clipboard-question"></i>
         <span>Encuestas</span>
