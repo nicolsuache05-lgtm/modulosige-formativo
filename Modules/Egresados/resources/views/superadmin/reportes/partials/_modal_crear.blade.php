@@ -86,27 +86,77 @@
                         <span class="text-[10.5px] text-gray-400 font-medium">Opcional</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                        @php
+                            $modalProgramOptions = [['label' => 'Todos los programas (CEFA)', 'value' => 'TODOS']];
+                            if (isset($programs) && count($programs) > 0) {
+                                foreach (collect($programs)->unique(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8'))->sortBy(fn($p) => mb_strtoupper(trim($p->name), 'UTF-8')) as $prog) {
+                                    $cleanName = trim($prog->name);
+                                    if ($cleanName !== '') {
+                                        $modalProgramOptions[] = ['label' => $cleanName, 'value' => $cleanName];
+                                    }
+                                }
+                            } else {
+                                $modalProgramOptions[] = ['label' => 'Análisis y Desarrollo de Software (ADSO)', 'value' => 'ADSO'];
+                                $modalProgramOptions[] = ['label' => 'Gestión Agroempresarial', 'value' => 'GAE'];
+                                $modalProgramOptions[] = ['label' => 'Producción Agrícola', 'value' => 'Producción Agrícola'];
+                                $modalProgramOptions[] = ['label' => 'Contabilización de Operaciones', 'value' => 'Contabilización'];
+                            }
+                        @endphp
+                        <div x-data="{
+                                openProg: false,
+                                progValue: 'TODOS',
+                                options: {{ json_encode($modalProgramOptions) }},
+                                get filtered() {
+                                    const q = (this.progValue || '').trim().toLowerCase();
+                                    if (!q || q === 'todos') return this.options;
+                                    return this.options.filter(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+                                },
+                                pick(item) {
+                                    this.progValue = item.value;
+                                    this.openProg = false;
+                                }
+                            }" class="relative" @click.away="openProg = false">
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Programa de Formación</label>
-                            <input type="text"
-                                   name="filtro_programa"
-                                   list="programas-formacion-superadmin"
-                                   value="TODOS"
-                                   class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
-                                   placeholder="Escriba o seleccione un programa">
-                            <datalist id="programas-formacion-superadmin">
-                                <option value="TODOS">Todos los programas (CEFA)</option>
-                                @if(isset($programs) && count($programs) > 0)
-                                    @foreach($programs as $prog)
-                                        <option value="{{ $prog->name }}">{{ $prog->name }}</option>
-                                    @endforeach
-                                @else
-                                    <option value="ADSO">Análisis y Desarrollo de Software (ADSO)</option>
-                                    <option value="GAE">Gestión Agroempresarial</option>
-                                    <option value="Producción Agrícola">Producción Agrícola</option>
-                                    <option value="Contabilización">Contabilización de Operaciones</option>
-                                @endif
-                            </datalist>
+                            <div class="relative flex items-center">
+                                <input type="text"
+                                       name="filtro_programa"
+                                       x-model="progValue"
+                                       @focus="openProg = true"
+                                       @click="openProg = true"
+                                       @input="openProg = true"
+                                       autocomplete="off"
+                                       class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition"
+                                       placeholder="Escriba o seleccione un programa">
+                                <button type="button" @click.prevent="openProg = !openProg" class="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="openProg ? 'rotate-180 text-[#39A900]' : ''"></i>
+                                </button>
+                            </div>
+                            <div x-show="openProg" style="display: none;"
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
+                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
+                                 class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-60 flex flex-col">
+                                <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i> Programas de Formación</span>
+                                    <span class="text-[10px] text-gray-400" x-text="filtered.length + ' opciones'"></span>
+                                </div>
+                                <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
+                                    <template x-for="item in filtered" :key="item.value + item.label">
+                                        <button type="button" @click="pick(item)"
+                                                class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
+                                                :class="progValue === item.value ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
+                                            <i class="fa-solid text-xs" :class="item.value === 'TODOS' ? 'fa-users text-[#39A900]' : 'fa-graduation-cap text-gray-400'"></i>
+                                            <span class="text-xs truncate" x-text="item.label"></span>
+                                        </button>
+                                    </template>
+                                    <div x-show="filtered.length === 0" class="p-4 text-center text-xs text-gray-400">
+                                        No se encontró ningún programa con ese nombre.
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Número de Ficha</label>
