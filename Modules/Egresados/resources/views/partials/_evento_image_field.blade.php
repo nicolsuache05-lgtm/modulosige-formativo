@@ -9,6 +9,7 @@
         <label class="text-[11px] font-bold text-[#00131E] uppercase tracking-wider flex items-center gap-2">
             <i class="fa-solid fa-image text-[#39A900]"></i>
             <span>{{ $label }}</span>
+            @if($imageRequired ?? false)<span class="text-red-500">*</span>@endif
         </label>
         <div class="inline-flex rounded-lg bg-gray-100 p-0.5 border border-gray-200">
             <button type="button"
@@ -62,7 +63,7 @@
                    placeholder="https://... (enlace directo de la foto del evento)"
                    class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
         </div>
-        <p class="text-[11px] text-gray-400">Opcional: pega el enlace directo de una imagen web para mostrarla en el inicio.</p>
+        <p class="text-[11px] text-gray-400">{{ ($imageRequired ?? false) ? 'Pega el enlace directo de una imagen web si no subes un archivo.' : 'Opcional: pega el enlace directo de una imagen web para mostrarla en el inicio.' }}</p>
     </div>
 
     <!-- Vista previa -->

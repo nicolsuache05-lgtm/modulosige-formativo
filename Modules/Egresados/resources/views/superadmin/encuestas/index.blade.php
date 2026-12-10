@@ -325,7 +325,7 @@
     </style>
 </head>
 <body x-data="{ 
-    openModal: false,
+    openModal: {{ $errors->any() && old('titulo') !== null ? 'true' : 'false' }},
     openModalResultados: false,
     openSuccessModal: {{ session('success') ? 'true' : 'false' }},
     openErrorModal: {{ session('error') ? 'true' : 'false' }}
@@ -395,19 +395,7 @@
     <!-- Main Content -->
     <div class="content space-y-6">
 
-      @if(isset($errors) && $errors->any())
-        <div class="p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs sm:text-sm font-semibold flex items-start gap-2 shadow-xs">
-            <i class="fa-solid fa-triangle-exclamation text-red-600 text-base mt-0.5"></i>
-            <div>
-                <strong>Por favor corrige los siguientes errores:</strong>
-                <ul class="list-disc list-inside mt-1 font-normal">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-      @endif
+
 
       <!-- Encabezado y botón Crear Encuesta -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -446,6 +434,35 @@
   </div>
 
 </div>
+
+<style>
+#sigeValidationDialog { position:fixed; inset:0; margin:auto; width:min(504px,92vw); max-height:90vh; padding:0; border:1px solid #dce4e7; border-radius:26px; background:white; color:#001A29; box-shadow:0 24px 80px #00131e55; overflow:auto; }
+#sigeValidationDialog::backdrop { background:rgba(0,19,30,.55); backdrop-filter:blur(4px); }
+#sigeValidationDialog .sv-head { display:flex; align-items:center; gap:14px; padding:23px; background:#032332; color:white; border-bottom:2px solid #39A900; }
+#sigeValidationDialog .sv-icon { display:grid; place-items:center; width:45px; height:45px; flex-shrink:0; border-radius:14px; background:linear-gradient(135deg,#f6a500,#e34b22); color:white; }
+#sigeValidationDialog .sv-body { padding:26px; }
+#sigeValidationDialog .sv-warning { display:flex; gap:14px; padding:18px; background:#fffbeb; border:1px solid #f5dfa0; border-radius:18px; }
+#sigeValidationDialog .sv-footer { display:flex; justify-content:flex-end; padding:18px 26px; background:#f8fafb; border-top:1px solid #edf0f1; }
+</style>
+<dialog id="sigeValidationDialog" aria-labelledby="sigeValidationTitle">
+ <form method="dialog">
+ <div class="sv-head">
+  <span class="sv-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+  <div style="flex:1"><div style="color:#85df45;font-size:11px;font-weight:800">VALIDACIÓN DE ENCUESTA · SIGE ERP</div><h2 id="sigeValidationTitle" style="font-size:18px;font-weight:800;margin:4px 0 0">Verifica los datos ingresados</h2></div>
+  <button aria-label="Cerrar alerta" style="color:#c3d3dc;background:none;border:0;font-size:24px;cursor:pointer">&times;</button>
+ </div>
+ <div class="sv-body"><div class="sv-warning"><i class="fa-solid fa-triangle-exclamation" style="color:#b87512;margin-top:4px" aria-hidden="true"></i><div style="font-size:14px;line-height:1.6"><strong>Corrige los siguientes datos</strong>
+ <div id="sigeValidationMessages">
+ @foreach($errors->all() as $error)
+ <p style="margin:6px 0 0;color:#475569">{{ $error }}</p>
+ @endforeach
+ </div></div></div></div>
+ <div class="sv-footer"><button autofocus style="background:#39A900;color:white;border:0;border-radius:13px;padding:12px 28px;font-weight:800;cursor:pointer">Aceptar</button></div>
+ </form>
+</dialog>
+@if($errors->any())
+<script>document.getElementById('sigeValidationDialog').showModal();</script>
+@endif
 
 <!-- Modal de Alertas y Notificaciones Institucionales -->
 @include('egresados::superadmin.partials._modal_alertas')

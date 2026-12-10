@@ -40,7 +40,7 @@
 
         <!-- Cuerpo del Formulario con Scroll Suave -->
         <div class="px-6 sm:px-8 py-5 overflow-y-auto space-y-6 bg-[#f8fafc]/80">
-            <form id="form-crear-reporte" action="{{ route('egresados.superadmin.reportes.store') }}" method="POST" class="space-y-6">
+            <form autocomplete="off" id="form-crear-reporte" action="{{ route('egresados.superadmin.reportes.store') }}" method="POST" class="space-y-6">
                 @csrf
                 
                 <!-- Sección 1: Información Base -->
@@ -59,7 +59,7 @@
                                 <span>Nombre del Reporte</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="nombre_reporte" required 
+                            <input autocomplete="off" type="text" name="nombre_reporte" required 
                                    class="w-full px-4 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-semibold text-gray-800" 
                                    placeholder="Ej. Consolidado Empleabilidad ADSO 2026">
                         </div>
@@ -69,7 +69,7 @@
                                 <span>Descripción del reporte</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <textarea name="tipo_reporte" rows="4" required
+                            <textarea autocomplete="off" name="tipo_reporte" rows="4" required
                                       class="w-full min-h-28 px-4 py-3 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition resize-y"
                                       placeholder="Describe el contenido y propósito del reporte..."></textarea>
                         </div>
@@ -88,7 +88,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Programa de Formación</label>
-                            <input type="text"
+                            <input autocomplete="off" type="text"
                                    name="filtro_programa"
                                    list="programas-formacion-superadmin"
                                    value="TODOS"
@@ -110,7 +110,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Número de Ficha</label>
-                            <input type="text" name="filtro_ficha" 
+                            <input autocomplete="off" type="text" name="filtro_ficha" 
                                    class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition" 
                                    placeholder="Opcional. Ej. 2694551">
                         </div>
@@ -119,11 +119,11 @@
                         <div class="min-w-0">
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Rango de Fechas (Desde - Hasta)</label>
                             <div class="flex items-center gap-2">
-                                <input type="date" id="fecha_inicio_reporte_superadmin" name="fecha_inicio" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha desde"
+                                <input autocomplete="off" type="date" id="fecha_inicio_reporte_superadmin" name="fecha_inicio" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha desde"
                                        onchange="const inicio=this.value; const fin=document.getElementById('fecha_fin_reporte_superadmin'); fin.min=inicio || '{{ date('Y-m-d') }}'; if(fin.value && fin.value < fin.min) fin.value='';"
                                        class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                                 <span class="text-xs text-gray-400 font-bold">-</span>
-                                <input type="date" id="fecha_fin_reporte_superadmin" name="fecha_fin" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha hasta"
+                                <input autocomplete="off" type="date" id="fecha_fin_reporte_superadmin" name="fecha_fin" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha hasta"
                                        class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                             </div>
                         </div>

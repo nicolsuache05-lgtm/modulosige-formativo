@@ -104,7 +104,7 @@
 
         <!-- Cuerpo del Formulario con Scroll Suave -->
         <div class="px-6 sm:px-8 py-5 overflow-y-auto space-y-6 bg-[#f8fafc]/80">
-            <form id="form-crear-evento" action="{{ route('egresados.superadmin.eventos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            <form autocomplete="off" id="form-crear-evento" action="{{ route('egresados.superadmin.eventos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
                 
                 <!-- Sección 1: Información Base del Evento -->
@@ -124,7 +124,7 @@
                                 <span>Nombre del Evento</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="nombre_evento" required 
+                            <input autocomplete="off" type="text" name="nombre_evento" required 
                                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition" 
                                    placeholder="Ej. Feria Laboral Agroindustrial 2026">
                         </div>
@@ -135,16 +135,38 @@
                                 <span>Tipo de Evento</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="tipo_evento" required list="crear_tipos_evento_sugeridos"
-                                   class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition"
-                                   placeholder="Ej. Feria Laboral, Taller Práctico o escribe uno...">
-                            <datalist id="crear_tipos_evento_sugeridos">
-                                <option value="Feria Laboral">
-                                <option value="Taller Práctico">
-                                <option value="Encuentro Institucional">
-                                <option value="Concurso / Hackathon">
-                                <option value="Conferencia / Charla">
-                            </datalist>
+                            <div class="relative" x-data="{
+                                abierto: false, tipo: '', filtro: '',
+                                tipos: ['Feria Laboral', 'Taller', 'Encuentro Institucional', 'Concurso', 'Conferencia'],
+                                get opciones() { const q = this.filtro.trim().toLowerCase(); return this.tipos.filter(t => t.toLowerCase().includes(q)); },
+                                elegir(t) { this.tipo = t; this.filtro = ''; this.abierto = false; }
+                            }" @click.away="abierto = false" @keydown.escape.stop="abierto = false">
+                                <div class="relative flex items-center">
+                                    <input autocomplete="off" type="text" name="tipo_evento" required x-model="tipo"
+                                           @focus="filtro = ''; abierto = true" @input="filtro = $event.target.value; abierto = true"
+                                           @keydown.arrow-down.prevent="abierto = true; $nextTick(() => $refs.listaTipos.querySelector('button')?.focus())"
+                                           :aria-expanded="abierto" aria-controls="crear-tipos-evento-menu"
+                                           class="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition"
+                                           placeholder="Escribe o selecciona el tipo de evento">
+                                    <button type="button" @click="filtro = ''; abierto = !abierto" :aria-expanded="abierto" aria-label="Desplegar tipos de evento" class="absolute right-0 top-0 bottom-0 px-3 text-[#39A900] cursor-pointer">
+                                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="abierto ? 'rotate-180' : ''"></i>
+                                    </button>
+                                </div>
+                                <div id="crear-tipos-evento-menu" x-show="abierto" x-transition.opacity style="display:none" class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2 text-[11px] text-gray-500 font-semibold">
+                                        <span><i class="fa-solid fa-list-check text-[#39A900] mr-1"></i> Tipos de evento disponibles</span>
+                                        <span class="text-[10px] text-gray-400" x-text="opciones.length + ' opciones'"></span>
+                                    </div>
+                                    <div x-ref="listaTipos" class="overflow-y-auto max-h-48 divide-y divide-gray-50">
+                                        <template x-for="t in opciones" :key="t">
+                                            <button type="button" @click="elegir(t)" class="w-full text-left px-3.5 py-2.5 flex items-center gap-2 text-xs text-gray-700 hover:bg-emerald-50 focus:bg-emerald-50 outline-none transition cursor-pointer" :class="tipo === t ? 'bg-emerald-50 font-bold text-[#166534]' : ''">
+                                                <i class="fa-solid fa-tag text-[#39A900]"></i><span x-text="t"></span>
+                                            </button>
+                                        </template>
+                                        <div x-show="opciones.length === 0" class="p-3 text-xs text-gray-500">No hay coincidencias. Puedes escribir un tipo personalizado.</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div>
@@ -153,7 +175,7 @@
                                 <span>Lugar / Ubicación</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="lugar" required 
+                            <input autocomplete="off" type="text" name="lugar" required 
                                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition" 
                                    placeholder="Ej. Auditorio Principal CEFA">
                         </div>
@@ -179,7 +201,7 @@
                                 </span>
                                 <span class="text-[10px] text-gray-400 font-semibold lowercase">Desde hoy en adelante</span>
                             </label>
-                            <input type="datetime-local" 
+                            <input autocomplete="off" type="datetime-local" 
                                    name="fecha_inicio" 
                                    id="fecha_inicio"
                                    required 
@@ -212,7 +234,7 @@
                                 <span>Cupo Máximo (Total)</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="number" name="cupo_total" min="1" required 
+                            <input autocomplete="off" type="number" name="cupo_total" min="1" required 
                                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition" 
                                    placeholder="Ej. 200">
                         </div>
@@ -340,15 +362,33 @@
                                 <span>Descripción del Evento</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <textarea name="descripcion" rows="3" required 
+                            <textarea autocomplete="off" name="descripcion" rows="3" required 
                                       class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition resize-none h-24" 
                                       placeholder="Objetivo de este evento y detalles para los asistentes..."></textarea>
                         </div>
                     </div>
                 </div>
 
-                @include('egresados::partials._evento_image_field', ['idPrefix' => 'create_evt_img'])
+                @include('egresados::partials._evento_image_field', ['idPrefix' => 'create_evt_img', 'imageRequired' => true])
+                <div id="evento-foto-alerta" hidden role="alertdialog" aria-modal="true" aria-labelledby="evento-foto-titulo" style="position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:rgba(0,19,30,.55);backdrop-filter:blur(4px);padding:20px">
+                    <div style="width:100%;max-width:480px;background:white;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #00131e55">
+                        <div style="background:#032332;color:white;padding:22px;border-bottom:2px solid #39A900"><small style="color:#85D84B;font-weight:bold">VALIDACIÓN DE EVENTO · SIGE ERP</small><h3 id="evento-foto-titulo" style="font-weight:bold;font-size:19px">Foto del evento obligatoria</h3></div>
+                        <div style="padding:24px"><div style="background:#fff9eb;border:1px solid #f1d88a;border-radius:14px;padding:16px;color:#854d0e"><i class="fa-solid fa-triangle-exclamation"></i> Debe seleccionar una imagen para el evento.</div></div>
+                        <div style="padding:16px 24px;text-align:right;background:#f8faf9"><button type="button" onclick="const a=document.getElementById('evento-foto-alerta');a.hidden=true;a.style.display='none';document.getElementById('create_evt_img_tab_file').focus();" style="background:#39A900;color:white;border-radius:12px;padding:10px 24px;font-weight:bold">Aceptar</button></div>
+                    </div>
+                </div>
             </form>
+            <script>
+            document.getElementById('form-crear-evento').addEventListener('submit', function(e) {
+                const file = document.getElementById('create_evt_img_file');
+                const url = document.getElementById('create_evt_img_url');
+                if (!(file && file.files.length) && !(url && url.value.trim())) {
+                    e.preventDefault();
+                    const a = document.getElementById('evento-foto-alerta');
+                    a.hidden = false; a.style.display = 'flex'; a.querySelector('button').focus();
+                }
+            });
+            </script>
         </div>
 
         <!-- Pie del Modal con Identidad SENA ERP -->

@@ -64,13 +64,13 @@
          
          {{-- LÓGICA ALPINE.JS DEL CONSTRUCTOR DE ENCUESTAS --}}
          x-data="{
-            preguntas: [
+            preguntas: @if($errors->any() && is_array(json_decode(old('estructura_preguntas', ''), true)) && count(json_decode(old('estructura_preguntas', ''), true))) {{ json_encode(json_decode(old('estructura_preguntas'), true)) }} @else [
                 { id: Date.now(), texto: '', tipo: 'opcion_multiple', opciones: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo'], obligatoria: true }
-            ],
+            ] @endif,
             fichasLista: {{ json_encode($fichasOptions) }},
             dropdownOpen: false,
-            publicoObjetivo: '',
-            fechaCierre: '',
+            publicoObjetivo: {{ json_encode($errors->any() ? old('publico_objetivo', '') : '') }},
+            fechaCierre: {{ json_encode($errors->any() ? old('fecha_cierre', '') : '') }},
             publicoError: '',
 
             get fichasFiltradas() {
@@ -104,6 +104,27 @@
             },
 
             validarFormulario(e) {
+                const mensajes = [];
+                const textoValido = (v, min) => Array.from((v || '').trim()).length >= min && /[\p{L}]/u.test(v || '');
+                const titulo = e.target.elements.titulo.value;
+                const descripcion = e.target.elements.descripcion.value;
+                if (!textoValido(titulo, 10)) mensajes.push('El título debe contener letras y al menos 10 caracteres.');
+                if (descripcion.trim() && !textoValido(descripcion, 20)) mensajes.push('La descripción debe contener letras y al menos 20 caracteres.');
+                this.preguntas.forEach((p, idx) => {
+                    if (!textoValido(p.texto, 10)) mensajes.push('Pregunta ' + (idx + 1) + ': debe contener letras y al menos 10 caracteres.');
+                    if (['opcion_multiple', 'casillas'].includes(p.tipo) && (p.opciones.length < 2 || p.opciones.some(o => Array.from((o || '').trim()).length < 2))) mensajes.push('Pregunta ' + (idx + 1) + ': ingresa al menos dos opciones de mínimo 2 caracteres.');
+                });
+                if (mensajes.length) {
+                    e.preventDefault();
+                    const dialog = document.getElementById('sigeValidationDialog');
+                    const cont = document.getElementById('sigeValidationMessages');
+                    if (dialog && cont) {
+                        cont.replaceChildren();
+                        mensajes.forEach(msg => { const p = document.createElement('p'); p.textContent = msg; cont.appendChild(p); });
+                        if (!dialog.open) dialog.showModal();
+                    } else { window.alert(mensajes.join(' / ')); }
+                    return false;
+                }
                 if (!this.validarPublico()) {
                     e.preventDefault();
                     const inputEl = document.getElementById('input_publico_objetivo');
@@ -113,6 +134,7 @@
                     }
                     return false;
                 }
+                if (!e.target.reportValidity()) { e.preventDefault(); return false; }
                 return true;
             },
             agregarPregunta() {
@@ -160,7 +182,7 @@
 
         <!-- Cuerpo del Formulario con Scroll Suave -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 bg-[#f8fafc]/80">
-            <form autocomplete="off" id="form-crear-encuesta" 
+            <form autocomplete="off" id="form-crear-encuesta" novalidate 
                   action="{{ request()->routeIs('egresados.instructor.*') ? route('egresados.instructor.encuestas.store') : route('egresados.superadmin.encuestas.store') }}" 
                   method="POST" 
                   @submit="validarFormulario($event)"
@@ -188,7 +210,7 @@
                             <span class="text-red-500">*</span>
                         </label>
                         <input type="text" autocomplete="off" 
-                               name="titulo" 
+                               name="titulo" value="{{ $errors->any() ? old('titulo', '') : '' }}" 
                                required 
                                placeholder="Ej. Encuesta de Seguimiento a la Trayectoria y Pertinencia de Egresados 2026" 
                                class="w-full px-4 py-2.5 text-sm sm:text-base font-semibold text-gray-800 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition">
@@ -203,7 +225,7 @@
                         <textarea autocomplete="off" name="descripcion" 
                                   rows="2" 
                                   placeholder="Detalle el propósito de la consulta a los egresados o las instrucciones para responder el instrumento..." 
-                                  class="w-full px-4 py-2.5 text-sm text-gray-700 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition resize-none"></textarea>
+                                  class="w-full px-4 py-2.5 text-sm text-gray-700 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition resize-none">{{ $errors->any() ? old('descripcion', '') : '' }}</textarea>
                     </div>
 
                     <!-- Parámetros en 2 columnas -->
@@ -391,7 +413,7 @@
                                         <!-- Input opción -->
                                         <input type="text" autocomplete="off" 
                                                x-model="pregunta.opciones[opIndex]" 
-                                               required 
+                                               :required="['opcion_multiple', 'casillas'].includes(pregunta.tipo)" 
                                                class="flex-1 px-3 py-1.5 text-sm bg-gray-50/50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] text-gray-800 transition" 
                                                placeholder="Escribe el texto de la opción...">
                                         

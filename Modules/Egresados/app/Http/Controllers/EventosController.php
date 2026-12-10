@@ -559,8 +559,11 @@ class EventosController extends Controller
             'cupo_total' => 'required|integer|min:1',
             'programas_dirigidos' => 'nullable',
             'descripcion' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
-            'image_url' => 'nullable|string|max:1000',
+            'image' => 'required_without:image_url|nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'image_url' => 'required_without:image|nullable|url:http,https|max:1000',
+        ], [
+            'image.required_without' => 'Debe seleccionar una imagen para el evento.',
+            'image_url.required_without' => 'Debe seleccionar una imagen para el evento.',
         ]);
 
         try {

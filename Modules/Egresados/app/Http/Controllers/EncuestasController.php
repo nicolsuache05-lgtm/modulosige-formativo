@@ -349,18 +349,42 @@ class EncuestasController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'titulo'               => 'required|string|max:255',
-            'descripcion'          => 'nullable|string',
+            'titulo'               => ['required','string','min:10','max:255','regex:/\p{L}/u'],
+            'descripcion'          => ['nullable','string','min:20','regex:/\p{L}/u'],
             'publico_objetivo'     => 'required|string|max:200',
             'fecha_cierre'         => 'required|date|after_or_equal:today',
             'url_formulario'       => 'nullable|url|max:500',
-            'estructura_preguntas' => 'nullable|string',
+            'estructura_preguntas' => 'required|json',
         ], [
+            'titulo.min' => 'El título debe tener al menos 10 caracteres.',
+            'titulo.regex' => 'El título debe contener letras.',
+            'descripcion.min' => 'La descripción debe tener al menos 20 caracteres.',
+            'descripcion.regex' => 'La descripción debe contener letras.',
             'titulo.required'           => 'El título de la encuesta es obligatorio.',
             'publico_objetivo.required' => 'Debe indicar el público objetivo.',
             'fecha_cierre.required'     => 'Debe definir la fecha de cierre.',
             'url_formulario.url'        => 'El enlace del formulario debe ser una URL válida.',
         ]);
+
+        $estructura = json_decode($request->input('estructura_preguntas'), true);
+        $validator = \Illuminate\Support\Facades\Validator::make(['preguntas' => $estructura], [
+            'preguntas' => 'required|array|min:1',
+            'preguntas.*.texto' => ['required','string','min:10','regex:/\p{L}/u'],
+            'preguntas.*.tipo' => 'required|in:opcion_multiple,casillas,texto_corto,parrafo',
+        ], ['preguntas.*.texto.min' => 'Cada pregunta debe tener al menos 10 caracteres.', 'preguntas.*.texto.regex' => 'Cada pregunta debe contener letras.']);
+        $validator->after(function ($validator) use ($estructura) {
+            foreach (is_array($estructura) ? $estructura : [] as $p) {
+                if (!is_array($p)) continue;
+                if (in_array($p['tipo'] ?? '', ['opcion_multiple','casillas'], true)) {
+                    $ops = $p['opciones'] ?? [];
+                    if (!is_array($ops) || count($ops) < 2 || array_filter($ops, fn($o) => !is_string($o) || mb_strlen(trim($o)) < 2)) {
+                        $validator->errors()->add('preguntas', 'Cada pregunta de selección debe tener dos opciones como mínimo, de al menos 2 caracteres.');
+                    }
+                }
+                if (is_string($p['texto'] ?? null) && mb_strlen(trim($p['texto'])) < 10) $validator->errors()->add('preguntas', 'Cada pregunta debe tener al menos 10 caracteres sin contar espacios externos.');
+            }
+        });
+        $validator->validate();
 
         // Validación estricta del público objetivo: Todos los egresados o ficha ERP válida
         if (!self::isValidPublicoObjetivo($request->publico_objetivo)) {
