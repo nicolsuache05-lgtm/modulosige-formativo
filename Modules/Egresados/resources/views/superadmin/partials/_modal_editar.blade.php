@@ -143,15 +143,53 @@
                                 <i class="fa-solid fa-graduation-cap text-[#39A900]"></i>
                                 <span>Estado Ocupacional / Formativo</span>
                             </label>
-                            <select name="estado" id="edit_estado" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
-                                <option value="CERTIFICADO">CERTIFICADO</option>
-                                <option value="EN FORMACIÓN">EN FORMACIÓN</option>
-                                <option value="CONDICIONADO">CONDICIONADO</option>
-                                <option value="INDUCCIÓN">INDUCCIÓN</option>
-                                <option value="APLAZADO">APLAZADO</option>
-                                <option value="CANCELADO">CANCELADO</option>
-                                <option value="RETIRO VOLUNTARIO">RETIRO VOLUNTARIO</option>
-                            </select>
+                            <div x-data="{
+                                    open: false,
+                                    val: 'CERTIFICADO',
+                                    items: ['APLAZADO', 'CANCELADO', 'CERTIFICADO', 'CONDICIONADO', 'EN FORMACIÓN', 'INDUCCIÓN', 'RETIRO VOLUNTARIO'],
+                                    pick(item) {
+                                        this.val = item;
+                                        document.getElementById('edit_estado').value = item;
+                                        this.open = false;
+                                    },
+                                    sync() {
+                                        const el = document.getElementById('edit_estado');
+                                        if (el && el.value) this.val = el.value;
+                                    }
+                                }"
+                                x-init="setInterval(() => sync(), 250)"
+                                class="relative" @click.away="open = false">
+                                <input type="hidden" name="estado" id="edit_estado" value="CERTIFICADO">
+                                <button type="button"
+                                        @click.prevent="sync(); open = !open"
+                                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 flex items-center justify-between cursor-pointer transition">
+                                    <span x-text="val"></span>
+                                    <i class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200" :class="open ? 'rotate-180 text-[#39A900]' : ''"></i>
+                                </button>
+                                <div x-show="open" style="display: none;"
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
+                                     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                     x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
+                                     class="absolute left-0 right-0 bottom-full mb-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
+                                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i> Situación Formativa</span>
+                                        <span class="text-[10px] text-gray-400" x-text="items.length"></span>
+                                    </div>
+                                    <div class="overflow-y-auto divide-y divide-gray-50 max-h-48">
+                                        <template x-for="item in items" :key="item">
+                                            <button type="button" @click="pick(item)"
+                                                    class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
+                                                    :class="val === item ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
+                                                <i class="fa-solid fa-circle-dot text-[11px]" :class="val === item ? 'text-[#39A900]' : 'text-gray-400'"></i>
+                                                <span class="text-xs" x-text="item"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
                             <p class="text-[11px] text-gray-400 mt-1">Situación formativa en el centro CEFA.</p>
                         </div>
                     </div>
