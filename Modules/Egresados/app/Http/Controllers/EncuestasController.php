@@ -259,13 +259,38 @@ class EncuestasController extends Controller
      * Valida si el público objetivo corresponde a "Todos los Egresados" o a cualquier ficha/programa de formación.
      * Permite seleccionar cualquier ficha del listado o digitar una ficha válida.
      */
+    public static function publicoGeneral(string $target): bool
+    {
+        return in_array(mb_strtolower(trim($target)), ['todos los egresados', 'todos los egresados (general cefa)', 'todas las especialidades', 'todos', 'general'], true);
+    }
+
+    public static function codigoFicha(string $target): ?string
+    {
+        return preg_match('/^(?:Ficha\s*[:#]?\s*)?(\d{4,8})(?:\s*[-—].*)?$/iu', trim($target), $m) ? $m[1] : null;
+    }
+
+    public static function destinatariosEncuesta(string $target)
+    {
+        $query = \Modules\SICA\Entities\Apprentice::query()
+            ->whereHas('person.users.roles', fn($q) => $q->where('slug', 'egresados.egresado'));
+        if (self::publicoGeneral($target)) return $query;
+        $code = self::codigoFicha($target);
+        return $code === null ? $query->whereRaw('1 = 0') : $query->whereHas('course', fn($q) => $q->where('code', $code));
+    }
+
+    public static function encuestaPermitida(array $encuesta, $user): bool
+    {
+        if (!$user || !$user->person_id || !$user->roles()->where('slug', 'egresados.egresado')->exists()) return false;
+        return self::destinatariosEncuesta((string)($encuesta['target'] ?? ''))
+            ->where('person_id', $user->person_id)->exists();
+    }
+
     public static function isValidPublicoObjetivo(?string $target): bool
     {
-        if (empty($target)) {
-            return false;
-        }
-        $trimmed = trim($target);
-        return mb_strlen($trimmed) >= 2;
+        if (!$target) return false;
+        if (self::publicoGeneral($target)) return true;
+        $code = self::codigoFicha($target);
+        return $code !== null && \Modules\SICA\Entities\Course::where('code', $code)->exists();
     }
 
     /**
@@ -345,46 +370,12 @@ class EncuestasController extends Controller
         }
 
         $targetInput = trim($request->publico_objetivo);
-        $targetLower = mb_strtolower($targetInput);
-        $enviadas = 0;
-
-        if (
-            str_contains($targetLower, 'todos los egresados') ||
-            str_contains($targetLower, 'todas las especialidades') ||
-            $targetLower === 'todos' ||
-            $targetLower === 'general'
-        ) {
-            $targetLabel = 'Todos los Egresados';
-            try {
-                $enviadas = \Modules\SICA\Entities\Apprentice::count() ?: 120;
-            } catch (\Throwable $e) {
-                $enviadas = 120;
-            }
-        } elseif (preg_match('/\b(\d{4,8})\b/', $targetInput, $mFicha)) {
-            $code = $mFicha[1];
-            try {
-                $courseMatch = \Modules\SICA\Entities\Course::with('program')->where('code', $code)->first();
-                if ($courseMatch) {
-                    $progName = $courseMatch->program ? $courseMatch->program->name : 'General';
-                    $targetLabel = "Ficha {$courseMatch->code} - {$progName}";
-                    $enviadas = $courseMatch->apprentices()->count();
-                } else {
-                    $targetLabel = $targetInput;
-                }
-            } catch (\Throwable $e) {
-                $targetLabel = $targetInput;
-            }
-        } else {
-            $targetLabel = $targetInput;
+        $targetLabel = 'Todos los Egresados';
+        if (!self::publicoGeneral($targetInput)) {
+            $courseMatch = \Modules\SICA\Entities\Course::with('program')->where('code', self::codigoFicha($targetInput))->firstOrFail();
+            $targetLabel = "Ficha {$courseMatch->code} - " . ($courseMatch->program->name ?? 'General');
         }
-
-        if ($enviadas <= 0) {
-            try {
-                $enviadas = \Modules\SICA\Entities\Apprentice::count() ?: 120;
-            } catch (\Throwable $e) {
-                $enviadas = 120;
-            }
-        }
+        $enviadas = self::destinatariosEncuesta($targetLabel)->distinct()->count('person_id');
 
         $allCurrent = self::getAllEncuestas();
         $newId = 'ENC-' . str_pad(count($allCurrent) + 26, 3, '0', STR_PAD_LEFT);

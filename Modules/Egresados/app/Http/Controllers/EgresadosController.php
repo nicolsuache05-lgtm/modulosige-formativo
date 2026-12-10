@@ -1617,6 +1617,7 @@ class EgresadosController extends Controller
 
         // Obtener encuestas unificadas creadas por Admin o Superadmin
         $todasEncuestas = \Modules\Egresados\Http\Controllers\EncuestasController::getAllEncuestas();
+        $todasEncuestas = array_values(array_filter($todasEncuestas, fn($enc) => EncuestasController::encuestaPermitida($enc, $user)));
         $encuestasDisponibles = $todasEncuestas;
 
         // 1. Obtener encuestas respondidas exclusivamente por ESTE egresado autenticado
@@ -1640,7 +1641,7 @@ class EgresadosController extends Controller
 
         // Total de encuestas pendientes exclusivas para este usuario
         $encuestasActivas = array_filter($todasEncuestas, fn($e) => strtoupper($e['status'] ?? 'ACTIVA') === 'ACTIVA');
-        $encuestasPendientes = max(0, count($encuestasActivas) - count($misEncuestasRespondidas));
+        $encuestasPendientes = max(0, count(array_filter($encuestasActivas, fn($enc) => !in_array((string)$enc['id'], $misEncuestasRespondidas, true))));
         $oportunidadesLaborales = 8;
 
         // 2. Obtener eventos respondidos exclusivamente por ESTE egresado
@@ -1680,31 +1681,9 @@ class EgresadosController extends Controller
         $totalEventosActivos = count($eventosActivos);
 
         $todasNoticias = \Modules\Egresados\Http\Controllers\NoticiasController::getAllNoticias();
-        $userFichaCode = trim((string) optional(optional($apprentice)->course)->code);
-        $userProgramName = mb_strtolower(trim((string) optional(optional(optional($apprentice)->course)->program)->name), 'UTF-8');
-
-        $noticiasPublicadas = array_values(array_filter($todasNoticias, function ($n) use ($userFichaCode, $userProgramName) {
+        $noticiasPublicadas = array_values(array_filter($todasNoticias, function ($n) {
             $status = strtoupper(trim($n['status'] ?? 'PUBLICADA'));
-            if (in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA'])) {
-                return false;
-            }
-
-            $target = trim((string) ($n['target'] ?? ''));
-            $targetLower = mb_strtolower($target, 'UTF-8');
-
-            if ($targetLower === '' || str_contains($targetLower, 'todos') || str_contains($targetLower, 'todo el personal') || str_contains($targetLower, 'general')) {
-                return true;
-            }
-
-            if ($userFichaCode !== '' && str_contains($targetLower, mb_strtolower($userFichaCode, 'UTF-8'))) {
-                return true;
-            }
-
-            if ($userProgramName !== '' && (str_contains($targetLower, $userProgramName) || str_contains($userProgramName, $targetLower))) {
-                return true;
-            }
-
-            return false;
+            return !in_array($status, ['BORRADOR', 'EXPIRADA', 'CERRADA', 'INACTIVA', 'ARCHIVADA']);
         }));
         $noticiasRecientes = array_slice($noticiasPublicadas, 0, 3);
 
@@ -1874,11 +1853,14 @@ class EgresadosController extends Controller
      */
     public function responderEncuesta(Request $request, ?string $id = null)
     {
-        $id = $id ?: $request->input('encuesta_id', 'ENC-025');
+        $id = $id ?: $request->input('encuesta_id');
 
         // Validar si la encuesta ha cumplido su fecha límite o ya está cerrada
         $allEncuestas = \Modules\Egresados\Http\Controllers\EncuestasController::getAllEncuestas();
         $targetEncuesta = collect($allEncuestas)->firstWhere('id', $id);
+        abort_unless($id && $targetEncuesta, 404);
+        abort_unless(EncuestasController::encuestaPermitida($targetEncuesta, auth()->user()), 403, 'Esta encuesta no corresponde a tu ficha de formación.');
+
         if ($targetEncuesta && ($targetEncuesta['status'] ?? '') === 'CERRADA') {
             return redirect()->back()->with('error', 'Esta encuesta ha concluido su periodo de vigencia (fecha límite cumplida) y se encuentra cerrada para nuevas respuestas.');
         }
@@ -1961,7 +1943,7 @@ class EgresadosController extends Controller
     {
         $user = auth()->user();
         $person = $user ? $user->person : null;
-        return view('egresados::egresados.encuestas', compact('user', 'person'));
+        return redirect()->to(route('egresados.dashboard_egresado') . '#encuestas');
     }
 
     /**

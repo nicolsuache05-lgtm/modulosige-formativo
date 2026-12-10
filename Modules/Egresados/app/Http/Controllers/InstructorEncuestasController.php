@@ -99,46 +99,13 @@ class InstructorEncuestasController extends Controller
 
         // Calcular aprendices convocados según la ficha seleccionada o el total del ERP
         $targetInput = trim($request->publico_objetivo);
-        $targetLower = mb_strtolower($targetInput);
-        $enviadas = 0;
-
-        if (
-            str_contains($targetLower, 'todos los egresados') ||
-            str_contains($targetLower, 'todas las especialidades') ||
-            $targetLower === 'todos' ||
-            $targetLower === 'general'
-        ) {
-            $targetLabel = 'Todos los Egresados';
-            try {
-                $enviadas = \Modules\SICA\Entities\Apprentice::count() ?: 120;
-            } catch (\Throwable $e) {
-                $enviadas = 120;
-            }
-        } elseif (preg_match('/\b(\d{4,8})\b/', $targetInput, $mFicha)) {
-            $code = $mFicha[1];
-            try {
-                $courseMatch = \Modules\SICA\Entities\Course::with('program')->where('code', $code)->first();
-                if ($courseMatch) {
-                    $progName = $courseMatch->program ? $courseMatch->program->name : 'General';
-                    $targetLabel = "Ficha {$courseMatch->code} - {$progName}";
-                    $enviadas = $courseMatch->apprentices()->count();
-                } else {
-                    $targetLabel = $targetInput;
-                }
-            } catch (\Throwable $e) {
-                $targetLabel = $targetInput;
-            }
-        } else {
-            $targetLabel = $targetInput;
+        $targetLabel = 'Todos los Egresados';
+        if (!EncuestasController::publicoGeneral($targetInput)) {
+            $courseMatch = \Modules\SICA\Entities\Course::with('program')->where('code', EncuestasController::codigoFicha($targetInput))->firstOrFail();
+            $targetLabel = "Ficha {$courseMatch->code} - " . ($courseMatch->program->name ?? 'General');
         }
+        $enviadas = EncuestasController::destinatariosEncuesta($targetLabel)->distinct()->count('person_id');
 
-        if ($enviadas <= 0) {
-            try {
-                $enviadas = \Modules\SICA\Entities\Apprentice::count() ?: 120;
-            } catch (\Throwable $e) {
-                $enviadas = 120;
-            }
-        }
 
         $nuevaEncuesta = [
             'id' => $newId,

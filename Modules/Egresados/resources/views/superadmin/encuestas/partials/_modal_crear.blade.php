@@ -69,7 +69,8 @@
             ],
             fichasLista: {{ json_encode($fichasOptions) }},
             dropdownOpen: false,
-            publicoObjetivo: 'Todos los Egresados (General CEFA)',
+            publicoObjetivo: '',
+            fechaCierre: '',
             publicoError: '',
 
             get fichasFiltradas() {
@@ -137,7 +138,8 @@
                     this.preguntas[preguntaIndex].opciones.splice(opcionIndex, 1);
                 }
             }
-         }">
+         }"
+         x-init="$watch('openModal', abierto => { if (abierto) { publicoObjetivo = ''; fechaCierre = ''; publicoError = ''; dropdownOpen = false; } })">
         
         <!-- Encabezado del Modal con Identidad SENA ERP -->
         <div class="flex items-center justify-between border-b-2 border-[#39A900] px-6 sm:px-8 py-5 bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002336] text-white">
@@ -158,7 +160,7 @@
 
         <!-- Cuerpo del Formulario con Scroll Suave -->
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 bg-[#f8fafc]/80">
-            <form id="form-crear-encuesta" 
+            <form autocomplete="off" id="form-crear-encuesta" 
                   action="{{ request()->routeIs('egresados.instructor.*') ? route('egresados.instructor.encuestas.store') : route('egresados.superadmin.encuestas.store') }}" 
                   method="POST" 
                   @submit="validarFormulario($event)"
@@ -185,7 +187,7 @@
                             <span>Título de la Encuesta</span>
                             <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" 
+                        <input type="text" autocomplete="off" 
                                name="titulo" 
                                required 
                                placeholder="Ej. Encuesta de Seguimiento a la Trayectoria y Pertinencia de Egresados 2026" 
@@ -198,7 +200,7 @@
                             <i class="fa-solid fa-align-left text-[#39A900]"></i>
                             <span>Descripción / Objetivo Institucional</span>
                         </label>
-                        <textarea name="descripcion" 
+                        <textarea autocomplete="off" name="descripcion" 
                                   rows="2" 
                                   placeholder="Detalle el propósito de la consulta a los egresados o las instrucciones para responder el instrumento..." 
                                   class="w-full px-4 py-2.5 text-sm text-gray-700 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition resize-none"></textarea>
@@ -220,7 +222,7 @@
                             <!-- Campo interactivo: permite escribir para filtrar y desplegar la lista con clic -->
                             <div class="relative" @click.away="dropdownOpen = false">
                                 <div class="relative flex items-center">
-                                    <input type="text"
+                                    <input type="text" autocomplete="off"
                                            name="publico_objetivo"
                                            id="input_publico_objetivo"
                                            x-model="publicoObjetivo"
@@ -310,11 +312,12 @@
                                 <span>Fecha Límite de Respuesta</span>
                                 <span class="text-red-500">*</span>
                             </label>
-                            <input type="date" 
+                            <input type="date" autocomplete="off" 
                                    name="fecha_cierre" 
                                    required 
                                    min="{{ date('Y-m-d') }}"
-                                   value="{{ date('Y-m-d', strtotime('+15 days')) }}"
+                                   x-model="fechaCierre"
+                                   value=""
                                    class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
                             <span class="text-[11px] text-gray-400 mt-1 block">La encuesta se cerrará automáticamente al vencer esta fecha.</span>
                         </div>
@@ -348,7 +351,7 @@
 
                                 <!-- Input Enunciado -->
                                 <div class="flex-1 w-full">
-                                    <input type="text" 
+                                    <input type="text" autocomplete="off" 
                                            x-model="pregunta.texto" 
                                            required 
                                            placeholder="Escriba aquí la pregunta para el egresado..." 
@@ -386,7 +389,7 @@
                                         </div>
                                         
                                         <!-- Input opción -->
-                                        <input type="text" 
+                                        <input type="text" autocomplete="off" 
                                                x-model="pregunta.opciones[opIndex]" 
                                                required 
                                                class="flex-1 px-3 py-1.5 text-sm bg-gray-50/50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] text-gray-800 transition" 

@@ -319,6 +319,21 @@ html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflo
 .survey-embedded .survey-close{display:none!important}
 .survey-kpi{padding:16px!important}.survey-body{padding:22px!important}
 .sige-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.sige-chart{border:1px solid #e2e8f0;border-radius:16px;padding:16px;background:white;min-width:0}.sige-chart h4{font-size:12px;font-weight:800;color:#001a29;border-bottom:1px solid #eef2f6;padding-bottom:12px;text-transform:uppercase}.sige-ring{width:160px;height:160px;border-radius:50%;margin:20px auto;display:grid;place-items:center}.sige-ring-inner{width:112px;height:112px;background:white;border-radius:50%;display:grid;place-content:center;text-align:center;color:#001a29}.sige-ring-inner strong{font-size:26px}.sige-ring-inner small{font-size:10px;color:#5a6e7d}.sige-legend{display:grid;gap:6px;font-size:11px;color:#001a29}.sige-legend-row{display:flex;align-items:center;gap:7px}.sige-legend-row span:nth-child(2){flex:1;overflow-wrap:anywhere}.sige-dot{width:10px;height:10px;border-radius:3px;flex:none}.sige-bars{display:grid;gap:12px;margin-top:18px}.sige-track{height:16px;background:#eef2f6;border-radius:5px;overflow:hidden}.sige-fill{height:100%;border-radius:5px}.sige-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:5px;color:#001a29}.sige-axis{display:flex;justify-content:space-between;font-size:10px;color:#5a6e7d;margin-top:8px}.sige-zero{font-size:11px;color:#5a6e7d;text-align:center;margin-top:10px}@media(max-width:600px){.sige-charts{grid-template-columns:1fr}}
+
+/* Animaciones de entrada del dashboard; se activan al abrir el modal. */
+@keyframes sigeKpiIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes sigeBarIn { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes sigeFillIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes sigeValueIn { from { opacity:0; } to { opacity:1; } }
+.sige-enter .survey-kpi { animation:sigeKpiIn .45s ease-out both; }
+.sige-enter .survey-kpi:nth-child(2) { animation-delay:.07s; }
+.sige-enter .survey-kpi:nth-child(3) { animation-delay:.14s; }
+.sige-enter .survey-kpi:nth-child(4) { animation-delay:.21s; }
+.sige-enter .sige-chart svg rect { transform-box:fill-box; transform-origin:center bottom; animation:sigeBarIn .9s cubic-bezier(.2,.75,.25,1) both; }
+.sige-enter .sige-chart svg text { animation:sigeValueIn .35s .65s both; }
+.sige-enter .sige-fill { transform-origin:left center; animation:sigeFillIn .9s ease-out both; }
+@media (prefers-reduced-motion:reduce), print { .sige-enter * { animation:none!important; } }
+
 </style>
 </head>
 <body class="{{ request()->boolean('modal') ? 'survey-embedded' : '' }}">
@@ -508,6 +523,38 @@ if (document.body.classList.contains('survey-embedded') && window.parent !== win
  document.querySelectorAll('.survey-close,.survey-back').forEach(link => link.addEventListener('click', event => { event.preventDefault(); window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); }));
  document.addEventListener('keydown', event => { if(event.key==='Escape') window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); });
 }
+
+// Start only after the parent dialog is visible, not while its iframe is loading.
+let sigeAnimationFrame = 0;
+function sigeAnimateResults() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const shell = document.querySelector('.survey-shell');
+    if (!shell) return;
+    cancelAnimationFrame(sigeAnimationFrame);
+    shell.classList.remove('sige-enter');
+    void shell.offsetWidth;
+    shell.classList.add('sige-enter');
+    const rings = [...shell.querySelectorAll('.sige-ring')].map(ring => {
+        if (!ring.dataset.sigeFinalBackground) ring.dataset.sigeFinalBackground = ring.style.background;
+        return {ring, background:ring.dataset.sigeFinalBackground};
+    }).filter(item => item.background.includes('conic-gradient'));
+    const start = performance.now();
+    function draw(now) {
+        const t = Math.min(1, (now-start)/950);
+        const progress = 1-Math.pow(1-t,3);
+        rings.forEach(({ring,background}) => {
+            // Scale every angular stop, then fill the remaining sweep with a neutral track.
+            ring.style.background = t === 1 ? background : background.replace(/([\d.]+)%/g, (_,n) => (Number(n)*progress)+'%').replace(/\)$/, ', #e2e8f0 '+(progress*100)+'% 100%)');
+        });
+        if (t < 1) sigeAnimationFrame = requestAnimationFrame(draw);
+    }
+    draw(start);
+}
+window.addEventListener('message', event => {
+    if (event.source === window.parent && event.origin === new URL(document.baseURI).origin && event.data === 'sige-animate-results') sigeAnimateResults();
+});
+if (window.parent === window) window.addEventListener('load', sigeAnimateResults);
+
 const SURVEY_RESULTS_DATA = @json($preguntasResultados);
 
 document.addEventListener("DOMContentLoaded", function() {

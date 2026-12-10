@@ -937,6 +937,7 @@ window.addEventListener('message', function(event) {
                 if (!frame.contentDocument?.querySelector('.survey-shell')) return;
                 frame.onload = null;
                 if (!dialog.open) dialog.showModal();
+                frame.contentWindow.postMessage('sige-animate-results', window.location.origin);
             };
             frame.srcdoc = '<!DOCTYPE html>' + parsed.documentElement.outerHTML;
         } catch (error) {
