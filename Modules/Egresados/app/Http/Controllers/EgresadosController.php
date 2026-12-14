@@ -917,7 +917,9 @@ class EgresadosController extends Controller
                   ->orWhereHas('person', function ($qp) use ($search) {
                       $qp->where('first_name', 'like', "%{$search}%")
                          ->orWhere('first_last_name', 'like', "%{$search}%")
-                         ->orWhere('document_number', 'like', "%{$search}%");
+                         ->orWhere('second_last_name', 'like', "%{$search}%")
+                         ->orWhere('document_number', 'like', "%{$search}%")
+                         ->orWhereRaw("CONCAT_WS(' ', first_name, first_last_name, second_last_name) LIKE ?", ["%{$search}%"]);
                   });
             });
         }

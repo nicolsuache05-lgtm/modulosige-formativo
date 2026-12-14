@@ -1834,33 +1834,14 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación <span class="text-red-500">*</span></label>
-                            <input autocomplete="off" type="text" 
-                                   name="programa" 
-                                   id="crear_inst_programa" 
-                                   list="lista_programas_instructor_crear" 
-                                   required 
-                                   placeholder="Escribe el programa de formación (ej. ADSO, Agropecuaria...)" 
-                                   class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium text-gray-800">
-                            <datalist id="lista_programas_instructor_crear">
-                                <option value="Análisis y Desarrollo de Software (ADSO)">
-                                <option value="Gestión de Empresas Agropecuarias">
-                                <option value="Procesamiento de Alimentos">
-                                <option value="Producción Ganadera">
-                                <option value="Gestión Administrativa">
-                                <option value="Gestión del Talento Humano">
-                                <option value="Contabilización de Operaciones Comerciales y Financieras">
-                                <option value="Producción Agropecuaria Ecológica">
-                                <option value="Riego, Drenaje y Manejo de Suelos Agrícolas">
-                                <option value="Mantenimiento Mecatrónico de Automotores">
-                                <option value="Sistemas">
-                                <option value="Construcción de Edificaciones">
-                                <option value="Cocina">
-                                <option value="Agroindustria">
-                                <option value="Mecanización Agrícola">
-                                <option value="Acuicultura">
-                                <option value="Recursos Humanos">
-                                <option value="Salud Ocupacional">
-                            </datalist>
+                            @include('egresados::partials._select_combobox', [
+                                'name' => 'programa',
+                                'placeholder' => 'Escribe o selecciona el programa...',
+                                'headerLabel' => 'Programas de Formación',
+                                'icon' => 'fa-graduation-cap',
+                                'required' => true,
+                                'items' => \Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->map(fn($n) => trim($n))->filter()->unique()->sort()->values()->all()
+                            ])
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Centro de Formación</label>
@@ -1988,32 +1969,67 @@
                             <i class="fa-solid fa-graduation-cap text-[#39A900]"></i>
                             <span>Programa Vinculado</span>
                         </label>
-                        <input autocomplete="off" type="text" 
-                               name="programa" 
-                               id="edit_inst_programa" 
-                               list="lista_programas_instructor_edit" 
-                               placeholder="Escribe el programa (ej. ADSO, Agropecuaria...)" 
-                               class="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
-                        <datalist id="lista_programas_instructor_edit">
-                            <option value="Análisis y Desarrollo de Software (ADSO)">
-                            <option value="Gestión de Empresas Agropecuarias">
-                            <option value="Procesamiento de Alimentos">
-                            <option value="Producción Ganadera">
-                            <option value="Gestión Administrativa">
-                            <option value="Gestión del Talento Humano">
-                            <option value="Contabilización de Operaciones Comerciales y Financieras">
-                            <option value="Producción Agropecuaria Ecológica">
-                            <option value="Riego, Drenaje y Manejo de Suelos Agrícolas">
-                            <option value="Mantenimiento Mecatrónico de Automotores">
-                            <option value="Sistemas">
-                            <option value="Construcción de Edificaciones">
-                            <option value="Cocina">
-                            <option value="Agroindustria">
-                            <option value="Mecanización Agrícola">
-                            <option value="Acuicultura">
-                            <option value="Recursos Humanos">
-                            <option value="Salud Ocupacional">
-                        </datalist>
+                        @php
+                            $editInstProgramas = \Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->map(fn($n) => trim($n))->filter()->unique()->sort()->values()->all();
+                        @endphp
+                        <div x-data="{
+                                open: false,
+                                val: '',
+                                items: {{ json_encode($editInstProgramas) }},
+                                get filtered() {
+                                    const q = (this.val || '').trim().toLowerCase();
+                                    if (!q) return this.items;
+                                    return this.items.filter(i => i.toLowerCase().includes(q));
+                                },
+                                pick(item) {
+                                    this.val = item;
+                                    document.getElementById('edit_inst_programa').value = item;
+                                    this.open = false;
+                                }
+                            }"
+                            x-init="setInterval(() => { const el = document.getElementById('edit_inst_programa'); if (el && document.activeElement !== el && el.value !== val) val = el.value; }, 250)"
+                            class="relative" @click.away="open = false">
+                            <div class="relative flex items-center">
+                                <input autocomplete="off" type="text"
+                                       name="programa"
+                                       id="edit_inst_programa"
+                                       x-model="val"
+                                       @focus="open = true"
+                                       @click="open = true"
+                                       @input="open = true"
+                                       placeholder="Escribe o selecciona el programa..."
+                                       class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition">
+                                <button type="button" @click.prevent="open = !open" class="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-gray-400 hover:text-[#39A900] transition cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="open ? 'rotate-180 text-[#39A900]' : ''"></i>
+                                </button>
+                            </div>
+                            <div x-show="open" style="display: none;"
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 -translate-y-1 scale-98"
+                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave-end="opacity-0 -translate-y-1 scale-98"
+                                 class="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-56 flex flex-col">
+                                <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i> Programas de Formación</span>
+                                    <span class="text-[10px] text-gray-400" x-text="filtered.length"></span>
+                                </div>
+                                <div class="overflow-y-auto divide-y divide-gray-50 max-h-44">
+                                    <template x-for="item in filtered" :key="item">
+                                        <button type="button" @click="pick(item)"
+                                                class="w-full text-left px-3.5 py-2 hover:bg-emerald-50/60 transition flex items-center gap-2 cursor-pointer"
+                                                :class="val === item ? 'bg-emerald-50 font-bold text-[#166534]' : 'text-gray-700'">
+                                            <i class="fa-solid fa-graduation-cap text-[11px]" :class="val === item ? 'text-[#39A900]' : 'text-gray-400'"></i>
+                                            <span class="text-xs truncate" x-text="item"></span>
+                                        </button>
+                                    </template>
+                                    <div x-show="filtered.length === 0" class="p-3 text-center text-xs text-gray-400">
+                                        No se encontró ningún programa.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#00131E] uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
