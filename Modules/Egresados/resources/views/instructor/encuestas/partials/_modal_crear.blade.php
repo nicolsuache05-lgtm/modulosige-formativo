@@ -107,6 +107,7 @@
             },
 
             validarFormulario(e) {
+                if (!e.target.reportValidity()) { e.preventDefault(); return false; }
                 const mensajes = [];
                 const textoValido = (v, min) => Array.from((v || '').trim()).length >= min && /[\p{L}]/u.test(v || '');
                 const titulo = e.target.elements.titulo.value;
@@ -167,7 +168,7 @@
                 }
             }
          }"
-         x-init="$watch('openModal', abierto => { if (abierto) { publicoObjetivo = ''; fechaCierre = ''; publicoError = ''; dropdownOpen = false; } })">
+         x-init="$watch('openModal', abierto => { if (abierto) { publicoError = ''; dropdownOpen = false; } })">
         
         <!-- Encabezado del Modal con Identidad SENA ERP -->
         <div class="flex items-center justify-between border-b-2 border-[#39A900] px-6 sm:px-8 py-5 bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002336] text-white">

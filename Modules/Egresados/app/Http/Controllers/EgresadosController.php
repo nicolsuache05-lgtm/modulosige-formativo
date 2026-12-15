@@ -1869,7 +1869,7 @@ class EgresadosController extends Controller
 
         // Validar si la encuesta ha cumplido su fecha límite o ya está cerrada
         $allEncuestas = \Modules\Egresados\Http\Controllers\EncuestasController::getAllEncuestas();
-        $targetEncuesta = collect($allEncuestas)->firstWhere('id', $id);
+        $targetEncuesta = collect($allEncuestas)->first(fn($e) => (string)($e['id'] ?? '') === (string)$id);
         abort_unless($id && $targetEncuesta, 404);
         abort_unless(EncuestasController::encuestaPermitida($targetEncuesta, auth()->user()), 403, 'Esta encuesta no corresponde a tu ficha de formación.');
 

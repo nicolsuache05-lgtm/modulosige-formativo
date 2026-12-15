@@ -2738,7 +2738,7 @@
                             <span>Cerrada</span>
                           </button>
                         @else
-                          <button type="button" class="btn-green-submit" onclick="openSurveyModal('{{ addslashes($titulo) }}', '{{ $encId }}')">
+                          <button type="button" class="btn-green-submit" data-questions='@json($enc["questions"] ?? $enc["preguntas"] ?? ($enc->questions ?? ($enc->preguntas ?? [])))' onclick="openSurveyModal('{{ addslashes($titulo) }}', '{{ $encId }}', this)">
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>Responder</span>
                           </button>
@@ -3508,13 +3508,14 @@
     </div>
 
     <form id="form-responder-encuesta" onsubmit="event.preventDefault(); submitSurvey();">
+      <div id="dynamic-survey-questions">
       <div class="question-block">
         <h4 class="question-title">
           <span class="q-num-badge">1</span>
           <span>¿Qué tan satisfecho está con la formación técnica/tecnológica recibida en el CEFA?</span>
           <span class="required-star">*</span>
         </h4>
-        <label class="option-radio-row"><input type="radio" name="q1" value="Excelente" checked required> Excelente</label>
+        <label class="option-radio-row"><input type="radio" name="q1" value="Excelente" required> Excelente</label>
         <label class="option-radio-row"><input type="radio" name="q1" value="Buena"> Buena</label>
         <label class="option-radio-row"><input type="radio" name="q1" value="Regular"> Regular</label>
         <label class="option-radio-row"><input type="radio" name="q1" value="Deficiente"> Deficiente</label>
@@ -3526,7 +3527,7 @@
           <span>¿Se encuentra vinculado laboralmente o desarrollando un emprendimiento actualmente?</span>
           <span class="required-star">*</span>
         </h4>
-        <label class="option-radio-row"><input type="radio" name="q2" value="Si" checked required> Sí, con contrato laboral</label>
+        <label class="option-radio-row"><input type="radio" name="q2" value="Si" required> Sí, con contrato laboral</label>
         <label class="option-radio-row"><input type="radio" name="q2" value="Independiente"> Sí, como independiente o emprendedor</label>
         <label class="option-radio-row"><input type="radio" name="q2" value="No"> No actualmente, en búsqueda activa</label>
       </div>
@@ -3537,9 +3538,10 @@
           <span>¿Su empleo actual se relaciona con el programa cursado en el SENA?</span>
           <span class="required-star">*</span>
         </h4>
-        <label class="option-radio-row"><input type="radio" name="q3" value="Totalmente" checked required> Totalmente relacionado</label>
+        <label class="option-radio-row"><input type="radio" name="q3" value="Totalmente" required> Totalmente relacionado</label>
         <label class="option-radio-row"><input type="radio" name="q3" value="Parcialmente"> Parcialmente relacionado</label>
         <label class="option-radio-row"><input type="radio" name="q3" value="No"> No relacionado</label>
+      </div>
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px;">
@@ -4610,7 +4612,7 @@
   let activeSurveyId = '';
   const answeredSurveys = getStoredSurveys();
 
-  function openSurveyModal(title, id) {
+  function openSurveyModal(title, id, btn) {
     if (id !== undefined) {
       activeSurveyId = String(id);
     }
@@ -4623,7 +4625,71 @@
       if (titleEl) titleEl.textContent = title;
     }
 
-    // Resetear formulario para nueva respuesta dejando la primera opción preseleccionada
+    const container = document.getElementById('dynamic-survey-questions');
+    if (container && btn && btn.dataset && btn.dataset.questions) {
+      try {
+        const qs = JSON.parse(btn.dataset.questions);
+        if (Array.isArray(qs) && qs.length > 0) {
+          container.innerHTML = '';
+          qs.forEach((q, idx) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            const h4 = document.createElement('h4');
+            h4.className = 'question-title';
+            h4.innerHTML = `<span class="q-num-badge">${idx + 1}</span><span></span>${q.obligatoria ? '<span class="required-star">*</span>' : ''}`;
+            h4.querySelector('span:nth-child(2)').textContent = q.texto || q.pregunta || '';
+            block.appendChild(h4);
+
+            const tipo = (q.tipo || 'opcion_multiple').toLowerCase();
+            const opts = Array.isArray(q.opciones) ? q.opciones : [];
+            if (tipo === 'casillas') {
+              opts.forEach(op => {
+                const lbl = document.createElement('label');
+                lbl.className = 'option-radio-row';
+                const inp = document.createElement('input');
+                inp.type = 'checkbox';
+                inp.name = `respuestas[${idx}][]`;
+                inp.value = op;
+                lbl.appendChild(inp);
+                lbl.appendChild(document.createTextNode(' ' + op));
+                block.appendChild(lbl);
+              });
+            } else if (tipo === 'texto_corto' || tipo === 'texto' || tipo === 'corta') {
+              const inp = document.createElement('input');
+              inp.type = 'text';
+              inp.name = `respuestas[${idx}]`;
+              inp.style.cssText = 'width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:14px;';
+              inp.placeholder = 'Escribe tu respuesta corta aquí...';
+              if (q.obligatoria) inp.required = true;
+              block.appendChild(inp);
+            } else if (tipo === 'parrafo' || tipo === 'texto_largo' || tipo === 'larga') {
+              const ta = document.createElement('textarea');
+              ta.name = `respuestas[${idx}]`;
+              ta.rows = 3;
+              ta.style.cssText = 'width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:14px;';
+              ta.placeholder = 'Escribe tu respuesta aquí...';
+              if (q.obligatoria) ta.required = true;
+              block.appendChild(ta);
+            } else {
+              opts.forEach(op => {
+                const lbl = document.createElement('label');
+                lbl.className = 'option-radio-row';
+                const inp = document.createElement('input');
+                inp.type = 'radio';
+                inp.name = `respuestas[${idx}]`;
+                inp.value = op;
+                if (q.obligatoria) inp.required = true;
+                lbl.appendChild(inp);
+                lbl.appendChild(document.createTextNode(' ' + op));
+                block.appendChild(lbl);
+              });
+            }
+            container.appendChild(block);
+          });
+        }
+      } catch (e) {}
+    }
+
     const form = document.getElementById('form-responder-encuesta');
     if (form) form.reset();
 
@@ -4636,9 +4702,7 @@
     if (modal) modal.classList.remove('active');
   }
 
-  function submitSurvey() {
-    closeSurveyModal();
-
+  async function submitSurvey() {
     // Enviar al backend para persistencia exclusiva de este usuario
     try {
       const form = document.getElementById('form-responder-encuesta');
@@ -4646,14 +4710,23 @@
       formData.append('encuesta_id', activeSurveyId);
       formData.append('_token', '{{ csrf_token() }}');
 
-      fetch('{{ route('egresados.encuestas.responder') }}', {
+      const res = await fetch('/egresados/encuestas/' + encodeURIComponent(activeSurveyId) + '/responder', {
         method: 'POST',
         headers: {
           'X-Requested-With': 'XMLHttpRequest'
         },
         body: formData
       });
-    } catch(e) {}
+      if (!res.ok) {
+        alert('Error al guardar la encuesta (HTTP ' + res.status + '). Recarga la página e intenta de nuevo.');
+        return;
+      }
+    } catch(e) {
+      alert('Error de conexión al guardar la encuesta.');
+      return;
+    }
+
+    closeSurveyModal();
 
     // Restaurar textos originales de confirmación de encuesta
     const sentModal = document.getElementById('encuestaEnviadaModal');

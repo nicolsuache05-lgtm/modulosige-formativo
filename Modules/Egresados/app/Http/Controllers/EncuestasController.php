@@ -235,8 +235,42 @@ class EncuestasController extends Controller
 
         $all = array_values(array_merge($custom, $filteredDefaults));
 
+        $dbCounts = [];
+        try {
+            $dbCounts = \Modules\Egresados\Models\EncuestaEnvio::query()
+                ->selectRaw('survey_id, COUNT(DISTINCT user_id) as total')
+                ->groupBy('survey_id')
+                ->pluck('total', 'survey_id')
+                ->toArray();
+        } catch (\Throwable $e) {}
+
+        $jsonCounts = [];
+        $respFile = storage_path('app/sige_respuestas_encuestas.json');
+        if (file_exists($respFile)) {
+            $respList = json_decode(@file_get_contents($respFile), true) ?: [];
+            $seenBySurvey = [];
+            foreach ($respList as $r) {
+                $sid = (string)($r['encuesta_id'] ?? $r['survey_id'] ?? '');
+                $uid = (string)($r['user_id'] ?? $r['egresado_id'] ?? uniqid());
+                if ($sid !== '') {
+                    $seenBySurvey[$sid][$uid] = true;
+                }
+            }
+            foreach ($seenBySurvey as $sid => $users) {
+                $jsonCounts[$sid] = count($users);
+            }
+        }
+
         $now = \Carbon\Carbon::now();
         foreach ($all as &$enc) {
+            $sid = (string)($enc['id'] ?? '');
+            $realCount = max((int)($dbCounts[$sid] ?? 0), (int)($jsonCounts[$sid] ?? 0));
+            if ($realCount > 0 || in_array($sid, $customIds, true)) {
+                $enviadas = (int)($enc['enviadas'] ?? 0);
+                $enc['respondidas'] = $realCount;
+                $enc['pendientes'] = max(0, $enviadas - $realCount);
+                $enc['tasa_respuesta'] = $enviadas > 0 ? min(100, round(($realCount / $enviadas) * 100)) . '%' : '0%';
+            }
             if (in_array($enc['id'], $todasCerradas)) {
                 $enc['status'] = 'CERRADA';
                 $enc['status_pill'] = 'status-gray';
@@ -281,6 +315,7 @@ class EncuestasController extends Controller
     public static function encuestaPermitida(array $encuesta, $user): bool
     {
         if (!$user || !$user->person_id || !$user->roles()->where('slug', 'egresados.egresado')->exists()) return false;
+        if (self::publicoGeneral((string)($encuesta['target'] ?? ''))) return true;
         return self::destinatariosEncuesta((string)($encuesta['target'] ?? ''))
             ->where('person_id', $user->person_id)->exists();
     }
