@@ -53,6 +53,18 @@ class ReportesController extends Controller
         abort_unless($query->delete(), 404);
     }
 
+    /**
+     * Retorna los programas de formación que tienen aprendices asociados en el ERP (extraídos de SICEFA).
+     */
+    public static function getApprenticePrograms()
+    {
+        return Program::whereHas('courses.apprentices')
+            ->orderBy('name')
+            ->get()
+            ->unique(fn ($p) => mb_strtoupper(trim($p->name), 'UTF-8'))
+            ->values();
+    }
+
     public function index(Request $request)
     {
         // Métricas reales y dinámicas
@@ -68,9 +80,9 @@ class ReportesController extends Controller
         $totalGenerados = count($customReports) + 5;
         $totalEgresados = number_format($totalEgresadosCount, 0, ',', '.');
 
-        // Cursos / Programas disponibles para el filtro
-        $programs = Program::orderBy('name')->get();
-        $courses = Course::with('program')->orderBy('code')->get();
+        // Cursos / Programas disponibles únicamente de aprendices registrados (SICEFA)
+        $programs = self::getApprenticePrograms();
+        $courses = Course::with('program')->whereHas('apprentices')->orderBy('code')->get();
         $totalProgramas = $programs->count() ?: 12;
         $totalFormatos = 2;
 
@@ -93,6 +105,35 @@ class ReportesController extends Controller
     }
 
     /**
+     * Valida que la ficha ingresada exista y corresponda al programa de formación seleccionado.
+     */
+    public static function validateProgramFichaMatch(?string $programa, ?string $ficha): ?string
+    {
+        $fichaClean = trim((string) $ficha);
+        if ($fichaClean === '' || in_array(mb_strtoupper($fichaClean, 'UTF-8'), ['TODAS', 'TODOS', 'TODAS LAS FICHAS'], true)) {
+            return null;
+        }
+
+        $course = Course::with('program')->where('code', $fichaClean)->whereHas('apprentices')->first()
+            ?? Course::with('program')->where('code', $fichaClean)->first();
+
+        if (!$course) {
+            return "La ficha '{$fichaClean}' no existe registrada en el sistema.";
+        }
+
+        $progClean = trim((string) $programa);
+        if ($progClean !== '' && !in_array(mb_strtoupper($progClean, 'UTF-8'), ['TODOS', 'TODOS LOS PROGRAMAS', 'TODOS LOS PROGRAMAS (CEFA)', 'GENERAL', 'TODAS LAS ESPECIALIDADES'], true)) {
+            $courseProg = $course->program ? mb_strtoupper(trim((string) $course->program->name), 'UTF-8') : '';
+            $reqProg = mb_strtoupper($progClean, 'UTF-8');
+            if ($courseProg !== $reqProg) {
+                return "La ficha {$fichaClean} no corresponde al programa '{$progClean}'.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Guarda y genera un nuevo reporte configurado a la medida.
      */
     public function store(Request $request)
@@ -103,8 +144,8 @@ class ReportesController extends Controller
             'categoria_reporte' => 'required|in:EMPLEABILIDAD,SEGUIMIENTO,ENCUESTAS,DIRECTORIO',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
-            'fecha_inicio' => 'nullable|date|after_or_equal:today',
-            'fecha_fin' => 'nullable|date|after_or_equal:today|after_or_equal:fecha_inicio',
+            'fecha_inicio' => 'nullable|date',
+            'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
             'formato_exportacion' => 'required|string|in:EXCEL,PDF',
             'columnas' => 'nullable|array',
         ], [
@@ -112,8 +153,13 @@ class ReportesController extends Controller
             'categoria_reporte.required' => 'Debe seleccionar el tipo de reporte.',
             'categoria_reporte.in' => 'Seleccione un tipo de reporte válido.',
             'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
+            'fecha_fin.after_or_equal' => 'La fecha final debe ser igual o posterior a la fecha inicial.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
+
+        if ($matchError = self::validateProgramFichaMatch($request->input('filtro_programa'), $request->input('filtro_ficha'))) {
+            return redirect()->back()->withErrors(['filtro_ficha' => $matchError])->withInput();
+        }
 
         $newId = 'REP_' . (string) \Illuminate\Support\Str::uuid();
         
@@ -147,11 +193,7 @@ class ReportesController extends Controller
             : 'Histórico Completo';
 
         // Calcular métricas REALES según el filtro del software
-        $calcQuery = Apprentice::where(function($q) {
-            $q->whereHas('person.users.roles', function($rq) {
-                $rq->where('slug', 'egresados.egresado');
-            })->orWhere('apprentice_status', 'CERTIFICADO');
-        });
+        $calcQuery = Apprentice::whereHas('person');
 
         if (!empty($pFilter) && !in_array(strtoupper($pFilter), ['TODOS', 'TODOS LOS PROGRAMAS', 'GENERAL', 'TODAS LAS ESPECIALIDADES'])) {
             $calcQuery->whereHas('course.program', function($q) use ($pFilter) {
@@ -164,19 +206,15 @@ class ReportesController extends Controller
             });
         }
 
-        $realCount = $calcQuery->count();
+        $realCount = (clone $calcQuery)->count();
         if ($realCount === 0) {
-            $realCount = Apprentice::where(function($q) {
-                $q->whereHas('person.users.roles', function($rq) {
-                    $rq->where('slug', 'egresados.egresado');
-                })->orWhere('apprentice_status', 'CERTIFICADO');
-            })->count() ?: 6;
+            $realCount = Apprentice::whereHas('person')->count() ?: 6;
         }
 
         $totalCalculado = $realCount;
-        $empleadosCalculados = $totalCalculado;
-        $desempleadosCalculados = 0;
-        $rateVal = 100;
+        $empleadosCalculados = (clone $calcQuery)->where('apprentice_status', 'CERTIFICADO')->count();
+        $desempleadosCalculados = max(0, $totalCalculado - $empleadosCalculados);
+        $rateVal = $totalCalculado > 0 ? round(($empleadosCalculados / $totalCalculado) * 100) : 0;
 
         $newReport = [
             'id' => $newId,

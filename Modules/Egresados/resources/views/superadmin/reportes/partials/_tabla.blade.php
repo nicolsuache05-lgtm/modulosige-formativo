@@ -16,8 +16,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             @php
                 $reportProgramOptions = [['label' => 'Todos los programas', 'value' => '']];
-                foreach (\Modules\SICA\Entities\Program::orderBy('name')->pluck('name')->unique() as $progName) {
-                    $cleanName = trim($progName);
+                $availablePrograms = $programs ?? \Modules\Egresados\Http\Controllers\ReportesController::getApprenticePrograms();
+                foreach ($availablePrograms as $progItem) {
+                    $cleanName = trim(is_object($progItem) ? ($progItem->name ?? '') : (string) $progItem);
                     if ($cleanName !== '') {
                         $reportProgramOptions[] = ['label' => $cleanName, 'value' => $cleanName];
                     }

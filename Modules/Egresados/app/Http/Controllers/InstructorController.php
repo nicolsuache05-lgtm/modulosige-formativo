@@ -193,8 +193,8 @@ class InstructorController extends Controller
         $totalGenerados = count($customReports) + 5;
         $totalEgresados = number_format($totalEgresadosCount, 0, ',', '.');
 
-        $courses = Course::with('program')->orderBy('code')->get();
-        $programs = Program::orderBy('name')->get();
+        $courses = Course::with('program')->whereHas('apprentices')->orderBy('code')->get();
+        $programs = ReportesController::getApprenticePrograms();
         $totalProgramas = $programs->count() ?: 12;
         $totalFormatos = 2;
 
@@ -229,8 +229,8 @@ class InstructorController extends Controller
             'categoria_reporte' => 'required|in:EMPLEABILIDAD,SEGUIMIENTO,ENCUESTAS,DIRECTORIO',
             'filtro_programa' => 'nullable|string',
             'filtro_ficha' => 'nullable|string',
-            'fecha_inicio' => 'nullable|date|after_or_equal:today',
-            'fecha_fin' => 'nullable|date|after_or_equal:today|after_or_equal:fecha_inicio',
+            'fecha_inicio' => 'nullable|date',
+            'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
             'formato_exportacion' => 'required|string|in:EXCEL,PDF',
             'columnas' => 'nullable|array',
         ], [
@@ -238,8 +238,13 @@ class InstructorController extends Controller
             'categoria_reporte.required' => 'Debe seleccionar el tipo de reporte.',
             'categoria_reporte.in' => 'Seleccione un tipo de reporte válido.',
             'tipo_reporte.required' => 'Debe indicar la descripción del reporte.',
+            'fecha_fin.after_or_equal' => 'La fecha final debe ser igual o posterior a la fecha inicial.',
             'formato_exportacion.required' => 'Debe seleccionar el formato de exportación.',
         ]);
+
+        if ($matchError = ReportesController::validateProgramFichaMatch($request->input('filtro_programa'), $request->input('filtro_ficha'))) {
+            return redirect()->back()->withErrors(['filtro_ficha' => $matchError])->withInput();
+        }
 
         $newId = 'REP_' . (string) \Illuminate\Support\Str::uuid();
 
@@ -271,11 +276,7 @@ class InstructorController extends Controller
             ? $request->input('fecha_inicio') . ' al ' . $request->input('fecha_fin')
             : 'Histórico Completo';
 
-        $calcQuery = Apprentice::where(function($q) {
-            $q->whereHas('person.users.roles', function($rq) {
-                $rq->where('slug', 'egresados.egresado');
-            })->orWhere('apprentice_status', 'CERTIFICADO');
-        });
+        $calcQuery = Apprentice::whereHas('person');
 
         if (!empty($pFilter) && !in_array(strtoupper($pFilter), ['TODOS', 'TODOS LOS PROGRAMAS', 'GENERAL', 'TODAS LAS ESPECIALIDADES'])) {
             $calcQuery->whereHas('course.program', function($q) use ($pFilter) {
@@ -288,19 +289,15 @@ class InstructorController extends Controller
             });
         }
 
-        $realCount = $calcQuery->count();
+        $realCount = (clone $calcQuery)->count();
         if ($realCount === 0) {
-            $realCount = Apprentice::where(function($q) {
-                $q->whereHas('person.users.roles', function($rq) {
-                    $rq->where('slug', 'egresados.egresado');
-                })->orWhere('apprentice_status', 'CERTIFICADO');
-            })->count() ?: 6;
+            $realCount = Apprentice::whereHas('person')->count() ?: 6;
         }
 
         $totalCalculado = $realCount;
-        $empleadosCalculados = $totalCalculado;
-        $desempleadosCalculados = 0;
-        $rateVal = 100;
+        $empleadosCalculados = (clone $calcQuery)->where('apprentice_status', 'CERTIFICADO')->count();
+        $desempleadosCalculados = max(0, $totalCalculado - $empleadosCalculados);
+        $rateVal = $totalCalculado > 0 ? round(($empleadosCalculados / $totalCalculado) * 100) : 0;
 
         $newReport = [
             'id' => $newId,

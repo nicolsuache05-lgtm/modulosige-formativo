@@ -101,20 +101,82 @@
                         </h4>
                         <span class="text-[10.5px] text-gray-400 font-medium">Opcional</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    @php
+                        $coursesPayload = ($courses ?? collect())->map(fn ($c) => [
+                            'code' => (string) $c->code,
+                            'program' => $c->program ? trim((string) $c->program->name) : '',
+                        ])->values();
+                    @endphp
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                         x-data="{
+                            programExpanded: false,
+                            programSearch: '',
+                            selectedProgram: 'TODOS',
+                            fichaExpanded: false,
+                            fichaSearch: '',
+                            selectedFicha: '',
+                            allCourses: @js($coursesPayload),
+                            normalize(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); },
+                            closeProgramList() {
+                                this.programExpanded = false;
+                                this.programSearch = this.selectedProgram === 'TODOS' ? '' : this.selectedProgram;
+                            },
+                            closeFichaList() {
+                                this.fichaExpanded = false;
+                                this.fichaSearch = this.selectedFicha;
+                            },
+                            filteredCourses() {
+                                const progNorm = this.normalize(this.selectedProgram);
+                                const q = this.normalize(this.fichaSearch);
+                                return this.allCourses.filter(c => {
+                                    const matchProg = this.selectedProgram === 'TODOS' || this.normalize(c.program) === progNorm;
+                                    const matchQuery = !q || this.normalize(c.code).includes(q) || this.normalize(c.program).includes(q);
+                                    return matchProg && matchQuery;
+                                });
+                            },
+                            selectProgram(progName) {
+                                this.selectedProgram = progName;
+                                this.programSearch = progName === 'TODOS' ? '' : progName;
+                                this.programExpanded = false;
+                                if (this.selectedFicha && progName !== 'TODOS') {
+                                    const progNorm = this.normalize(progName);
+                                    const valid = this.allCourses.some(c => c.code === this.selectedFicha && this.normalize(c.program) === progNorm);
+                                    if (!valid) {
+                                        this.selectedFicha = '';
+                                        this.fichaSearch = '';
+                                    }
+                                }
+                            },
+                            selectFicha(course) {
+                                if (!course) {
+                                    this.selectedFicha = '';
+                                    this.fichaSearch = '';
+                                    this.fichaExpanded = false;
+                                    return;
+                                }
+                                this.selectedFicha = course.code;
+                                this.fichaSearch = course.code;
+                                this.fichaExpanded = false;
+                                if (this.selectedProgram === 'TODOS' && course.program) {
+                                    this.selectedProgram = course.program;
+                                    this.programSearch = course.program;
+                                }
+                            }
+                         }">
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Programa de Formación</label>
-                            <div class="relative" x-data="{ expanded: false, search: '', selected: 'TODOS', closeList() { this.expanded=false; this.search=this.selected==='TODOS' ? '' : this.selected; }, normalize(v) { return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); } }" @click.outside="closeList()" @keydown.escape.stop="closeList()">
-                                <input type="hidden" name="filtro_programa" :value="selected">
+                            <div class="relative" @click.outside="closeProgramList()" @keydown.escape.stop="closeProgramList()">
+                                <input type="hidden" name="filtro_programa" :value="selectedProgram">
                                 <div class="flex items-center bg-gray-50 border border-gray-200 rounded-xl focus-within:border-[#39A900] focus-within:ring-2 focus-within:ring-[#39A900]/20">
-                                    <input type="text" x-ref="programSearch" x-model="search" autocomplete="off" placeholder="Buscar programa..." aria-label="Buscar programa de formación" :aria-expanded="expanded" @focus="expanded=true" @click="expanded=true" @input="expanded=true; selected='TODOS'" @keydown.enter.prevent class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-transparent outline-none rounded-xl">
-                                    <button type="button" aria-label="Mostrar programas" @click="if(expanded) { closeList(); } else { expanded=true; $nextTick(() => $refs.programSearch.focus()); }" class="px-3 py-2 text-[#39A900]"><i class="fa-solid fa-chevron-down" :class="expanded ? 'rotate-180' : ''"></i></button>
+                                    <input type="text" x-ref="programSearch" x-model="programSearch" autocomplete="off" placeholder="Buscar programa..." aria-label="Buscar programa de formación" :aria-expanded="programExpanded" @focus="programExpanded=true" @click="programExpanded=true" @input="programExpanded=true; if(!programSearch.trim()) { selectProgram('TODOS'); programExpanded=true; }" @keydown.enter.prevent class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-transparent outline-none rounded-xl">
+                                    <button type="button" aria-label="Mostrar programas" @click="if(programExpanded) { closeProgramList(); } else { programExpanded=true; $nextTick(() => $refs.programSearch.focus()); }" class="px-3 py-2 text-[#39A900]"><i class="fa-solid fa-chevron-down" :class="programExpanded ? 'rotate-180' : ''"></i></button>
                                 </div>
-                                <div x-show="expanded" x-cloak style="display:none; z-index:60; min-width:100%;" class="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
+                                <div x-show="programExpanded" x-cloak style="display:none; z-index:60; min-width:100%;" class="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
                                     <div class="p-3 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500"><i class="fa-solid fa-list text-[#39A900]"></i> Programas disponibles</div>
                                     <div class="overflow-y-auto" style="max-height:220px">
+                                        <button type="button" data-program="Todos los programas (CEFA)" x-show="!programSearch || normalize($el.dataset.program).includes(normalize(programSearch))" @click="selectProgram('TODOS')" :class="selectedProgram === 'TODOS' ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-3 text-sm border-t border-gray-50 hover:bg-green-50"><i class="fa-solid fa-users text-[#39A900]"></i><span class="flex-1 break-words min-w-0">Todos los programas (CEFA)</span><i x-show="selectedProgram === 'TODOS'" class="fa-solid fa-check text-[#39A900]"></i></button>
                                         @foreach(($programs ?? []) as $prog)
-                                            <button type="button" data-program="{{ $prog->name }}" x-show="!search || normalize($el.dataset.program).includes(normalize(search))" @click="selected=$el.dataset.program; search=selected; expanded=false" :class="selected === $el.dataset.program ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-3 text-sm border-t border-gray-50 hover:bg-green-50"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i><span class="flex-1 break-words min-w-0">{{ $prog->name }}</span><i x-show="selected === $el.dataset.program" class="fa-solid fa-check text-[#39A900]"></i></button>
+                                            <button type="button" data-program="{{ $prog->name }}" x-show="!programSearch || normalize($el.dataset.program).includes(normalize(programSearch))" @click="selectProgram($el.dataset.program)" :class="selectedProgram === $el.dataset.program ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-3 text-sm border-t border-gray-50 hover:bg-green-50"><i class="fa-solid fa-graduation-cap text-[#39A900]"></i><span class="flex-1 break-words min-w-0">{{ $prog->name }}</span><i x-show="selectedProgram === $el.dataset.program" class="fa-solid fa-check text-[#39A900]"></i></button>
                                         @endforeach
                                     </div>
                                 </div>
@@ -122,20 +184,50 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Número de Ficha</label>
-                            <input autocomplete="off" type="text" name="filtro_ficha" 
-                                   class="w-full px-3.5 py-2.5 text-sm bg-gray-50/60 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800 transition" 
-                                   placeholder="Opcional. Ej. 2694551">
+                            <div class="relative" @click.outside="closeFichaList()" @keydown.escape.stop="closeFichaList()">
+                                <input type="hidden" name="filtro_ficha" :value="selectedFicha">
+                                <div class="flex items-center bg-gray-50 border border-gray-200 rounded-xl focus-within:border-[#39A900] focus-within:ring-2 focus-within:ring-[#39A900]/20">
+                                    <input type="text" x-ref="fichaSearch" x-model="fichaSearch" autocomplete="off" placeholder="Opcional. Buscar ficha..." aria-label="Buscar número de ficha" :aria-expanded="fichaExpanded" @focus="fichaExpanded=true" @click="fichaExpanded=true" @input="fichaExpanded=true; selectedFicha=fichaSearch.trim();" @keydown.enter.prevent class="min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-transparent outline-none rounded-xl">
+                                    <button type="button" aria-label="Mostrar fichas" @click="if(fichaExpanded) { closeFichaList(); } else { fichaExpanded=true; $nextTick(() => $refs.fichaSearch.focus()); }" class="px-3 py-2 text-[#39A900]"><i class="fa-solid fa-chevron-down" :class="fichaExpanded ? 'rotate-180' : ''"></i></button>
+                                </div>
+                                <div x-show="fichaExpanded" x-cloak style="display:none; z-index:60; min-width:100%;" class="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
+                                    <div class="p-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-xs font-bold text-gray-500">
+                                        <span><i class="fa-solid fa-hashtag text-[#39A900]"></i> Fichas disponibles</span>
+                                        <span class="text-[10px] font-semibold text-[#39A900]" x-text="filteredCourses().length + ' fichas'"></span>
+                                    </div>
+                                    <div class="overflow-y-auto" style="max-height:220px">
+                                        <button type="button" @click="selectFicha(null)" :class="selectedFicha === '' ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm border-t border-gray-50 hover:bg-green-50">
+                                            <i class="fa-solid fa-layer-group text-[#39A900]"></i>
+                                            <span class="flex-1 min-w-0">Todas las fichas</span>
+                                            <i x-show="selectedFicha === ''" class="fa-solid fa-check text-[#39A900]"></i>
+                                        </button>
+                                        <template x-for="course in filteredCourses()" :key="course.code">
+                                            <button type="button" @click="selectFicha(course)" :class="selectedFicha === course.code ? 'bg-green-50 text-green-800 font-bold' : ''" class="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm border-t border-gray-50 hover:bg-green-50">
+                                                <i class="fa-solid fa-hashtag text-[#39A900] text-xs"></i>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="font-bold text-gray-800" x-text="course.code"></div>
+                                                    <div class="text-[11px] text-gray-500 truncate" x-text="course.program"></div>
+                                                </div>
+                                                <i x-show="selectedFicha === course.code" class="fa-solid fa-check text-[#39A900]"></i>
+                                            </button>
+                                        </template>
+                                        <div x-show="filteredCourses().length === 0" class="p-3 text-center text-xs text-gray-400">
+                                            No hay fichas para este programa o búsqueda.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1.35fr)_minmax(220px,0.65fr)] gap-4 pt-1">
                         <div class="min-w-0">
                             <label class="block text-[11px] font-bold text-[#00131E] uppercase tracking-wide mb-1.5">Rango de Fechas (Desde - Hasta)</label>
                             <div class="flex items-center gap-2">
-                                <input autocomplete="off" type="date" id="fecha_inicio_reporte_instructor" name="fecha_inicio" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha desde"
-                                       onchange="const inicio=this.value; const fin=document.getElementById('fecha_fin_reporte_instructor'); fin.min=inicio || '{{ date('Y-m-d') }}'; if(fin.value && fin.value < fin.min) fin.value='';"
+                                <input autocomplete="off" type="date" id="fecha_inicio_reporte_instructor" name="fecha_inicio" onclick="this.showPicker?.()" title="Seleccionar fecha desde"
+                                       onchange="const inicio=this.value; const fin=document.getElementById('fecha_fin_reporte_instructor'); fin.min=inicio || ''; if(inicio && fin.value && fin.value < inicio) fin.value='';"
                                        class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                                 <span class="text-xs text-gray-400 font-bold">-</span>
-                                <input autocomplete="off" type="date" id="fecha_fin_reporte_instructor" name="fecha_fin" min="{{ date('Y-m-d') }}" onclick="this.showPicker?.()" title="Seleccionar fecha hasta"
+                                <input autocomplete="off" type="date" id="fecha_fin_reporte_instructor" name="fecha_fin" onclick="this.showPicker?.()" title="Seleccionar fecha hasta"
                                        class="min-w-0 w-full px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl cursor-pointer focus:bg-white focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
                             </div>
                         </div>
