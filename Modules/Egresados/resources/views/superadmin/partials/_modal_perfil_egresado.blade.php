@@ -140,21 +140,6 @@
             </div>
 
         </div>
-
-        @unless(request()->routeIs('egresados.instructor.directorio'))
-        <!-- Pie de la Ventana Flotante con Botones Institucionales ERP -->
-        <div class="border-t border-gray-100 px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-end gap-3 bg-[#f8faf9]">
-
-            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                <button type="button" 
-                        @click="openModalPerfilEgresado = false; openModalSeguimiento = true;" 
-                        class="px-5 py-2.5 bg-gradient-to-r from-[#39A900] to-[#2e8b00] hover:from-[#2e8b00] hover:to-[#247000] text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-md shadow-[#39A900]/25 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer flex items-center gap-2 border-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Registrar Seguimiento</span>
-                </button>
-            </div>
-        </div>
-        @endunless
     </div>
 </div>
 

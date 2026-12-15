@@ -157,8 +157,8 @@ class InstructorController extends Controller
         $seguimientosRealizados = $totalEgresados;
         $alertasEnviadas = 0;
 
-        $courses = Course::with('program')->orderBy('code')->get();
-        $programs = Program::orderBy('name')->get();
+        $courses = Course::with('program')->whereHas('apprentices')->orderBy('code')->get();
+        $programs = ReportesController::getApprenticePrograms();
 
         return view('egresados::instructor.directorio', compact(
             'egresados',

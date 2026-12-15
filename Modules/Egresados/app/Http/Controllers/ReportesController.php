@@ -808,12 +808,6 @@ class ReportesController extends Controller
      */
     private function generarExcelOpenXml($reportTitle, $id, $programFilter, $fichaFilter, $targetReport, $columns, $rows)
     {
-        $tempFile = tempnam(sys_get_temp_dir(), 'sena_xlsx_');
-        $zip = new \ZipArchive();
-        if ($zip->open($tempFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \Exception("No se pudo inicializar el archivo Excel (.xlsx)");
-        }
-
         $numCols = count($columns);
         $lastColLetter = $this->getColLetter($numCols);
 
@@ -1192,18 +1186,14 @@ class ReportesController extends Controller
   <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
 </worksheet>';
 
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', $rels);
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
-        $zip->addFromString('xl/workbook.xml', $wb);
-        $zip->addFromString('xl/styles.xml', $styles);
-        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
-        $zip->close();
-
-        $content = file_get_contents($tempFile);
-        @unlink($tempFile);
-
-        return $content;
+        return \Modules\Egresados\Services\SimpleXlsxZipBuilder::buildFromArray([
+            '[Content_Types].xml'        => $contentTypes,
+            '_rels/.rels'                => $rels,
+            'xl/_rels/workbook.xml.rels' => $wbRels,
+            'xl/workbook.xml'            => $wb,
+            'xl/styles.xml'              => $styles,
+            'xl/worksheets/sheet1.xml'   => $sheetXml,
+        ]);
     }
 
     /**

@@ -65,7 +65,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Fecha del Contacto *</label>
-                        <input autocomplete="off" type="date" name="fecha" required min="{{ date('Y-m-d') }}" value="" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
+                        <input autocomplete="off" type="date" name="fecha" required value="" class="w-full px-3 py-2 text-xs font-medium bg-gray-50 border border-gray-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#39A900]/30 focus:border-[#39A900] outline-none transition">
                     </div>
                 </div>
 

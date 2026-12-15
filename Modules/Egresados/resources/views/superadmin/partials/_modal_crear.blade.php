@@ -103,42 +103,13 @@
                         <h4 class="text-sm font-bold text-[#00131E]">Información académica</h4>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación <span class="text-red-500">*</span></label>
-                            <input autocomplete="off" type="text" 
-                                   name="programa" 
-                                   id="crear_programa" 
-                                   list="lista_programas_formacion" 
-                                   required 
-                                   placeholder="Escribe el programa de formación (ej. ADSO, Agropecuaria...)" 
-                                   class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium text-gray-800">
-                            <datalist id="lista_programas_formacion">
-                                <option value="Análisis y Desarrollo de Software (ADSO)">
-                                <option value="Gestión de Empresas Agropecuarias">
-                                <option value="Procesamiento de Alimentos">
-                                <option value="Producción Ganadera">
-                                <option value="Gestión Administrativa">
-                                <option value="Gestión del Talento Humano">
-                                <option value="Contabilización de Operaciones Comerciales y Financieras">
-                                <option value="Producción Agropecuaria Ecológica">
-                                <option value="Riego, Drenaje y Manejo de Suelos Agrícolas">
-                                <option value="Mantenimiento Mecatrónico de Automotores">
-                                <option value="Sistemas">
-                                <option value="Construcción de Edificaciones">
-                                <option value="Cocina">
-                                <option value="Agroindustria">
-                                <option value="Mecanización Agrícola">
-                                <option value="Acuicultura">
-                                <option value="Recursos Humanos">
-                                <option value="Salud Ocupacional">
-                            </datalist>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Código de Ficha <span class="text-red-500">*</span></label>
-                            <input autocomplete="off" type="number" name="ficha" required placeholder="Ej. 3145614" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none transition font-medium">
-                        </div>
-                    </div>
+                    @include('egresados::superadmin.partials._programa_ficha_selector', [
+                        'programInputId' => 'crear_programa',
+                        'fichaInputId' => 'crear_ficha',
+                        'fichaLabel' => 'Código de Ficha',
+                        'programRequired' => true,
+                        'fichaRequired' => true,
+                    ])
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                         <div>

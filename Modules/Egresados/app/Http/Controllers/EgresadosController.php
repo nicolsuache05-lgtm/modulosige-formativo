@@ -2228,8 +2228,13 @@ class EgresadosController extends Controller
         $seguimientosRealizados = $totalEgresados;
         $alertasEnviadas = 0;
 
+        $programs = ReportesController::getApprenticePrograms();
+        $courses = Course::with('program')->whereHas('apprentices')->orderBy('code')->get();
+
         return view('egresados::superadmin.index', compact(
             'egresados',
+            'programs',
+            'courses',
             'totalEgresados',
             'totalActivos',
             'totalInactivos',
@@ -2370,12 +2375,6 @@ class EgresadosController extends Controller
      */
     private function generarExcelEgresadosOpenXml(array $metrics, array $rows): string
     {
-        $tempFile = tempnam(sys_get_temp_dir(), 'egresados_xlsx_');
-        $zip = new \ZipArchive();
-        if ($zip->open($tempFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \Exception("No se pudo inicializar el archivo Excel para el directorio de egresados.");
-        }
-
         $xmlEscape = function($str) {
             return htmlspecialchars((string)$str, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         };
@@ -2625,18 +2624,14 @@ class EgresadosController extends Controller
   ' . $merges . '
 </worksheet>';
 
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', $rootRels);
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
-        $zip->addFromString('xl/workbook.xml', $wb);
-        $zip->addFromString('xl/styles.xml', $styles);
-        $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
-        $zip->close();
-
-        $content = file_get_contents($tempFile);
-        @unlink($tempFile);
-
-        return $content;
+        return \Modules\Egresados\Services\SimpleXlsxZipBuilder::buildFromArray([
+            '[Content_Types].xml'        => $contentTypes,
+            '_rels/.rels'                => $rootRels,
+            'xl/_rels/workbook.xml.rels' => $wbRels,
+            'xl/workbook.xml'            => $wb,
+            'xl/styles.xml'              => $styles,
+            'xl/worksheets/sheet1.xml'   => $sheet,
+        ]);
     }
 
     /**
@@ -2681,7 +2676,10 @@ class EgresadosController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('egresados::superadmin.perfil', compact('apprentice', 'seguimientos'));
+        $programs = ReportesController::getApprenticePrograms();
+        $courses = Course::with('program')->whereHas('apprentices')->orderBy('code')->get();
+
+        return view('egresados::superadmin.perfil', compact('apprentice', 'seguimientos', 'programs', 'courses'));
     }
 
     public function historialSeguimientos($id)
@@ -2716,7 +2714,7 @@ class EgresadosController extends Controller
         $request->validate([
             'egresado_id'          => 'required|integer|exists:apprentices,id',
             'tipo_contacto'        => 'required|string|max:100',
-            'fecha'                => 'required|date|after_or_equal:today',
+            'fecha'                => 'required|date',
             'observaciones'        => 'required|string|max:4000',
             'nuevo_estado_laboral' => 'nullable|string|max:100',
             'empresa_actual'       => 'nullable|string|max:255',
@@ -2853,6 +2851,13 @@ class EgresadosController extends Controller
             return redirect()->back()->with('error', 'El número de documento debe contener solo dígitos válidos (mínimo 5 dígitos).')->withInput();
         }
 
+        if ($matchError = ReportesController::validateProgramFichaMatch($request->input('programa'), $request->input('ficha'))) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $matchError], 422);
+            }
+            return redirect()->back()->with('error', $matchError)->withInput();
+        }
+
         if (!$person) {
             $person = Person::firstOrNew(['document_number' => $cleanDoc]);
             $person->save();
@@ -2936,7 +2941,7 @@ class EgresadosController extends Controller
                 self::savePersonAvatar($person, $request->file('foto'));
             }
 
-            // Actualizar curso y programa según lo que el usuario editó
+            // Actualizar curso y programa según lo que el usuario editó (sin alterar cursos compartidos)
             $cleanFicha = $request->filled('ficha') ? preg_replace('/\D/', '', (string)$request->ficha) : null;
             $progName = $request->filled('programa') ? trim(strip_tags($request->programa)) : null;
 
@@ -2946,6 +2951,10 @@ class EgresadosController extends Controller
             }
 
             $program = self::findOrCreateProgram($progName);
+
+            if (!$course && $program) {
+                $course = Course::where('program_id', $program->id)->first();
+            }
 
             if (!$course && ($cleanFicha || $program)) {
                 $municipalityId = \DB::table('municipalities')->value('id') ?? 1;
@@ -2959,18 +2968,10 @@ class EgresadosController extends Controller
                         'status'          => 'Activo',
                     ]
                 );
-            } elseif ($course && $program) {
-                if ($course->program_id !== $program->id) {
-                    $course->program_id = $program->id;
-                    $course->save();
-                }
             }
 
             if ($course) {
                 $apprentice->course_id = $course->id;
-            } elseif ($program && $apprentice->course) {
-                $apprentice->course->program_id = $program->id;
-                $apprentice->course->save();
             }
 
             // Actualizar estado ocupacional normalizado a enum del ERP
@@ -3136,6 +3137,13 @@ class EgresadosController extends Controller
         $docNumber = (int) preg_replace('/\D/', '', (string)$request->documento);
         if ($docNumber <= 0 || strlen((string)$docNumber) < 5) {
             return redirect()->back()->with('error', 'El número de documento debe contener solo dígitos válidos (mínimo 5 dígitos).')->withInput();
+        }
+
+        if ($matchError = ReportesController::validateProgramFichaMatch($request->input('programa'), $request->input('ficha'))) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $matchError], 422);
+            }
+            return redirect()->back()->with('error', $matchError)->withInput();
         }
 
         // SEGURIDAD: 1. Unicidad del egresado por documento

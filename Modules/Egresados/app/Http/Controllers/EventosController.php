@@ -945,12 +945,6 @@ class EventosController extends Controller
      */
     private function generarExcelEventoOpenXml(array $evento, array $rows): string
     {
-        $tempFile = tempnam(sys_get_temp_dir(), 'evento_xlsx_');
-        $zip = new \ZipArchive();
-        if ($zip->open($tempFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \Exception("No se pudo inicializar el archivo Excel para eventos.");
-        }
-
         $xmlEscape = function($str) {
             return htmlspecialchars((string)$str, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         };
@@ -1154,18 +1148,14 @@ class EventosController extends Controller
   ' . $merges . '
 </worksheet>';
 
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', $rootRels);
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
-        $zip->addFromString('xl/workbook.xml', $wb);
-        $zip->addFromString('xl/styles.xml', $styles);
-        $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
-        $zip->close();
-
-        $content = file_get_contents($tempFile);
-        @unlink($tempFile);
-
-        return $content;
+        return \Modules\Egresados\Services\SimpleXlsxZipBuilder::buildFromArray([
+            '[Content_Types].xml'        => $contentTypes,
+            '_rels/.rels'                => $rootRels,
+            'xl/_rels/workbook.xml.rels' => $wbRels,
+            'xl/workbook.xml'            => $wb,
+            'xl/styles.xml'              => $styles,
+            'xl/worksheets/sheet1.xml'   => $sheet,
+        ]);
     }
 
     /**

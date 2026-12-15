@@ -90,27 +90,14 @@
                         <span>Formación Académica y Estado Ocupacional</span>
                     </h4>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Programa de Formación</label>
-                            <input autocomplete="off" type="text" name="programa" id="edit_programa" list="lista_programas_formacion_edit" placeholder="Escribe el programa de formación" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
-                            <datalist id="lista_programas_formacion_edit">
-                                <option value="Análisis y Desarrollo de Software (ADSO)">
-                                <option value="Gestión de Empresas Agropecuarias">
-                                <option value="Procesamiento de Alimentos">
-                                <option value="Producción Ganadera">
-                                <option value="Gestión Administrativa">
-                                <option value="Gestión del Talento Humano">
-                                <option value="Contabilización de Operaciones Comerciales y Financieras">
-                                <option value="Producción Agropecuaria Ecológica">
-                                <option value="Sistemas">
-                            </datalist>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Código de Ficha SENA</label>
-                            <input autocomplete="off" type="text" name="ficha" id="edit_ficha" placeholder="Ej. 3230026" class="w-full px-3.5 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] outline-none font-medium text-gray-800">
-                        </div>
-                    </div>
+                    @include('egresados::superadmin.partials._programa_ficha_selector', [
+                        'programInputId' => 'edit_programa',
+                        'fichaInputId' => 'edit_ficha',
+                        'fichaLabel' => 'Código de Ficha SENA',
+                        'programRequired' => false,
+                        'fichaRequired' => false,
+                        'syncEvent' => 'sige-editar-programa-ficha-sync',
+                    ])
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1 flex items-center gap-1.5">
@@ -317,20 +304,20 @@
             phoneInput.value = rawPhone;
         }
 
-        // 6. Código de Ficha
-        const fichaInput = document.getElementById('edit_ficha');
-        if (fichaInput) {
-            const rawCode = String(data.code_raw || data.code || data.ficha || '').trim();
-            fichaInput.value = (rawCode && rawCode !== 'N/A' && rawCode !== 'Sin ficha') ? rawCode : '';
-        }
+        // 6 y 7. Código de Ficha y Programa de Formación (sincronizado con selector bonito)
+        const rawCode = String(data.code_raw || data.code || data.ficha || '').trim();
+        const cleanCode = (rawCode && rawCode !== 'N/A' && rawCode !== 'Sin ficha') ? rawCode : '';
+        let rawProg = String(data.program_raw || data.program || data.programa || '').trim();
+        if (rawProg === 'Sin programa' || rawProg === 'N/A') rawProg = '';
 
-        // 7. Programa de Formación
+        const fichaInput = document.getElementById('edit_ficha');
+        if (fichaInput) fichaInput.value = cleanCode;
         const progInput = document.getElementById('edit_programa');
-        if (progInput) {
-            let rawProg = String(data.program_raw || data.program || data.programa || '').trim();
-            if (rawProg === 'Sin programa') rawProg = '';
-            progInput.value = rawProg;
-        }
+        if (progInput) progInput.value = rawProg;
+
+        window.dispatchEvent(new CustomEvent('sige-editar-programa-ficha-sync', {
+            detail: { program: rawProg, ficha: cleanCode }
+        }));
 
         // 8. Estado en SIGE (is_active)
         const activeSelect = document.getElementById('edit_is_active');
