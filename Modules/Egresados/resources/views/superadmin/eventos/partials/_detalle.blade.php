@@ -233,9 +233,25 @@
                     </div>
 
                     <!-- Panel si elige 'Por Programa' -->
-                    <div x-show="tipoDestinatario === 'programa'" x-cloak class="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs space-y-2">
+                    <div x-show="tipoDestinatario === 'programa'" x-cloak class="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs space-y-2"
+                         x-data="{ progOpen: false, programas: [], init() { const dl = document.getElementById('superadmin-event-invite-programs'); if (dl) this.programas = Array.from(dl.querySelectorAll('option')).map(o => o.value).filter(Boolean); }, get filtrados() { const q = (filtroPrograma || '').trim().toLowerCase(); return q ? this.programas.filter(p => p.toLowerCase().includes(q)) : this.programas; } }"
+                         @click.away="progOpen = false" @keydown.escape.stop="progOpen = false">
                         <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Seleccionar Programa de Formación</label>
-                        <input type="text" name="filtro_programa" x-model="filtroPrograma" @input.debounce.300ms="buscarEgresados()" list="superadmin-event-invite-programs" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] outline-none">
+                        <div class="relative flex items-center">
+                            <input type="text" name="filtro_programa" x-model="filtroPrograma" @focus="progOpen = true" @input="progOpen = true" @input.debounce.300ms="buscarEgresados()" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full pl-3.5 pr-10 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 outline-none transition">
+                            <button type="button" @click="progOpen = !progOpen" class="absolute right-0 top-0 bottom-0 px-3 text-[#39A900] cursor-pointer"><i class="fa-solid fa-chevron-down text-xs transition-transform" :class="progOpen ? 'rotate-180' : ''"></i></button>
+                            <div x-show="progOpen" @wheel.stop x-transition style="display:none" class="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-[60] overflow-hidden">
+                                <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-graduation-cap text-[#39A900] mr-1"></i> Programas disponibles</span><span x-text="filtrados.length + ' opciones'"></span></div>
+                                <div style="max-height:160px; overflow-y:auto;">
+                                    <template x-for="prog in filtrados" :key="prog">
+                                        <button type="button" @click="filtroPrograma = prog; progOpen = false; buscarEgresados()" class="w-full text-left px-3 py-2.5 text-xs flex items-center gap-2 hover:bg-emerald-50 transition" :class="filtroPrograma === prog ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                                            <i class="fa-solid fa-graduation-cap text-[#39A900] flex-shrink-0"></i><span class="flex-1 truncate" x-text="prog"></span><i x-show="filtroPrograma === prog" class="fa-solid fa-check text-[#39A900]"></i>
+                                        </button>
+                                    </template>
+                                    <div x-show="filtrados.length === 0" class="p-3 text-xs text-gray-500">No se encontraron programas.</div>
+                                </div>
+                            </div>
+                        </div>
                         <p class="text-[10.5px] text-gray-500 mt-1">Se enviará exclusivamente a los egresados registrados pertenecientes a este programa.</p>
                     </div>
 
@@ -258,8 +274,24 @@
                                        class="w-full pl-8 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-800 focus:bg-white focus:border-[#39A900] outline-none">
                                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
                             </div>
-                            <div>
-                                <input type="text" x-model="filtroPrograma" @input.debounce.300ms="buscarEgresados()" list="superadmin-event-invite-programs" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none">
+                            <div class="relative"
+                                 x-data="{ progOpen: false, programas: [], init() { const dl = document.getElementById('superadmin-event-invite-programs'); if (dl) this.programas = Array.from(dl.querySelectorAll('option')).map(o => o.value).filter(Boolean); }, get filtrados() { const q = (filtroPrograma || '').trim().toLowerCase(); return q ? this.programas.filter(p => p.toLowerCase().includes(q)) : this.programas; } }"
+                                 @click.away="progOpen = false" @keydown.escape.stop="progOpen = false">
+                                <div class="relative flex items-center">
+                                    <input type="text" x-model="filtroPrograma" @focus="progOpen = true" @input="progOpen = true" @input.debounce.300ms="buscarEgresados()" autocomplete="off" placeholder="Escribe o selecciona un programa..." class="w-full pl-3 pr-8 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:bg-white focus:border-[#39A900] outline-none">
+                                    <button type="button" @click="progOpen = !progOpen" class="absolute right-0 top-0 bottom-0 px-2.5 text-[#39A900] cursor-pointer"><i class="fa-solid fa-chevron-down text-[10px] transition-transform" :class="progOpen ? 'rotate-180' : ''"></i></button>
+                                </div>
+                                <div x-show="progOpen" @wheel.stop x-transition style="display:none" class="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl z-[60] overflow-hidden">
+                                    <div class="px-3 py-2 bg-gray-50 border-b border-gray-100 flex justify-between text-[11px] text-gray-500 font-semibold"><span><i class="fa-solid fa-graduation-cap text-[#39A900] mr-1"></i> Programas</span><span x-text="filtrados.length"></span></div>
+                                    <div style="max-height:160px; overflow-y:auto;">
+                                        <template x-for="prog in filtrados" :key="prog">
+                                            <button type="button" @click="filtroPrograma = prog; progOpen = false; buscarEgresados()" class="w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-emerald-50 transition" :class="filtroPrograma === prog ? 'bg-emerald-50 font-bold text-emerald-800' : 'text-gray-700'">
+                                                <i class="fa-solid fa-graduation-cap text-[#39A900] flex-shrink-0"></i><span class="flex-1 truncate" x-text="prog"></span><i x-show="filtroPrograma === prog" class="fa-solid fa-check text-[#39A900]"></i>
+                                            </button>
+                                        </template>
+                                        <div x-show="filtrados.length === 0" class="p-3 text-xs text-gray-500">No se encontraron programas.</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

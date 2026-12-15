@@ -61,7 +61,7 @@
   <div class="notif-dropdown-container">
     <button type="button" class="icon-btn notif-toggle-btn" id="notifBtn" title="Notificaciones" aria-label="Notificaciones" onclick="toggleNotificationDropdown(event)">
       <i class="fa-regular fa-bell"></i>
-      <span class="dot notif-badge-dot {{ $unreadCount > 0 ? 'has-unread' : '' }}" id="notifBadgeDot"></span>
+      <span class="dot notif-badge-dot {{ $unreadCount > 0 ? 'has-unread' : '' }}" id="notifBadgeDot" style="{{ $unreadCount > 0 ? '' : 'display:none !important;' }}"></span>
     </button>
 
     <!-- Menú Desplegable de Notificaciones -->
@@ -281,7 +281,7 @@
     display: none;
   }
   .notif-badge-dot {
-    display: none;
+    display: none !important;
   }
   .notif-badge-dot.has-unread {
     display: flex !important;
@@ -1198,7 +1198,13 @@
     }
 
     if (badgeDot) {
-      badgeDot.style.display = unreadItems.length > 0 ? 'flex' : 'none';
+      if (unreadItems.length > 0) {
+        badgeDot.classList.add('has-unread');
+        badgeDot.style.setProperty('display', 'flex', 'important');
+      } else {
+        badgeDot.classList.remove('has-unread');
+        badgeDot.style.setProperty('display', 'none', 'important');
+      }
     }
   }
 

@@ -26,7 +26,16 @@
                 </div>
             </div>
 
-            <div class="relative" x-data="{ open: false, selected: '', options: [{'value': '', 'label': 'Todos los tipos', 'icon': 'fa-layer-group'}, {'value': 'Feria', 'label': 'Feria laboral', 'icon': 'fa-briefcase'}, {'value': 'Taller', 'label': 'Taller práctico', 'icon': 'fa-screwdriver-wrench'}, {'value': 'Encuentro', 'label': 'Encuentro institucional', 'icon': 'fa-users'}, {'value': 'Hackathon', 'label': 'Concurso', 'icon': 'fa-trophy'}, {'value': 'Conferencia', 'label': 'Conferencia', 'icon': 'fa-chalkboard-user'}] }" @sige-event-reset.window="selected = ''; open = false" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
+            @php
+                $baseTipos = ['Feria Laboral', 'Taller', 'Encuentro Institucional', 'Concurso', 'Conferencia'];
+                $extraTipos = collect($eventos ?? [])->map(fn($e) => trim((string)(is_array($e) ? ($e['tipo'] ?? '') : ($e->tipo ?? ''))))->filter(fn($t) => $t !== '' && !in_array($t, $baseTipos, true))->unique()->values();
+                $filterTypeOptions = array_merge(
+                    [['value' => '', 'label' => 'Todos los tipos', 'icon' => 'fa-layer-group']],
+                    array_map(fn($t) => ['value' => $t, 'label' => $t, 'icon' => 'fa-tag'], $baseTipos),
+                    $extraTipos->map(fn($t) => ['value' => $t, 'label' => $t, 'icon' => 'fa-tag'])->all()
+                );
+            @endphp
+            <div class="relative" x-data="{ open: false, selected: '', options: @js($filterTypeOptions) }" @sige-event-reset.window="selected = ''; open = false" @click.away="open = false" @keydown.escape="open = false; $refs.trigger.focus()">
                 <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1" for="eventTypeFilter-trigger">Tipo de Evento</label>
                 <input type="hidden" id="eventTypeFilter" :value="selected">
                 <button id="eventTypeFilter-trigger" x-ref="trigger" type="button" @click="open = !open" :aria-expanded="open.toString()" class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 flex items-center justify-between gap-2 hover:border-emerald-600 focus:border-emerald-600 outline-none transition">
