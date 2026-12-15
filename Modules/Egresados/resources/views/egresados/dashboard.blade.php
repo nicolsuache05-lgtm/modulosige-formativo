@@ -2542,7 +2542,7 @@
             $invEventId = 'event-inv-' . ($primeraInv['id'] ?? $primeraInvKey);
             $invEventTitle = $primeraInv['title'] ?? 'Evento Institucional CEFA';
           @endphp
-          <div id="banner-invitacion-evento" data-event-id="{{ $invEventId }}" data-event-title="{{ $invEventTitle }}" style="background: linear-gradient(135deg, #00131E 0%, #002336 100%); border-left: 5px solid #39A900; border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 16px rgba(0,19,30,0.12); transition: all 0.3s ease;">
+          <div id="banner-invitacion-evento" style="display:none !important;" data-event-id="{{ $invEventId }}" data-event-title="{{ $invEventTitle }}" style="background: linear-gradient(135deg, #00131E 0%, #002336 100%); border-left: 5px solid #39A900; border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 16px rgba(0,19,30,0.12); transition: all 0.3s ease;">
             <div style="display: flex; align-items: center; gap: 14px;">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #39A900; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0;">
                 <i class="fa-solid fa-paper-plane"></i>
@@ -5031,7 +5031,28 @@
       });
       listEl.innerHTML = html;
 
-      if (badgeDot) badgeDot.style.display = 'flex';
+      const seenKey = 'sige_egresado_notifs_seen_count_{{ auth()->id() }}';
+      const alreadySeen = localStorage.getItem(seenKey) === String(notifItems.length);
+      if (badgeDot) {
+        if (alreadySeen) {
+          badgeDot.classList.remove('has-unread');
+          badgeDot.style.setProperty('display', 'none', 'important');
+        } else {
+          badgeDot.classList.add('has-unread');
+          badgeDot.style.setProperty('display', 'flex', 'important');
+        }
+      }
+      const notifBtn = document.getElementById('notifBtn');
+      if (notifBtn && !notifBtn.dataset.seenBound) {
+        notifBtn.dataset.seenBound = '1';
+        notifBtn.addEventListener('click', () => {
+          localStorage.setItem(seenKey, String(notifItems.length));
+          if (badgeDot) {
+            badgeDot.classList.remove('has-unread');
+            badgeDot.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
       if (badgeCount) {
         badgeCount.textContent = `${notifItems.length} pendientes`;
         badgeCount.style.background = '#FEF2F2';
