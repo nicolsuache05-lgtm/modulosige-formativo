@@ -1053,7 +1053,7 @@
         </div>
 
         <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-5">
-            <form :action="'{{ url('egresados/superadmin/noticias') }}/' + encodeURIComponent(noticiaActiva.id)" method="POST" enctype="multipart/form-data" class="space-y-5">
+            <form :action="'{{ url('egresados/superadmin/noticias') }}/' + encodeURIComponent(noticiaActiva.id)" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{ editImageError: false }" @submit="if (!imagePreview && !(imageUrlInput || '').trim()) { $event.preventDefault(); editImageError = true; }">
                 @csrf
                 @method('PUT')
 
@@ -1167,6 +1167,9 @@
                     </div>
 
                     <!-- Vista Previa -->
+                    <p x-show="editImageError" x-cloak class="mt-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> La imagen de la noticia es un campo obligatorio.
+                    </p>
                     <template x-if="imagePreview">
                         <div class="mt-3 relative group">
                             <img :src="imagePreview" alt="Vista previa" class="w-full h-44 object-cover rounded-xl shadow-sm border border-gray-200">
