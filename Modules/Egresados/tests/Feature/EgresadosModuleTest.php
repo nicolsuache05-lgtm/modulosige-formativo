@@ -49,10 +49,8 @@ class EgresadosModuleTest extends TestCase
      */
     public function test_superadmin_routes(): void
     {
-        $user = User::where('email', 'superadmin.egresados@sena.edu.co')->first();
-        if (!$user) {
-            $user = User::first();
-        }
+        $user = User::whereHas('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))->first()
+            ?? User::first();
 
         $this->actingAs($user);
 
@@ -121,10 +119,8 @@ class EgresadosModuleTest extends TestCase
      */
     public function test_instructor_routes(): void
     {
-        $user = User::where('email', 'instructor.egresados@sena.edu.co')->first();
-        if (!$user) {
-            $user = User::first();
-        }
+        $user = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))->first()
+            ?? User::first();
 
         $this->actingAs($user);
 
@@ -164,10 +160,8 @@ class EgresadosModuleTest extends TestCase
      */
     public function test_egresado_routes(): void
     {
-        $user = User::where('email', 'egresado.sige@sena.edu.co')->first();
-        if (!$user) {
-            $user = User::first();
-        }
+        $user = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))->first()
+            ?? User::first();
 
         $this->actingAs($user);
 
@@ -194,7 +188,7 @@ class EgresadosModuleTest extends TestCase
         $response = $this->get('/egresados');
         $response->assertOk()->assertDontSee('NOTICIA TEST QUE DEBE DESAPARECER');
 
-        $user = User::where('email', 'egresado.sige@sena.edu.co')->first() ?? User::first();
+        $user = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))->first() ?? User::first();
         $this->actingAs($user);
 
         $dashboardResponse = $this->get('/egresados/dashboard-egresado');
@@ -223,7 +217,7 @@ class EgresadosModuleTest extends TestCase
             $this->assertTrue($encuestas->firstWhere('id', 'ENC-TEST-VENCIDA')['auto_cerrada']);
             $this->assertSame('ACTIVA', $encuestas->firstWhere('id', 'ENC-TEST-VIGENTE')['status']);
 
-            $user = User::where('email', 'egresado.sige@sena.edu.co')->first() ?? User::first();
+            $user = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))->first() ?? User::first();
             $this->actingAs($user)
                 ->from('/egresados/encuestas-egresado')
                 ->post('/egresados/encuestas/ENC-TEST-VENCIDA/responder')

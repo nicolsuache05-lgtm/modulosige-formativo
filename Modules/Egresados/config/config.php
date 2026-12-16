@@ -9,8 +9,8 @@ return [
         'timeout'    => (int) env('SIGE_TIMEOUT', 60),
     ],
     'security' => [
-        'superadmin_email'         => env('SIGE_SUPERADMIN_EMAIL', 'superadmin.egresados@sena.edu.co'),
-        'superadmin_nickname'      => env('SIGE_SUPERADMIN_NICKNAME', 'superadmin_egresados'),
+        'superadmin_email'         => env('SIGE_SUPERADMIN_EMAIL'),
+        'superadmin_nickname'      => env('SIGE_SUPERADMIN_NICKNAME'),
         'session_timeout_seconds'  => (int) env('SIGE_SESSION_TIMEOUT', 300), // 5 minutos exactos de inactividad
         'session_warning_seconds'  => (int) env('SIGE_SESSION_WARNING', 60),  // Advertencia a los 60 segundos restantes (4 minutos transcurridos)
         'rate_limit_max_attempts'  => (int) env('SIGE_RATE_LIMIT_ATTEMPTS', 5),

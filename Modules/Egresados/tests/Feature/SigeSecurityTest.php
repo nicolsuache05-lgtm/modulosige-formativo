@@ -46,23 +46,18 @@ class SigeSecurityTest extends TestCase
             \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
         ]);
 
-        // 1. Obtener o inicializar Superadministrador legítimo
-        $this->superadminUser = User::where('email', config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'))->first();
-        if (!$this->superadminUser) {
-            $this->superadminUser = User::where('nickname', 'superadmin_egresados')->first();
-        }
+        // 1. Obtener Superadministrador legítimo por rol RBAC
+        $this->superadminUser = User::whereHas('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))->firstOrFail();
 
-        // 2. Obtener o inicializar Instructor legítimo
-        $this->instructorUser = User::where('email', 'instructor.egresados@sena.edu.co')->first();
-        if (!$this->instructorUser) {
-            $this->instructorUser = User::where('nickname', 'instructor_egresados')->first();
-        }
+        // 2. Obtener Instructor legítimo por rol RBAC (sin rol superadmin)
+        $this->instructorUser = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))
+            ->firstOrFail();
 
-        // 3. Obtener o inicializar Egresado legítimo
-        $this->egresadoUser = User::where('email', 'egresado.sige@sena.edu.co')->first();
-        if (!$this->egresadoUser) {
-            $this->egresadoUser = User::where('nickname', 'egresado_sige')->first();
-        }
+        // 3. Obtener Egresado legítimo por rol RBAC (sin rol superadmin ni instructor)
+        $this->egresadoUser = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin', 'egresados.instructor', 'sigac.instructor']))
+            ->firstOrFail();
     }
 
     /**

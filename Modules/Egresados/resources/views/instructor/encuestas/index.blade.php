@@ -29,8 +29,9 @@
     <!-- html2pdf.js CDN para exportación a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <!-- ApexCharts CDN para análisis visual y gráficas estadísticas -->
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Highcharts + 3D para gráficas institucionales -->
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts-3d.js"></script>
 
     <style>
       :root {
@@ -454,6 +455,9 @@
 
       <!-- 1. Estadísticas Superiores -->
       @include('egresados::instructor.encuestas.partials._estadisticas')
+
+      <!-- 1.5 Gráficas Institucionales SIGE (mismo diseño del Dashboard) -->
+      @include('egresados::partials._encuestas_dashboard_charts')
 
       <!-- Layout de la Grilla (Tabla 2/3 + Detalle 1/3) -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
