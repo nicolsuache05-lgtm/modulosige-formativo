@@ -1263,7 +1263,7 @@
               <i class="fa-solid fa-arrow-trend-up"></i>
               <span>↑ Registros en sistema</span>
             </div>
-            <a href="{{ route('egresados.instructor.directorio') }}" class="stat-link">
+            <a href="{{ route('egresados.instructor.directorio') }}" onclick="event.preventDefault(); abrirDetalleKpiModal('egresados', '{{ route('egresados.instructor.directorio') }}');" class="stat-link">
               <span>Ver detalle</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -1286,7 +1286,7 @@
               <i class="fa-solid fa-circle-check"></i>
               <span>En seguimiento activo</span>
             </div>
-            <a href="{{ route('egresados.instructor.directorio') }}" class="stat-link">
+            <a href="{{ route('egresados.instructor.directorio') }}" onclick="event.preventDefault(); abrirDetalleKpiModal('fichas', '{{ route('egresados.instructor.directorio') }}');" class="stat-link">
               <span>Ver detalle</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -1307,7 +1307,7 @@
               <i class="fa-solid fa-circle-check"></i>
               <span>Creadas en sistema</span>
             </div>
-            <a href="{{ route('egresados.instructor.encuestas.index') }}" class="stat-link">
+            <a href="{{ route('egresados.instructor.encuestas.index') }}" onclick="event.preventDefault(); abrirDetalleKpiModal('encuestas', '{{ route('egresados.instructor.encuestas.index') }}');" class="stat-link">
               <span>Ver detalle</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -1328,7 +1328,7 @@
               <i class="fa-solid fa-bullhorn"></i>
               <span>Próximos eventos</span>
             </div>
-            <a href="{{ route('egresados.instructor.eventos.index') }}" class="stat-link">
+            <a href="{{ route('egresados.instructor.eventos.index') }}" onclick="event.preventDefault(); abrirDetalleKpiModal('eventos', '{{ route('egresados.instructor.eventos.index') }}');" class="stat-link">
               <span>Ver detalle</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -1349,7 +1349,7 @@
               <i class="fa-solid fa-file-circle-check"></i>
               <span>Generados en módulo</span>
             </div>
-            <a href="{{ route('egresados.instructor.reportes.index') }}" class="stat-link">
+            <a href="{{ route('egresados.instructor.reportes.index') }}" onclick="event.preventDefault(); abrirDetalleKpiModal('reportes', '{{ route('egresados.instructor.reportes.index') }}');" class="stat-link">
               <span>Ver detalle</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
@@ -2272,5 +2272,100 @@
 </script>
 @include('egresados::superadmin.partials._modal_alertas')
 @include('egresados::partials._record_pagination')
+
+<!-- Modal Detalle KPI con Gráfica ERP -->
+<div id="modalDetalleKpi" onclick="if(event.target===this) cerrarDetalleKpiModal();" style="display:none; position:fixed; inset:0; background:rgba(0,19,30,0.58); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:99999; padding:16px;">
+  <div style="background:#ffffff; border-radius:20px; width:92%; max-width:560px; overflow:hidden; box-shadow:0 24px 60px rgba(0,19,30,0.35); border:1px solid #e2e8f0;" onclick="event.stopPropagation()">
+    <div style="background:linear-gradient(135deg, #00131E 0%, #002336 62%, #14532D 100%); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid #39A900;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div id="kpiModalIconBox" style="width:40px; height:40px; border-radius:12px; background:rgba(57,169,0,0.22); border:1px solid rgba(98,227,29,0.45); display:flex; align-items:center; justify-content:center; color:#62E31D; font-size:17px;">
+          <i class="fa-solid fa-chart-column"></i>
+        </div>
+        <div>
+          <h3 id="kpiModalTitle" style="margin:0; font-size:16px; font-weight:800; color:#ffffff;">Detalle</h3>
+          <p id="kpiModalSubtitle" style="margin:2px 0 0 0; font-size:11px; color:rgba(255,255,255,0.78);">Resumen estadístico en el sistema</p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarDetalleKpiModal()" style="width:32px; height:32px; border-radius:999px; background:rgba(255,255,255,0.12); color:#ffffff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div style="padding:18px 20px;">
+      <div id="kpiModalChart" style="width:100%; height:240px;"></div>
+    </div>
+    <div style="padding:12px 20px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <button type="button" onclick="cerrarDetalleKpiModal()" style="padding:8px 16px; border-radius:999px; border:1px solid #cbd5e1; background:#ffffff; color:#00131E; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>
+      <a id="kpiModalGoBtn" href="#" style="padding:8px 18px; border-radius:999px; background:linear-gradient(135deg, #39A900 0%, #2d8500 100%); color:#ffffff; font-size:12px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(57,169,0,0.28);">
+        <span>Ir al módulo</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function abrirDetalleKpiModal(tipo, url) {
+    const modal = document.getElementById('modalDetalleKpi');
+    if (!modal) return;
+    const totals = {
+      egresados: {{ (int) ($totalEgresados ?? 0) }},
+      fichas: {{ (int) ($totalFichas ?? 0) }},
+      encuestas: {{ (int) ($totalEncuestas ?? 0) }},
+      eventos: {{ (int) ($totalEventos ?? 0) }},
+      reportes: {{ (int) ($totalReportes ?? 0) }}
+    };
+    const meta = {
+      egresados: { title: 'Total de Egresados', sub: 'Comparativa frente a los demás registros', icon: 'fa-graduation-cap' },
+      fichas: { title: 'Fichas Asignadas', sub: 'Comparativa frente a los demás registros', icon: 'fa-layer-group' },
+      encuestas: { title: 'Encuestas Creadas', sub: 'Comparativa frente a los demás registros', icon: 'fa-clipboard-list' },
+      eventos: { title: 'Eventos Programados', sub: 'Comparativa frente a los demás registros', icon: 'fa-calendar-check' },
+      reportes: { title: 'Reportes Generados', sub: 'Comparativa frente a los demás registros', icon: 'fa-file-lines' }
+    }[tipo] || { title: 'Detalle', sub: 'Resumen del sistema', icon: 'fa-chart-column' };
+
+    document.getElementById('kpiModalTitle').textContent = meta.title + ': ' + (totals[tipo] ?? 0).toLocaleString();
+    document.getElementById('kpiModalSubtitle').textContent = meta.sub;
+    document.getElementById('kpiModalIconBox').innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
+    document.getElementById('kpiModalGoBtn').href = url || '#';
+    modal.style.display = 'flex';
+
+    if (typeof Highcharts !== 'undefined') {
+      const labels = ['Egresados', 'Fichas', 'Encuestas', 'Eventos', 'Reportes'];
+      const keys = ['egresados', 'fichas', 'encuestas', 'eventos', 'reportes'];
+      const data = keys.map(k => ({
+        name: labels[keys.indexOf(k)],
+        y: totals[k],
+        color: k === tipo ? '#39A900' : '#cbd5e1'
+      }));
+      Highcharts.chart('kpiModalChart', {
+        chart: { type: 'column', backgroundColor: 'transparent', height: 240, style: { fontFamily: 'Poppins, Nunito, sans-serif' }, options3d: { enabled: true, alpha: 8, beta: 12, depth: 36 } },
+        title: { text: null },
+        credits: { enabled: false },
+        legend: { enabled: false },
+        xAxis: { categories: labels, labels: { style: { color: '#00131E', fontSize: '11px', fontWeight: '700' } }, gridLineColor: 'transparent' },
+        yAxis: { allowDecimals: false, title: { text: null }, labels: { style: { color: '#64748b', fontSize: '10px' } }, gridLineColor: 'rgba(0,19,30,0.06)' },
+        tooltip: {
+          outside: true, useHTML: true, backgroundColor: '#00131E', borderColor: '#39A900', borderWidth: 1.5, borderRadius: 14, padding: 10,
+          style: { color: '#ffffff', fontSize: '11.5px' },
+          headerFormat: '<div style="color:#62E31D; font-weight:800; font-size:11px;">{point.key}</div>',
+          pointFormat: '<div>Total: <b>{point.y}</b></div>'
+        },
+        plotOptions: {
+          column: {
+            depth: 28, borderWidth: 0, borderRadius: 6,
+            dataLabels: {
+              enabled: true, y: -10, backgroundColor: '#00131E', borderColor: '#39A900', borderWidth: 1, borderRadius: 999, padding: 4,
+              style: { fontSize: '10px', fontWeight: '800', color: '#ffffff', textOutline: 'none' }
+            }
+          }
+        },
+        series: [{ name: 'Registros', data }]
+      });
+    }
+  }
+  function cerrarDetalleKpiModal() {
+    const modal = document.getElementById('modalDetalleKpi');
+    if (modal) modal.style.display = 'none';
+  }
+</script>
 </body>
 </html>
