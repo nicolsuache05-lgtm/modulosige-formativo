@@ -784,63 +784,122 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        background: var(--forest);
+        width: 100%;
+        background: linear-gradient(135deg, #00131E 0%, #001A29 100%);
         color: #ffffff;
-        border: none;
-        padding: 11px 18px;
+        border: 1.5px solid rgba(57, 169, 0, 0.35);
+        padding: 12px 18px;
         border-radius: 12px;
         font-size: 13px;
         font-weight: 700;
         text-decoration: none;
         cursor: pointer;
         transition: all 0.2s ease;
-        box-shadow: 0 4px 12px rgba(1, 56, 25, 0.15);
+        box-shadow: 0 4px 14px rgba(0, 19, 30, 0.15);
         text-align: center;
       }
       .btn-cta-detail:hover {
-        background: var(--green);
+        background: linear-gradient(135deg, #002336 0%, #00324D 100%);
+        border-color: #62E31D;
         color: #ffffff;
         transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(57, 169, 0, 0.25);
-      }
-
-      .btn-secondary-action {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        background: var(--green-soft);
-        color: var(--forest);
-        border: 1px solid rgba(57, 169, 0, 0.25);
-        padding: 10px 18px;
-        border-radius: 12px;
-        font-size: 12.5px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s ease;
-      }
-      .btn-secondary-action:hover {
-        background: #d8f3de;
+        box-shadow: 0 6px 18px rgba(0, 19, 30, 0.22);
       }
 
       .btn-edit-action {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        background: #fef3c7;
-        color: #b45309;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-        padding: 10px 18px;
+        gap: 8px;
+        width: 100%;
+        background: linear-gradient(135deg, #39A900 0%, #2d8500 100%);
+        color: #ffffff;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px rgba(57, 169, 0, 0.25);
+        text-align: center;
+      }
+      .btn-edit-action:hover {
+        background: linear-gradient(135deg, #2d8500 0%, #226300 100%);
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(57, 169, 0, 0.35);
+      }
+
+      .btn-secondary-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: #EAF7EE;
+        color: #166534;
+        border: 1.5px solid #BBF7D0;
+        padding: 11px 18px;
         border-radius: 12px;
         font-size: 12.5px;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.2s ease;
+        text-align: center;
       }
-      .btn-edit-action:hover {
-        background: #fde68a;
-        color: #92400e;
+      .btn-secondary-action:hover {
+        background: #dcfce7;
+        border-color: #39A900;
+        transform: translateY(-1px);
+      }
+
+      .btn-toggle-danger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: #FFF1F2;
+        color: #BE123C;
+        border: 1.5px solid #FECDD3;
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 3px 10px rgba(190, 18, 60, 0.08);
+        text-align: center;
+      }
+      .btn-toggle-danger:hover {
+        background: #FFE4E6;
+        border-color: #FB7185;
+        transform: translateY(-1px);
+      }
+
+      .btn-toggle-activate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: #ECFDF5;
+        color: #047857;
+        border: 1.5px solid #A7F3D0;
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 3px 10px rgba(4, 120, 87, 0.08);
+        text-align: center;
+      }
+      .btn-toggle-activate:hover {
+        background: #D1FAE5;
+        border-color: #34D399;
+        transform: translateY(-1px);
       }
 
       /* Pagination */
@@ -1262,34 +1321,36 @@
           </div>
 
           <!-- Botones de Acción -->
-          <button type="button" 
-              id="detailFullBtn" 
-              @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) { populateModalPerfilEgresado(window.currentSelectedEgresado); loadSeguimientosEgresado(window.currentSelectedEgresado.id); }"
-              class="btn-cta-detail cursor-pointer">
-            <span>Ver Perfil Completo</span>
-            <i class="fa-solid fa-arrow-right text-xs"></i>
-          </button>
-
-          <button type="button" 
-              @click="openEditarModal(); openModalEditar = true;" 
-              class="btn-edit-action cursor-pointer">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>Editar Datos</span>
-          </button>
-
-          <button type="button" @click="openModalSeguimiento = true" class="btn-secondary-action cursor-pointer">
-            <i class="fa-solid fa-notes-medical"></i>
-            <span>Registrar Seguimiento</span>
-          </button>
-
-          <!-- Botón Activar / Desactivar Egresado en Panel -->
-          <form id="detailToggleForm" action="" method="POST" style="margin-top:8px;" onsubmit="event.preventDefault(); openConfirmToggleModal();">
-            @csrf
-            <button type="submit" id="detailToggleBtn" class="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border transition">
-              <i id="detailToggleIcon" class="fa-solid fa-toggle-on"></i>
-              <span id="detailToggleText">Desactivar Egresado</span>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+            <button type="button" 
+                id="detailFullBtn" 
+                @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) { populateModalPerfilEgresado(window.currentSelectedEgresado); loadSeguimientosEgresado(window.currentSelectedEgresado.id); }"
+                class="btn-cta-detail cursor-pointer">
+              <span>Ver Perfil Completo</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
             </button>
-          </form>
+
+            <button type="button" 
+                @click="openEditarModal(); openModalEditar = true;" 
+                class="btn-edit-action cursor-pointer">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Editar Datos</span>
+            </button>
+
+            <button type="button" @click="openModalSeguimiento = true" class="btn-secondary-action cursor-pointer">
+              <i class="fa-solid fa-notes-medical"></i>
+              <span>Registrar Seguimiento</span>
+            </button>
+
+            <!-- Botón Activar / Desactivar Egresado en Panel -->
+            <form id="detailToggleForm" action="" method="POST" style="margin:0;" onsubmit="event.preventDefault(); openConfirmToggleModal();">
+              @csrf
+              <button type="submit" id="detailToggleBtn" class="btn-toggle-danger cursor-pointer">
+                <i id="detailToggleIcon" class="fa-solid fa-user-xmark"></i>
+                <span id="detailToggleText">Desactivar Egresado</span>
+              </button>
+            </form>
+          </div>
 
         </div>
 
@@ -1360,11 +1421,11 @@
                 return false;
             };
             if (data.is_active) {
-                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 hover:bg-rose-50 transition cursor-pointer';
+                toggleBtn.className = 'btn-toggle-danger cursor-pointer';
                 toggleIcon.className = 'fa-solid fa-user-xmark';
                 toggleText.innerText = 'Desactivar Egresado';
             } else {
-                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer';
+                toggleBtn.className = 'btn-toggle-activate cursor-pointer';
                 toggleIcon.className = 'fa-solid fa-user-check';
                 toggleText.innerText = 'Activar Egresado';
             }

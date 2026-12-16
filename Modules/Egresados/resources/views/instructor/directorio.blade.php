@@ -1268,29 +1268,29 @@
               <button type="button" 
                       id="detailFullBtn" 
                       @click="openModalPerfilEgresado = true; if(window.currentSelectedEgresado) { populateModalPerfilEgresado(window.currentSelectedEgresado); loadSeguimientosEgresado(window.currentSelectedEgresado.id); }"
-                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#39A900] to-[#2e8b00] hover:from-[#2e8b00] hover:to-[#247000] text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-[#39A900]/25 cursor-pointer">
+                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[#00131E] to-[#001A29] hover:from-[#002336] hover:to-[#00324D] border-[1.5px] border-[#39A900]/35 hover:border-[#62E31D] text-white text-[13px] font-bold rounded-xl transition shadow-md shadow-[#00131E]/15 hover:-translate-y-0.5 cursor-pointer">
                 <span>Ver Perfil Completo</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </button>
 
               <button type="button" 
                       @click="openEditarModal(); openModalEditar = true;" 
-                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-bold rounded-xl border border-gray-200 transition cursor-pointer">
-                <i class="fa-solid fa-pen-to-square text-[#39A900]"></i>
+                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[#39A900] to-[#2d8500] hover:from-[#2d8500] hover:to-[#226300] text-white text-[13px] font-bold rounded-xl transition shadow-md shadow-[#39A900]/25 hover:-translate-y-0.5 cursor-pointer">
+                <i class="fa-solid fa-pen-to-square"></i>
                 <span>Editar Datos</span>
               </button>
 
               <button type="button" 
                       @click="openModalSeguimiento = true" 
-                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#EAF7EE] hover:bg-[#dcfce7] text-[#166534] text-xs sm:text-sm font-bold rounded-xl border border-[#BBF7D0] transition cursor-pointer">
+                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#EAF7EE] hover:bg-[#dcfce7] text-[#166534] text-[12.5px] font-bold rounded-xl border-[1.5px] border-[#BBF7D0] hover:border-[#39A900] hover:-translate-y-0.5 transition cursor-pointer">
                 <i class="fa-solid fa-notes-medical"></i>
                 <span>Registrar Seguimiento</span>
               </button>
 
               <form id="detailToggleForm" action="" method="POST" onsubmit="event.preventDefault(); openConfirmToggleModal();">
                 @csrf
-                <button type="submit" id="detailToggleBtn" class="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold border transition">
-                  <i id="detailToggleIcon" class="fa-solid fa-toggle-on"></i>
+                <button type="submit" id="detailToggleBtn" class="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[12.5px] font-bold border-[1.5px] border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-400 hover:-translate-y-0.5 transition shadow-xs">
+                  <i id="detailToggleIcon" class="fa-solid fa-user-xmark"></i>
                   <span id="detailToggleText">Desactivar Egresado</span>
                 </button>
               </form>
@@ -1443,11 +1443,11 @@
                 return false;
             };
             if (data.is_active) {
-                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 hover:bg-rose-50 transition cursor-pointer';
+                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[12.5px] font-bold border-[1.5px] border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-400 hover:-translate-y-0.5 transition shadow-xs cursor-pointer';
                 toggleIcon.className = 'fa-solid fa-user-xmark';
                 toggleText.innerText = 'Desactivar Egresado';
             } else {
-                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer';
+                toggleBtn.className = 'w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[12.5px] font-bold border-[1.5px] border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-400 hover:-translate-y-0.5 transition shadow-xs cursor-pointer';
                 toggleIcon.className = 'fa-solid fa-user-check';
                 toggleText.innerText = 'Activar Egresado';
             }
