@@ -19,9 +19,12 @@
             }
          }">
         
-        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Detalle del Reporte</h3>
-            <span id="detailStatusBadge" class="px-2.5 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-50 text-emerald-700">GENERADO</span>
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00131E] flex items-center gap-2">
+                <i class="fa-solid fa-file-lines text-[#39A900] text-sm"></i>
+                <span>Detalle del Reporte</span>
+            </h3>
+            <span id="detailStatusBadge" class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">GENERADO</span>
         </div>
         
         <div>
@@ -32,25 +35,25 @@
         </div>
 
         <!-- Estadísticas -->
-        <div class="bg-gray-50 p-3.5 rounded-xl space-y-2">
-            <span class="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">Estadísticas</span>
-            <div class="flex justify-between text-xs text-gray-600"><span>Total de Egresados:</span> <span id="detailTotalEgresados" class="font-bold text-gray-900">350</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>Empleados:</span> <span id="detailEmpleados" class="font-bold text-gray-900">280</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>Desempleados:</span> <span id="detailDesempleados" class="font-bold text-gray-900">70</span></div>
-            <div class="flex justify-between text-xs text-gray-600"><span>Tasa Empleabilidad:</span> <span id="detailRate" class="font-bold text-emerald-700">80%</span></div>
-            <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden mt-1">
-                <div id="detailProgressBar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 80%"></div>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 border-l-4 border-l-[#39A900] shadow-xs space-y-2.5">
+            <span class="text-[11px] font-extrabold text-gray-400 block uppercase tracking-wider">Estadísticas</span>
+            <div class="flex justify-between text-xs text-gray-600"><span>Total de Egresados:</span> <span id="detailTotalEgresados" class="font-extrabold text-[#00131E]">350</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Empleados:</span> <span id="detailEmpleados" class="font-extrabold text-[#39A900]">280</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Desempleados:</span> <span id="detailDesempleados" class="font-extrabold text-amber-600">70</span></div>
+            <div class="flex justify-between text-xs text-gray-600"><span>Tasa Empleabilidad:</span> <span id="detailRate" class="font-extrabold text-[#39A900]">80%</span></div>
+            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden mt-1">
+                <div id="detailProgressBar" class="bg-[#39A900] h-full rounded-full transition-all duration-500" style="width: 80%"></div>
             </div>
         </div>
 
         <!-- Filtros Aplicados -->
-        <div class="bg-gray-50 p-3.5 rounded-xl space-y-1 text-xs text-gray-600">
-            <span class="text-[11px] font-bold text-gray-400 block uppercase tracking-wider mb-1">Filtros Aplicados</span>
-            <p>• Programa: <span id="detailFiltroProg">ADSO</span></p>
-            <p>• Ficha: <span id="detailFiltroFicha">Todas</span></p>
-            <p>• Estado Laboral: <span id="detailFiltroEstado">Todos</span></p>
-            <p>• Región: <span id="detailFiltroRegion">Huila</span></p>
-            <p>• Período: <span id="detailFiltroPeriodo">01/01/2026 - 12/06/2026</span></p>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 border-l-4 border-l-[#00131E] shadow-xs space-y-1.5 text-xs text-gray-600">
+            <span class="text-[11px] font-extrabold text-gray-400 block uppercase tracking-wider mb-1.5">Filtros Aplicados</span>
+            <p>• Programa: <span id="detailFiltroProg" class="font-semibold text-[#00131E]">ADSO</span></p>
+            <p>• Ficha: <span id="detailFiltroFicha" class="font-semibold text-[#00131E]">Todas</span></p>
+            <p>• Estado Laboral: <span id="detailFiltroEstado" class="font-semibold text-[#00131E]">Todos</span></p>
+            <p>• Región: <span id="detailFiltroRegion" class="font-semibold text-[#00131E]">Huila</span></p>
+            <p>• Período: <span id="detailFiltroPeriodo" class="font-semibold text-[#00131E]">01/01/2026 - 12/06/2026</span></p>
         </div>
 
         <!-- =============== BOTONES FUNCIONALES =============== -->

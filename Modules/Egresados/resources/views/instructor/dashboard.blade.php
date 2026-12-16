@@ -1427,27 +1427,75 @@
       <div class="lower-grid">
 
         <!-- Gráfica 1: Estadísticas de SIGE -->
-        <div class="panel">
-          <div class="panel-head" style="margin-bottom:10px; padding-bottom:10px;">
-            <h3 class="panel-title" style="font-size:16px;">
-              <i class="fa-solid fa-chart-column text-[#39A900]"></i>
-              <span>Estadísticas de SIGE</span>
-            </h3>
-            <a href="{{ route('egresados.instructor.reportes.index') }}" class="panel-action">Ver reportes</a>
+        <div class="panel" style="padding:0; overflow:hidden; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 8px 24px rgba(0,19,30,0.06); background:#ffffff; display:flex; flex-direction:column;">
+          <div style="background:linear-gradient(135deg, #00131E 0%, #002336 62%, #14532D 100%); padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:3px solid #39A900;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:rgba(57,169,0,0.2); border:1px solid rgba(98,227,29,0.45); display:flex; align-items:center; justify-content:center; color:#62E31D; font-size:16px; flex-shrink:0;">
+                <i class="fa-solid fa-chart-column"></i>
+              </div>
+              <div>
+                <h3 style="margin:0; font-size:15.5px; font-weight:800; color:#ffffff; line-height:1.2;">Estadísticas de SIGE</h3>
+                <p style="margin:2px 0 0 0; font-size:11px; color:rgba(255,255,255,0.78); font-weight:500;">Resumen general de registros del sistema</p>
+              </div>
+            </div>
+            <a href="{{ route('egresados.instructor.reportes.index') }}" style="background:#ffffff; color:#00131E; font-size:11.5px; font-weight:700; padding:6px 13px; border-radius:999px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); white-space:nowrap;">
+              <i class="fa-solid fa-chart-simple" style="color:#39A900;"></i> Ver reportes
+            </a>
           </div>
-          <div id="instResumenBarChart" class="chart-wrap-compact"></div>
+          <div style="padding:14px 16px 12px 16px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div id="instResumenBarChart" style="width:100%; height:205px;"></div>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:4px; padding-top:8px; border-top:1px solid #f1f5f9;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="width:28px; height:28px; border-radius:999px; background:#39A900; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(57,169,0,0.3);"><i class="fa-solid fa-graduation-cap"></i></span>
+                <span style="font-size:10.5px; font-weight:700; color:#00131E;">Egresados</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="width:28px; height:28px; border-radius:999px; background:#002336; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(0,35,54,0.28);"><i class="fa-solid fa-layer-group"></i></span>
+                <span style="font-size:10.5px; font-weight:700; color:#00131E;">Fichas</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="width:28px; height:28px; border-radius:999px; background:#15803D; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(21,128,61,0.28);"><i class="fa-solid fa-clipboard-list"></i></span>
+                <span style="font-size:10.5px; font-weight:700; color:#00131E;">Encuestas</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="width:28px; height:28px; border-radius:999px; background:#00324D; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(0,50,77,0.28);"><i class="fa-solid fa-calendar-check"></i></span>
+                <span style="font-size:10.5px; font-weight:700; color:#00131E;">Eventos</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="width:28px; height:28px; border-radius:999px; background:#2d8500; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(45,133,0,0.28);"><i class="fa-solid fa-file-lines"></i></span>
+                <span style="font-size:10.5px; font-weight:700; color:#00131E;">Reportes</span>
+              </div>
+            </div>
+          </div>
+          <div style="height:4px; background:linear-gradient(90deg, #00131E 0%, #39A900 50%, #62E31D 100%);"></div>
         </div>
 
         <!-- Gráfica 2: Estadísticas por Programa -->
-        <div class="panel">
-          <div class="panel-head" style="margin-bottom:10px; padding-bottom:10px;">
-            <h3 class="panel-title" style="font-size:16px;">
-              <i class="fa-solid fa-chart-pie text-[#39A900]"></i>
-              <span>Estadísticas por Programa</span>
-            </h3>
-            <a href="{{ route('egresados.instructor.directorio') }}" class="panel-action">Ver todo</a>
+        <div class="panel" style="padding:0; overflow:hidden; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 8px 24px rgba(0,19,30,0.06); background:#ffffff; display:flex; flex-direction:column;">
+          <div style="background:linear-gradient(135deg, #00131E 0%, #002336 62%, #14532D 100%); padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:3px solid #39A900;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:rgba(57,169,0,0.2); border:1px solid rgba(98,227,29,0.45); display:flex; align-items:center; justify-content:center; color:#62E31D; font-size:16px; flex-shrink:0;">
+                <i class="fa-solid fa-chart-pie"></i>
+              </div>
+              <div>
+                <h3 style="margin:0; font-size:15.5px; font-weight:800; color:#ffffff; line-height:1.2;">Estadísticas por Programa</h3>
+                <p style="margin:2px 0 0 0; font-size:11px; color:rgba(255,255,255,0.78); font-weight:500;">Distribución de egresados por programa</p>
+              </div>
+            </div>
+            <a href="{{ route('egresados.instructor.directorio') }}" style="background:#ffffff; color:#00131E; font-size:11.5px; font-weight:700; padding:6px 13px; border-radius:999px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); white-space:nowrap;">
+              <i class="fa-solid fa-arrow-up-right-from-square" style="color:#39A900;"></i> Ver todo
+            </a>
           </div>
-          <div id="instProgramasDonutChart" class="chart-wrap-compact"></div>
+          <div style="padding:14px 16px; flex:1; display:grid; grid-template-columns:1fr 1.05fr; align-items:center; gap:12px;">
+            <div style="position:relative; width:100%; height:235px; display:flex; align-items:center; justify-content:center;">
+              <div id="instProgramasDonutChart" style="width:100%; height:235px;"></div>
+              <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:58px; height:58px; border-radius:999px; background:#ffffff; box-shadow:0 4px 14px rgba(0,19,30,0.12); border:2px solid #f1f5f9; display:flex; align-items:center; justify-content:center; pointer-events:none;">
+                <i class="fa-solid fa-graduation-cap" style="font-size:22px; color:#39A900;"></i>
+              </div>
+            </div>
+            <div id="instProgramasLegend" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+          </div>
+          <div style="height:4px; background:linear-gradient(90deg, #00131E 0%, #39A900 50%, #62E31D 100%);"></div>
         </div>
 
       </div>
@@ -2055,7 +2103,7 @@
     @endif
 
     if (typeof Highcharts !== 'undefined') {
-      const erpPalette = ['#39A900', '#001A29', '#2d8500', '#00324D', '#62E31D'];
+      const erpPalette = ['#39A900', '#002336', '#15803D', '#00324D', '#2d8500'];
 
       const barEl = document.getElementById('instResumenBarChart');
       if (barEl) {
@@ -2063,14 +2111,14 @@
           chart: {
             type: 'column',
             backgroundColor: 'transparent',
-            height: 225,
-            margin: [22, 16, 36, 34],
+            height: 205,
+            margin: [30, 10, 12, 36],
             style: { fontFamily: 'Poppins, Nunito, sans-serif' },
             options3d: {
               enabled: true,
-              alpha: 10,
-              beta: 14,
-              depth: 45,
+              alpha: 8,
+              beta: 12,
+              depth: 38,
               viewDistance: 25
             }
           },
@@ -2079,40 +2127,51 @@
           legend: { enabled: false },
           xAxis: {
             categories: ['Egresados', 'Fichas', 'Encuestas', 'Eventos', 'Reportes'],
-            labels: {
-              style: { color: '#00131E', fontSize: '10px', fontWeight: '600' }
-            },
-            gridLineColor: 'rgba(0, 19, 30, 0.05)'
+            labels: { enabled: false },
+            lineColor: '#e2e8f0',
+            tickLength: 0,
+            gridLineColor: 'transparent'
           },
           yAxis: {
             allowDecimals: false,
             title: { text: null },
             labels: {
-              style: { color: '#5A6E7D', fontSize: '9.5px', fontWeight: '600' }
+              style: { color: '#64748b', fontSize: '10px', fontWeight: '600' }
             },
             gridLineColor: 'rgba(0, 19, 30, 0.06)'
           },
           tooltip: {
+            outside: true,
+            useHTML: true,
             backgroundColor: '#00131E',
             borderColor: '#39A900',
-            borderRadius: 8,
-            style: { color: '#ffffff', fontSize: '11px' },
-            headerFormat: '<span style="color:#62E31D; font-weight:700; font-size:10.5px;">{point.key}</span><br/>',
-            pointFormat: 'Total: <b>{point.y}</b>'
+            borderWidth: 1.5,
+            borderRadius: 14,
+            padding: 10,
+            shadow: { color: 'rgba(0, 19, 30, 0.28)', offsetX: 0, offsetY: 6, width: 14 },
+            style: { color: '#ffffff', fontSize: '11.5px', fontFamily: 'Poppins, Nunito, sans-serif' },
+            headerFormat: '<div style="color:#62E31D; font-weight:800; font-size:11px; margin-bottom:2px;">{point.key}</div>',
+            pointFormat: '<div style="color:#ffffff; font-weight:600;">Total: <b style="color:#ffffff; font-size:12.5px;">{point.y}</b></div>'
           },
           plotOptions: {
             column: {
-              depth: 32,
+              depth: 28,
               colorByPoint: true,
               colors: erpPalette,
               borderWidth: 0,
+              borderRadius: 6,
               dataLabels: {
                 enabled: true,
-                y: -4,
+                y: -10,
+                backgroundColor: '#00131E',
+                borderColor: '#39A900',
+                borderWidth: 1,
+                borderRadius: 999,
+                padding: 4,
                 style: {
                   fontSize: '10px',
-                  fontWeight: '700',
-                  color: '#00131E',
+                  fontWeight: '800',
+                  color: '#ffffff',
                   textOutline: 'none'
                 }
               }
@@ -2135,68 +2194,69 @@
       if (donutEl) {
         const progLabels = @json($progLabels);
         const progValues = @json($progValues);
+        const donutColors = ['#62E31D', '#002336', '#39A900', '#14532D', '#00324D'];
         const pieData = progLabels.map((lbl, idx) => ({
           name: lbl,
-          y: progValues[idx] || 0
+          y: progValues[idx] || 0,
+          color: donutColors[idx % donutColors.length]
         }));
+
+        const legendContainer = document.getElementById('instProgramasLegend');
+        if (legendContainer) {
+          legendContainer.innerHTML = pieData.length
+            ? pieData.map(item => `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 2px;">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <span style="width:10px; height:10px; border-radius:999px; background:${item.color}; flex-shrink:0;"></span>
+                  <span style="font-size:10.5px; font-weight:700; color:#00131E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.name}">${item.name}</span>
+                </div>
+                <span style="background:#e2e8f0; color:#00131E; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; flex-shrink:0;">${item.y}</span>
+              </div>
+            `).join('')
+            : '<div style="font-size:11px; color:#64748b; text-align:center; padding:12px;">Sin datos de programas</div>';
+        }
 
         Highcharts.chart(donutEl, {
           chart: {
             type: 'pie',
             backgroundColor: 'transparent',
-            height: 225,
-            spacing: [8, 8, 8, 8],
-            style: { fontFamily: 'Poppins, Nunito, sans-serif' },
-            options3d: {
-              enabled: true,
-              alpha: 42,
-              beta: 0
-            }
+            height: 235,
+            spacing: [4, 4, 4, 4],
+            style: { fontFamily: 'Poppins, Nunito, sans-serif' }
           },
           title: { text: null },
           credits: { enabled: false },
           tooltip: {
+            outside: true,
+            useHTML: true,
             backgroundColor: '#00131E',
             borderColor: '#39A900',
-            borderRadius: 8,
-            style: { color: '#ffffff', fontSize: '11px' },
-            pointFormat: '<b>{point.y}</b> egresado(s) ({point.percentage:.0f}%)'
+            borderWidth: 1.5,
+            borderRadius: 14,
+            padding: 10,
+            shadow: { color: 'rgba(0, 19, 30, 0.28)', offsetX: 0, offsetY: 6, width: 14 },
+            style: { color: '#ffffff', fontSize: '11.5px', fontFamily: 'Poppins, Nunito, sans-serif' },
+            headerFormat: '<div style="color:#62E31D; font-weight:800; font-size:10.5px; margin-bottom:2px; max-width:210px; white-space:normal;">{point.key}</div>',
+            pointFormat: '<div style="color:#ffffff; font-weight:600;"><b style="font-size:12.5px;">{point.y}</b> egresado(s) <span style="color:#85df45; font-weight:700;">({point.percentage:.0f}%)</span></div>'
           },
-          legend: {
-            align: 'right',
-            verticalAlign: 'middle',
-            layout: 'vertical',
-            margin: 24,
-            padding: 6,
-            symbolRadius: 4,
-            symbolHeight: 8,
-            symbolWidth: 8,
-            symbolPadding: 8,
-            itemMarginTop: 4,
-            itemMarginBottom: 8,
-            itemStyle: {
-              color: '#00131E',
-              fontSize: '10px',
-              fontWeight: '600'
-            }
-          },
+          legend: { enabled: false },
           plotOptions: {
             pie: {
               center: ['50%', '50%'],
-              size: '86%',
-              innerSize: '50%',
-              depth: 26,
-              colors: ['#39A900', '#001A29', '#62E31D', '#00324D'],
-              showInLegend: true,
+              size: '92%',
+              innerSize: '54%',
+              borderWidth: 2,
+              borderColor: '#ffffff',
+              showInLegend: false,
               dataLabels: {
                 enabled: true,
-                distance: -16,
+                distance: -20,
                 format: '{point.y}',
                 style: {
-                  fontSize: '9.5px',
+                  fontSize: '11px',
                   fontWeight: '800',
                   color: '#ffffff',
-                  textOutline: '1px rgba(0, 19, 30, 0.7)'
+                  textOutline: '1px rgba(0, 19, 30, 0.55)'
                 }
               }
             }
