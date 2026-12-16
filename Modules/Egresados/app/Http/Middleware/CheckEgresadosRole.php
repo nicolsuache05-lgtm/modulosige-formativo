@@ -177,9 +177,7 @@ class CheckEgresadosRole
     {
         return $user->hasRole('egresados.instructor') ||
             $user->hasRole('sigac.instructor') ||
-            $user->hasRole('agrocefa.trainer') ||
-            $user->nickname === 'instructor_egresados' ||
-            strtolower((string)$user->email) === 'instructor.egresados@sena.edu.co';
+            $user->hasRole('agrocefa.trainer');
     }
 
     /**
@@ -189,9 +187,7 @@ class CheckEgresadosRole
     {
         if ($user->hasRole('egresados.egresado') ||
             $user->hasRole('senaempresa.apprentice') ||
-            $user->hasRole('sigac.apprentice') ||
-            $user->nickname === 'egresado_sige' ||
-            strtolower((string)$user->email) === 'egresado.sige@sena.edu.co') {
+            $user->hasRole('sigac.apprentice')) {
             return true;
         }
 

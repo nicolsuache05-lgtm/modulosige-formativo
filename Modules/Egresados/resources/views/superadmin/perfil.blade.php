@@ -281,11 +281,11 @@
     $course = $apprentice->course ?? null;
     $program = $course->program ?? null;
 
-    $nombreCompleto = $person ? trim($person->first_name . ' ' . $person->first_last_name . ' ' . ($person->second_last_name ?? '')) : 'Valentina Ríos Egresada';
-    $iniciales = $person ? (strtoupper(substr($person->first_name, 0, 1)) . strtoupper(substr($person->first_last_name ?? 'R', 0, 1))) : 'VR';
+    $nombreCompleto = $person ? trim($person->first_name . ' ' . $person->first_last_name . ' ' . ($person->second_last_name ?? '')) : 'Egresado SIGE';
+    $iniciales = $person ? (strtoupper(substr($person->first_name, 0, 1)) . strtoupper(substr($person->first_last_name ?? 'E', 0, 1))) : 'EG';
     $docType = $person->document_type ?? 'CC';
-    $docNum = $person->document_number ?? '10000003';
-    $correo = $person->personal_email ?? ($person->misena_email ?? 'egresado.siga@sena.edu.co');
+    $docNum = $person->document_number ?? 'No registra';
+    $correo = $person->personal_email ?? ($person->misena_email ?? 'No registra');
     $telefono = $person->telephone1 ?? 'No registra';
     $estado = $apprentice->apprentice_status ?? 'CERTIFICADO';
     $programaNombre = $program->name ?? 'Gestión de Empresas Agropecuarias';

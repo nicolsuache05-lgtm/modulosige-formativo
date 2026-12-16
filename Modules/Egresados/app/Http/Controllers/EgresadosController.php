@@ -304,9 +304,9 @@ class EgresadosController extends Controller
             return redirect()->back()->with('error', 'El número de documento debe contener solo dígitos válidos (mínimo 5 dígitos).')->withInput();
         }
 
-        // 0. SEGURIDAD INSTITUCIONAL: Prohibir registro público con correo de Superadministrador
-        $authorizedSuperadminEmail = strtolower((string) config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'));
-        if ($cleanEmail === $authorizedSuperadminEmail) {
+        // 0. SEGURIDAD INSTITUCIONAL: Prohibir registro público con correo reservado de Superadministrador
+        $authorizedSuperadminEmail = strtolower(trim((string) config('egresados.security.superadmin_email', '')));
+        if ($authorizedSuperadminEmail !== '' && $cleanEmail === $authorizedSuperadminEmail) {
             \Modules\Egresados\Services\SigeSecurityLogger::log('REGISTRATION_HIJACK_ATTEMPT', "Intento de registro público con correo reservado de Superadministrador: {$cleanEmail}", $request);
             return redirect()->back()->with('error', 'El correo ingresado está reservado para la administración institucional y no puede ser utilizado para registro público.')->withInput();
         }
@@ -1733,9 +1733,9 @@ class EgresadosController extends Controller
         
         $user = auth()->user();
         $person = $user ? $user->person : null;
-        $doc = $person ? $person->document_number : ($request->input('documento') ?? '10000003');
+        $doc = $person ? $person->document_number : ($request->input('documento') ?? 'No registra');
         $nombre = $person ? ($person->first_name . ' ' . $person->first_last_name) : ($user ? $user->nickname : 'Egresado');
-        $email = $person ? ($person->misena_email ?: $person->personal_email) : ($user ? $user->email : 'egresado.sige@sena.edu.co');
+        $email = $person ? ($person->misena_email ?: $person->personal_email) : ($user ? $user->email : 'No registra');
 
         // Cargar eventos y encontrar el solicitado
         $eventos = \Modules\Egresados\Http\Controllers\EventosController::getAllEventos();
@@ -2654,7 +2654,7 @@ class EgresadosController extends Controller
         $user = auth()->user();
         if ($user) {
             $isSuper = ($user->hasSuperAdmin() || $user->hasRole('egresados.admin') || $user->hasRole('superadmin'));
-            $isInstructor = ($user->hasRole('egresados.instructor') || $user->hasRole('sigac.instructor') || $user->nickname === 'instructor_egresados');
+            $isInstructor = ($user->hasRole('egresados.instructor') || $user->hasRole('sigac.instructor'));
 
             // Un egresado no puede consultar la información confidencial de otros egresados
             if (!$isSuper && !$isInstructor) {
@@ -2829,7 +2829,7 @@ class EgresadosController extends Controller
         $user = auth()->user();
         if ($user) {
             $isSuper = ($user->hasSuperAdmin() || $user->hasRole('egresados.admin') || $user->hasRole('superadmin'));
-            $isInstructor = ($user->hasRole('egresados.instructor') || $user->hasRole('sigac.instructor') || $user->nickname === 'instructor_egresados');
+            $isInstructor = ($user->hasRole('egresados.instructor') || $user->hasRole('sigac.instructor'));
 
             if (!$isSuper && !$isInstructor) {
                 if (!$user->person_id || (int) $apprentice->person_id !== (int) $user->person_id) {
@@ -3156,8 +3156,8 @@ class EgresadosController extends Controller
 
         // SEGURIDAD: 2. Unicidad estricta del correo electrónico (nada de correos duplicados)
         $cleanEmail = strtolower(filter_var(trim($request->correo), FILTER_SANITIZE_EMAIL));
-        $authorizedSuperadminEmail = strtolower((string) config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'));
-        if ($cleanEmail === $authorizedSuperadminEmail) {
+        $authorizedSuperadminEmail = strtolower(trim((string) config('egresados.security.superadmin_email', '')));
+        if ($authorizedSuperadminEmail !== '' && $cleanEmail === $authorizedSuperadminEmail) {
             return redirect()->back()->with('error', 'El correo ingresado está reservado para la administración institucional y no puede asignarse a un nuevo egresado.')->withInput();
         }
         $personWithEmail = Person::where(function($q) use ($cleanEmail) {

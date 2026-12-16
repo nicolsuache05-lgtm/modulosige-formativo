@@ -16,7 +16,7 @@
     $targetDirectorioUrl = route('egresados.dashboard_egresado');
     if ($isSuperAdmin) {
         $targetDirectorioUrl = route('egresados.index');
-    } elseif ($currentUser && ($currentUser->hasRole('egresados.instructor') || $currentUser->nickname === 'instructor_egresados' || str_contains($userEmail, 'instructor'))) {
+    } elseif ($currentUser && ($currentUser->hasRole('egresados.instructor') || $currentUser->hasRole('sigac.instructor'))) {
         $targetDirectorioUrl = route('egresados.instructor.directorio');
     }
 
@@ -26,7 +26,7 @@
         ? \Modules\Egresados\Http\Controllers\EgresadosController::getAvatarUrl($currentUser->person)
         : null;
     $userPrimaryRole = $currentUser ? ($currentUser->primary_role ?: 'Super Administrador') : 'Super Administrador';
-    $userDisplayEmail = !empty($userEmail) ? $userEmail : 'superadmin.egresados@sena.edu.co';
+    $userDisplayEmail = !empty($userEmail) ? $userEmail : 'Sin correo institucional';
 
     $markReadUrl = route('egresados.notificaciones.marcar_leidas');
     $csrfToken = csrf_token();
@@ -170,7 +170,7 @@
         </button>
         @endif
 
-        @if(!$isSuperAdmin && $currentUser && ($currentUser->hasRole('egresados.instructor') || $currentUser->nickname === 'instructor_egresados' || str_contains($userEmail, 'instructor')))
+        @if(!$isSuperAdmin && $currentUser && ($currentUser->hasRole('egresados.instructor') || $currentUser->hasRole('sigac.instructor')))
         <a href="{{ $instructorDashboardUrl }}#seguimientos-asignados" class="user-menu-item">
           <div class="menu-item-icon bg-green-icon"><i class="fa-solid fa-list-check"></i></div>
           <div class="menu-item-content">

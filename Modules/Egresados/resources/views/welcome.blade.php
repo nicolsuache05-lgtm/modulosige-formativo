@@ -176,14 +176,14 @@
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
             $roleSlugs = ($user && $user->roles) ? $user->roles->pluck('slug')->toArray() : [];
-            $userEmail = $user ? (string)$user->email : '';
-            $userNick  = $user ? (string)$user->nickname : '';
-            if ($userNick === 'admin' || in_array('egresados.instructor', $roleSlugs) || in_array('sigac.instructor', $roleSlugs) || $userEmail === 'instructor.egresados@sena.edu.co' || $userNick === 'instructor_egresados') {
+            if (in_array('superadmin', $roleSlugs) || in_array('egresados.admin', $roleSlugs)) {
+                $panelUrl = route('egresados.dashboard');
+            } elseif (in_array('egresados.instructor', $roleSlugs) || in_array('sigac.instructor', $roleSlugs)) {
                 $panelUrl = route('egresados.dashboard_instructor');
-            } elseif (in_array('egresados.egresado', $roleSlugs) || in_array('senaempresa.apprentice', $roleSlugs) || in_array('sigac.apprentice', $roleSlugs) || $userEmail === 'egresado.sige@sena.edu.co' || $userNick === 'egresado_sige') {
+            } elseif (in_array('egresados.egresado', $roleSlugs) || in_array('senaempresa.apprentice', $roleSlugs) || in_array('sigac.apprentice', $roleSlugs)) {
                 $panelUrl = route('egresados.dashboard_egresado');
             } else {
-                $panelUrl = route('egresados.dashboard');
+                $panelUrl = route('egresados.dashboard_egresado');
             }
         }
     ?>

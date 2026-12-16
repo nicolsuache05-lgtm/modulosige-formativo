@@ -88,14 +88,25 @@ class EventosFlowTest extends TestCase
 
     private function extractXlsxSheetXml(string $binaryXlsx): string
     {
-        $tmp = tempnam(sys_get_temp_dir(), 'test_evt_xlsx_');
-        file_put_contents($tmp, $binaryXlsx);
-        $zip = new \ZipArchive();
-        $this->assertTrue($zip->open($tmp) === true);
-        $xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
-        $zip->close();
-        @unlink($tmp);
-        return $xml;
+        $offset = 0;
+        $len = strlen($binaryXlsx);
+        while ($offset + 30 <= $len) {
+            if (substr($binaryXlsx, $offset, 4) !== "PK\x03\x04") {
+                break;
+            }
+            $compMethod = unpack('v', substr($binaryXlsx, $offset + 8, 2))[1];
+            $compSize   = unpack('V', substr($binaryXlsx, $offset + 18, 4))[1];
+            $fnLen      = unpack('v', substr($binaryXlsx, $offset + 26, 2))[1];
+            $extraLen   = unpack('v', substr($binaryXlsx, $offset + 28, 2))[1];
+            $fileName   = substr($binaryXlsx, $offset + 30, $fnLen);
+            $dataOffset = $offset + 30 + $fnLen + $extraLen;
+            $rawData    = substr($binaryXlsx, $dataOffset, $compSize);
+            if ($fileName === 'xl/worksheets/sheet1.xml') {
+                return $compMethod === 8 ? (string) @gzinflate($rawData) : $rawData;
+            }
+            $offset = $dataOffset + $compSize;
+        }
+        $this->fail('xl/worksheets/sheet1.xml not found in XLSX');
     }
 
     public function test_export_only_inscribed_attendance_and_cancellation_notifications(): void
@@ -103,12 +114,13 @@ class EventosFlowTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        $superadmin = User::where('email', config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'))->first()
-            ?? User::where('nickname', 'superadmin_egresados')->firstOrFail();
-        $instructor = User::where('email', 'instructor.egresados@sena.edu.co')->first()
-            ?? User::where('nickname', 'instructor_egresados')->firstOrFail();
-        $egresado = User::where('email', 'egresado.sige@sena.edu.co')->first()
-            ?? User::where('nickname', 'egresado_sige')->firstOrFail();
+        $superadmin = User::whereHas('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))->firstOrFail();
+        $instructor = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))
+            ->firstOrFail();
+        $egresado = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin', 'egresados.instructor']))
+            ->firstOrFail();
 
         $eventId = 'EVT-TEST-' . uniqid();
         $emptyEventId = 'EVT-EMPTY-' . uniqid();
@@ -153,7 +165,7 @@ class EventosFlowTest extends TestCase
         $egresadoNombre = $egresadoPerson
             ? trim($egresadoPerson->first_name . ' ' . $egresadoPerson->first_last_name)
             : ($egresado->nickname ?? 'Egresado');
-        $egresadoDoc = (string) ($egresadoPerson ? $egresadoPerson->document_number : '10000003');
+        $egresadoDoc = (string) ($egresadoPerson ? $egresadoPerson->document_number : 'No registra');
         $egresadoEmail = (string) ($egresadoPerson ? ($egresadoPerson->misena_email ?: $egresadoPerson->personal_email) : $egresado->email);
 
         // Graduate registers in $eventId ONLY
@@ -244,12 +256,13 @@ class EventosFlowTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        $superadmin = User::where('email', config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'))->first()
-            ?? User::where('nickname', 'superadmin_egresados')->firstOrFail();
-        $instructor = User::where('email', 'instructor.egresados@sena.edu.co')->first()
-            ?? User::where('nickname', 'instructor_egresados')->firstOrFail();
-        $egresado = User::where('email', 'egresado.sige@sena.edu.co')->first()
-            ?? User::where('nickname', 'egresado_sige')->firstOrFail();
+        $superadmin = User::whereHas('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))->firstOrFail();
+        $instructor = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))
+            ->firstOrFail();
+        $egresado = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin', 'egresados.instructor']))
+            ->firstOrFail();
 
         $eventId = 'EVT-INV-' . uniqid();
         EventosController::saveCustomEvento([

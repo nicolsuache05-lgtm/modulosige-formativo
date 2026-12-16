@@ -74,12 +74,13 @@ class EncuestasFlowTest extends TestCase
 
     public function test_full_survey_lifecycle_creation_answering_validation_results_and_closing(): void
     {
-        $superadmin = User::where('email', config('egresados.security.superadmin_email', 'superadmin.egresados@sena.edu.co'))->first()
-            ?? User::where('nickname', 'superadmin_egresados')->firstOrFail();
-        $instructor = User::where('email', 'instructor.egresados@sena.edu.co')->first()
-            ?? User::where('nickname', 'instructor_egresados')->firstOrFail();
-        $egresado = User::where('email', 'egresado.sige@sena.edu.co')->first()
-            ?? User::where('nickname', 'egresado_sige')->firstOrFail();
+        $superadmin = User::whereHas('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))->firstOrFail();
+        $instructor = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))
+            ->firstOrFail();
+        $egresado = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin', 'egresados.instructor']))
+            ->firstOrFail();
 
         $questionsPayload = [
             [
@@ -241,8 +242,9 @@ class EncuestasFlowTest extends TestCase
 
     public function test_instructor_survey_multi_participant_percentages_and_closing(): void
     {
-        $instructor = User::where('email', 'instructor.egresados@sena.edu.co')->first()
-            ?? User::where('nickname', 'instructor_egresados')->firstOrFail();
+        $instructor = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.instructor'))
+            ->whereDoesntHave('roles', fn($q) => $q->whereIn('slug', ['superadmin', 'egresados.admin']))
+            ->firstOrFail();
 
         $egresadoUsers = User::query()
             ->whereHas('roles', fn ($q) => $q->where('slug', 'like', '%egresado%'))
@@ -250,8 +252,7 @@ class EncuestasFlowTest extends TestCase
             ->get();
 
         if ($egresadoUsers->count() < 2) {
-            $first = User::where('email', 'egresado.sige@sena.edu.co')->first()
-                ?? User::where('nickname', 'egresado_sige')->firstOrFail();
+            $first = User::whereHas('roles', fn($q) => $q->where('slug', 'egresados.egresado'))->firstOrFail();
             $second = User::where('id', '!=', $first->id)->firstOrFail();
             $egresadoUsers = collect([$first, $second]);
         }

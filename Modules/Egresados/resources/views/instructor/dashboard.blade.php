@@ -1656,7 +1656,7 @@
           <div class="profile-input-group">
             <label>Número de Documento (Cédula) <span style="font-size:10px; color:#16a34a; font-weight:700;">✓ Verificado</span></label>
             <div style="position:relative;">
-              <input type="text" value="{{ $person->document_number ?? (Auth::check() && Auth::user()->person ? Auth::user()->person->document_number : (preg_replace('/\D/', '', Auth::user()->nickname ?? '') ?: '10000002')) }}" class="profile-input-readonly" readonly title="Documento registrado en el sistema ERP">
+              <input type="text" value="{{ $person->document_number ?? (Auth::check() && Auth::user()->person ? Auth::user()->person->document_number : (preg_replace('/\D/', '', Auth::user()->nickname ?? '') ?: 'No registra')) }}" class="profile-input-readonly" readonly title="Documento registrado en el sistema ERP">
               <i class="fa-solid fa-lock" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:12px;"></i>
             </div>
           </div>
@@ -1691,7 +1691,7 @@
         <div class="profile-form-grid">
           <div class="profile-input-group">
             <label>Correo Electrónico Institucional / Principal <span style="color:#ef4444;">*</span></label>
-            <input type="email" name="personal_email" id="inst_personal_email" required value="{{ old('personal_email', $person->personal_email ?? (Auth::user()->email ?? 'instructor.egresados@sena.edu.co')) }}" placeholder="instructor.egresados@sena.edu.co">
+            <input type="email" name="personal_email" id="inst_personal_email" required value="{{ old('personal_email', $person->personal_email ?? (Auth::user()->email ?? '')) }}" placeholder="correo@sena.edu.co">
           </div>
           <div class="profile-input-group">
             <label>Correo MiSENA / Alternativo (Opcional)</label>

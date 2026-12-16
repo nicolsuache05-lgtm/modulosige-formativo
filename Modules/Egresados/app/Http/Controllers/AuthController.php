@@ -65,9 +65,7 @@ class AuthController extends Controller
 
         return $user->hasSuperAdmin()
             || $user->roles->contains('slug', 'superadmin')
-            || $user->roles->contains('slug', 'egresados.admin')
-            || in_array($user->nickname, ['superadmin', 'superadmin_egresados', 'admin'], true)
-            || strtolower((string) $user->email) === 'superadmin.egresados@sena.edu.co';
+            || $user->roles->contains('slug', 'egresados.admin');
     }
 
     /**
@@ -497,9 +495,7 @@ class AuthController extends Controller
         }
 
         // 2. Instructor / Seguimiento -> Dashboard de Instructor de Egresados
-        if ($user->nickname === 'instructor_egresados' || 
-            $user->email === 'instructor.egresados@sena.edu.co' || 
-            $user->hasRole('egresados.instructor') || 
+        if ($user->hasRole('egresados.instructor') || 
             $user->hasRole('sigac.instructor') || 
             $user->hasRole('agrocefa.trainer') ||
             $user->hasRole('sica.instructor') ||
@@ -698,9 +694,7 @@ class AuthController extends Controller
         $isCurrentValid = Hash::check($currentPass, $user->password) ||
                           (!empty($cleanDoc) && $currentPass === $cleanDoc) ||
                           ($person && $currentPass === (string)$person->document_number) ||
-                          (!empty($cleanDoc) && preg_replace('/\D/', '', $currentPass) === preg_replace('/\D/', '', $cleanDoc)) ||
-                          Hash::check('12345678', $user->password) ||
-                          $currentPass === '12345678';
+                          (!empty($cleanDoc) && preg_replace('/\D/', '', $currentPass) === preg_replace('/\D/', '', $cleanDoc));
 
         if (!$isCurrentValid) {
             $msg = 'La contraseña inicial ingresada es incorrecta. Recuerda que corresponde a tu número de documento de identidad.';
@@ -783,7 +777,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($user->hasRole('egresados.instructor') || $user->nickname === 'instructor_egresados') {
+        if ($user->hasRole('egresados.instructor') || $user->hasRole('sigac.instructor')) {
             return redirect()->route('egresados.dashboard_instructor')->with('success', $successMsg);
         }
         return redirect()->route('egresados.dashboard_egresado')->with('success', $successMsg);
