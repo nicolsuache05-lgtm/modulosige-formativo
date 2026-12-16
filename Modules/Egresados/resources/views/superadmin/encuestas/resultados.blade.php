@@ -21,8 +21,9 @@
     <!-- Tailwind CSS CDN -->
     <script defer src="https://cdn.tailwindcss.com"></script>
 
-    <!-- ApexCharts CDN -->
-    <script defer src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Highcharts + 3D para gráficas institucionales idénticas al Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts-3d.js"></script>
 
     <!-- html2pdf.js CDN para generación de PDFs de alta fidelidad con gráficas vectoriales -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -318,20 +319,29 @@ html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflo
 
 .survey-embedded .survey-close{display:none!important}
 .survey-kpi{padding:16px!important}.survey-body{padding:22px!important}
-.sige-charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}.sige-chart{border:1px solid #e2e8f0;border-radius:18px;padding:0 16px 16px 16px;background:#ffffff;min-width:0;box-shadow:0 8px 24px rgba(0,19,30,0.06);overflow:hidden;border-bottom:4px solid #39A900}.sige-chart h4{margin:0 -16px 14px -16px;padding:12px 18px;font-size:12.5px;font-weight:800;color:#ffffff;background:linear-gradient(135deg,#00131E 0%,#002336 62%,#14532D 100%);border-bottom:3px solid #39A900;text-transform:uppercase;letter-spacing:0.4px}.sige-ring{width:160px;height:160px;border-radius:50%;margin:20px auto;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,19,30,0.10)}.sige-ring-inner{width:112px;height:112px;background:white;border-radius:50%;display:grid;place-content:center;text-align:center;color:#001a29;box-shadow:inset 0 2px 6px rgba(0,19,30,0.06)}.sige-ring-inner strong{font-size:26px}.sige-ring-inner small{font-size:10px;color:#5a6e7d}.sige-legend{display:grid;gap:6px;font-size:11px;color:#001a29}.sige-legend-row{display:flex;align-items:center;gap:7px}.sige-legend-row span:nth-child(2){flex:1;overflow-wrap:anywhere}.sige-dot{width:10px;height:10px;border-radius:3px;flex:none}.sige-bars{display:grid;gap:12px;margin-top:18px}.sige-track{height:16px;background:#eef2f6;border-radius:5px;overflow:hidden}.sige-fill{height:100%;border-radius:5px}.sige-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:5px;color:#001a29}.sige-axis{display:flex;justify-content:space-between;font-size:10px;color:#5a6e7d;margin-top:8px}.sige-zero{font-size:11px;color:#5a6e7d;text-align:center;margin-top:10px}@media(max-width:600px){.sige-charts{grid-template-columns:1fr}}
+.sige-charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.sige-dash-card{padding:0;overflow:hidden;border-radius:18px;border:1px solid #e2e8f0;box-shadow:0 8px 24px rgba(0,19,30,0.06);background:#ffffff;display:flex;flex-direction:column;min-width:0;break-inside:avoid}
+.sige-dash-card-head{background:linear-gradient(135deg,#00131E 0%,#002336 62%,#14532D 100%);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid #39A900}
+.sige-dash-card-icon{width:36px;height:36px;border-radius:10px;background:rgba(57,169,0,0.2);border:1px solid rgba(98,227,29,0.45);display:flex;align-items:center;justify-content:center;color:#62E31D;font-size:15px;flex-shrink:0}
+.sige-dash-card-title{margin:0;font-size:14px;font-weight:800;color:#ffffff;line-height:1.2}
+.sige-dash-card-sub{margin:2px 0 0 0;font-size:10.5px;color:rgba(255,255,255,0.78);font-weight:500}
+.sige-dash-card-pill{background:#ffffff;color:#00131E;font-size:10.5px;font-weight:700;padding:4px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.15);white-space:nowrap}
+.sige-dash-card-foot{height:4px;background:linear-gradient(90deg,#00131E 0%,#39A900 50%,#62E31D 100%);margin-top:auto}
+.sige-donut-grid{padding:14px 16px;flex:1;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:12px}
+.sige-donut-wrap{position:relative;width:100%;height:225px;display:flex;align-items:center;justify-content:center}
+.sige-donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:999px;background:#ffffff;box-shadow:0 4px 14px rgba(0,19,30,0.12);border:2px solid #f1f5f9;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sige-legend-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:215px;overflow-y:auto}
+.sige-q-panel{border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.sige-q-panel-title{font-size:11.5px;font-weight:800;color:#00131E;display:flex;align-items:center;gap:7px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #eef2f6}
+.sige-zero{font-size:11px;color:#5a6e7d;text-align:center;margin-top:10px}
+@media(max-width:760px){.sige-charts{grid-template-columns:1fr}.sige-donut-grid{grid-template-columns:1fr}}
 
 /* Animaciones de entrada del dashboard; se activan al abrir el modal. */
 @keyframes sigeKpiIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-@keyframes sigeBarIn { from { transform:scaleY(0); } to { transform:scaleY(1); } }
-@keyframes sigeFillIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
-@keyframes sigeValueIn { from { opacity:0; } to { opacity:1; } }
 .sige-enter .survey-kpi { animation:sigeKpiIn .45s ease-out both; }
 .sige-enter .survey-kpi:nth-child(2) { animation-delay:.07s; }
 .sige-enter .survey-kpi:nth-child(3) { animation-delay:.14s; }
 .sige-enter .survey-kpi:nth-child(4) { animation-delay:.21s; }
-.sige-enter .sige-chart svg rect { transform-box:fill-box; transform-origin:center bottom; animation:sigeBarIn .9s cubic-bezier(.2,.75,.25,1) both; }
-.sige-enter .sige-chart svg text { animation:sigeValueIn .35s .65s both; }
-.sige-enter .sige-fill { transform-origin:left center; animation:sigeFillIn .9s ease-out both; }
 @media (prefers-reduced-motion:reduce), print { .sige-enter * { animation:none!important; } }
 
 </style>
@@ -455,30 +465,82 @@ html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflo
               @endforeach
           </div>
           <div class="sige-charts" style="margin-bottom:24px">
-              <section class="sige-chart"><h4>Participación de egresados</h4>
-              <div class="sige-ring" style="background:{{ ($respondidos + $pendientes) ? 'conic-gradient(#39A900 0% '.$porcion.'%, #001A29 '.$porcion.'% 100%)' : '#e2e8f0' }}"><div class="sige-ring-inner"><strong>{{ $tasa }}%</strong><small>Tasa de respuesta</small></div></div>
-              <p style="text-align:center;font-size:12px"><span style="color:#39A900">● Respondidos: {{ $respondidos }}</span> &nbsp; <span style="color:#001A29">● Pendientes: {{ $pendientes }}</span></p></section>
-              <section class="sige-chart"><h4>Actividad de la encuesta</h4><svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Convocados {{ $convocados }}, respondidos {{ $respondidos }}, pendientes {{ $pendientes }}">
-              @php $maxActividad = max(1,$convocados,$respondidos,$pendientes); @endphp
-              @for($i=0;$i<=4;$i++)<line x1="35" x2="310" y1="{{155-$i*32}}" y2="{{155-$i*32}}" stroke="#e2e8f0"/>@endfor
-              @foreach([['Convocados',$convocados,'#001A29'],['Respondidos',$respondidos,'#39A900'],['Pendientes',$pendientes,'#079669']] as $actividad)
-              @php $altura=128*$actividad[1]/$maxActividad; $x=65+$loop->index*90; @endphp
-              <rect x="{{ $x }}" y="{{155-$altura}}" width="40" height="{{ $altura }}" rx="5" fill="{{ $actividad[2] }}"/><text x="{{ $x+20 }}" y="{{148-$altura}}" text-anchor="middle" font-size="13" font-weight="bold" fill="{{ $actividad[2] }}">{{ $actividad[1] }}</text><text x="{{ $x+20 }}" y="177" text-anchor="middle" font-size="10" fill="#475569">{{ $actividad[0] }}</text>
-              @endforeach</svg></section>
+              <!-- Card 1: Actividad de la Encuesta (Highcharts 3D Bar) -->
+              <section class="sige-dash-card">
+                  <div class="sige-dash-card-head">
+                      <div style="display:flex; align-items:center; gap:10px;">
+                          <div class="sige-dash-card-icon"><i class="fa-solid fa-chart-column"></i></div>
+                          <div>
+                              <h4 class="sige-dash-card-title">Actividad de la encuesta</h4>
+                              <p class="sige-dash-card-sub">Convocados, respondidos y pendientes</p>
+                          </div>
+                      </div>
+                      <span class="sige-dash-card-pill"><i class="fa-solid fa-users" style="color:#39A900;"></i> {{ $convocados }}</span>
+                  </div>
+                  <div style="padding:14px 16px 12px 16px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div id="sigeSurveyResumenBarChart" style="width:100%; height:205px;"></div>
+                      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:4px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                          <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                              <span style="width:28px; height:28px; border-radius:999px; background:#39A900; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(57,169,0,0.3);"><i class="fa-solid fa-paper-plane"></i></span>
+                              <span style="font-size:10.5px; font-weight:700; color:#00131E;">Convocados</span>
+                          </div>
+                          <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                              <span style="width:28px; height:28px; border-radius:999px; background:#002336; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(0,35,54,0.28);"><i class="fa-solid fa-circle-check"></i></span>
+                              <span style="font-size:10.5px; font-weight:700; color:#00131E;">Respondidos</span>
+                          </div>
+                          <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                              <span style="width:28px; height:28px; border-radius:999px; background:#15803D; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 3px 8px rgba(21,128,61,0.28);"><i class="fa-solid fa-clock"></i></span>
+                              <span style="font-size:10.5px; font-weight:700; color:#00131E;">Pendientes</span>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="sige-dash-card-foot"></div>
+              </section>
+
+              <!-- Card 2: Participación de Egresados (Highcharts Donut + Leyenda Card) -->
+              <section class="sige-dash-card">
+                  <div class="sige-dash-card-head">
+                      <div style="display:flex; align-items:center; gap:10px;">
+                          <div class="sige-dash-card-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                          <div>
+                              <h4 class="sige-dash-card-title">Participación de egresados</h4>
+                              <p class="sige-dash-card-sub">Cobertura y efectividad de respuesta</p>
+                          </div>
+                      </div>
+                      <span class="sige-dash-card-pill"><i class="fa-solid fa-chart-line" style="color:#39A900;"></i> {{ $tasa }}%</span>
+                  </div>
+                  <div class="sige-donut-grid">
+                      <div class="sige-donut-wrap">
+                          <div id="sigeSurveyResumenDonutChart" style="width:100%; height:225px;"></div>
+                          <div class="sige-donut-center">
+                              <i class="fa-solid fa-clipboard-check" style="font-size:20px; color:#39A900;"></i>
+                          </div>
+                      </div>
+                      <div id="sigeSurveyResumenLegend" class="sige-legend-box"></div>
+                  </div>
+                  <div class="sige-dash-card-foot"></div>
+              </section>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 items-start">
               @forelse($preguntasResultados as $index => $pregunta)
-                  <article class="survey-question bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                      <h3 class="text-base font-bold text-gray-800 mb-2"><span class="survey-number">{{ $loop->iteration }}</span> {{ $pregunta['texto'] }}</h3>
-                      <p class="text-[11px] text-gray-400 mb-4">
-                          {{ $pregunta['participantes'] }} participantes respondieron · {{ $pregunta['tipo'] }}
-                      </p>
+                  <article class="survey-question sige-dash-card">
+                      <div class="sige-dash-card-head">
+                          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                              <div class="sige-dash-card-icon" style="font-weight:800;">{{ $loop->iteration }}</div>
+                              <div style="min-width:0;">
+                                  <h3 class="sige-dash-card-title" style="overflow-wrap:anywhere;">{{ $pregunta['texto'] }}</h3>
+                                  <p class="sige-dash-card-sub">{{ $pregunta['participantes'] }} participantes respondieron · {{ $pregunta['tipo'] }}</p>
+                              </div>
+                          </div>
+                          <span class="sige-dash-card-pill"><i class="fa-solid fa-users" style="color:#39A900;"></i> {{ $pregunta['participantes'] }}</span>
+                      </div>
 
+                      <div style="padding:16px 18px;">
                       @if(in_array($pregunta['tipo'], ['texto_corto', 'parrafo'], true))
                           @if(count($pregunta['respuestas_texto']))
                               <ul class="space-y-2">
                                   @foreach($pregunta['respuestas_texto'] as $respuesta)
-                                      <li class="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $respuesta }}</li>
+                                      <li class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-sm text-gray-700 font-medium">{{ $respuesta }}</li>
                                   @endforeach
                               </ul>
                           @else
@@ -486,21 +548,23 @@ html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflo
                           @endif
                       @else
                           <div id="grafica-pregunta-{{ $index }}" class="w-full"></div>
-                          <div class="overflow-x-auto mt-3">
+                          <div class="overflow-x-auto mt-3 rounded-xl border border-slate-200/80">
                               <table class="w-full text-left text-xs">
-                                  <thead><tr class="border-b text-gray-500"><th class="py-2">Respuesta</th><th class="py-2">Cantidad</th><th class="py-2">Porcentaje</th></tr></thead>
+                                  <thead><tr class="bg-slate-50 border-b border-slate-200 text-[#00131E] font-bold"><th class="py-2.5 px-3">Respuesta</th><th class="py-2.5 px-3">Cantidad</th><th class="py-2.5 px-3">Porcentaje</th></tr></thead>
                                   <tbody>
                                       @foreach($pregunta['respuestas'] as $respuesta)
-                                          <tr class="border-b border-gray-100">
-                                              <td class="py-2">{{ $respuesta['respuesta'] }}</td>
-                                              <td class="py-2">{{ $respuesta['cantidad'] }}</td>
-                                              <td class="py-2">{{ number_format($respuesta['porcentaje'], 1) }}%</td>
+                                          <tr class="border-b border-gray-100 last:border-b-0">
+                                              <td class="py-2 px-3 font-medium text-gray-800">{{ $respuesta['respuesta'] }}</td>
+                                              <td class="py-2 px-3 font-bold text-[#00131E]">{{ $respuesta['cantidad'] }}</td>
+                                              <td class="py-2 px-3 font-bold text-[#39A900]">{{ number_format($respuesta['porcentaje'], 1) }}%</td>
                                           </tr>
                                       @endforeach
                                   </tbody>
                               </table>
                           </div>
                       @endif
+                      </div>
+                      <div class="sige-dash-card-foot"></div>
                   </article>
               @empty
                   <p class="sige-zero">No hay preguntas individuales disponibles para desglosar las respuestas. Los indicadores superiores corresponden a las estadísticas generales de la encuesta.</p>
@@ -517,75 +581,332 @@ html:has(body.survey-embedded),body.survey-embedded{height:100%;margin:0;overflo
 
 </div>
 
-<!-- LIBRERÍA APEXCHARTS Y CONFIGURACIÓN -->
+<!-- LIBRERÍA HIGHCHARTS 3D Y CONFIGURACIÓN IDÉNTICA AL DASHBOARD -->
 <script>
 if (document.body.classList.contains('survey-embedded') && window.parent !== window) {
  document.querySelectorAll('.survey-close,.survey-back').forEach(link => link.addEventListener('click', event => { event.preventDefault(); window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); }));
  document.addEventListener('keydown', event => { if(event.key==='Escape') window.parent.postMessage('sige-close-survey',new URL(document.baseURI).origin); });
 }
 
-// Start only after the parent dialog is visible, not while its iframe is loading.
-let sigeAnimationFrame = 0;
-function sigeAnimateResults() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const shell = document.querySelector('.survey-shell');
-    if (!shell) return;
-    cancelAnimationFrame(sigeAnimationFrame);
-    shell.classList.remove('sige-enter');
-    void shell.offsetWidth;
-    shell.classList.add('sige-enter');
-    const rings = [...shell.querySelectorAll('.sige-ring')].map(ring => {
-        if (!ring.dataset.sigeFinalBackground) ring.dataset.sigeFinalBackground = ring.style.background;
-        return {ring, background:ring.dataset.sigeFinalBackground};
-    }).filter(item => item.background.includes('conic-gradient'));
-    const start = performance.now();
-    function draw(now) {
-        const t = Math.min(1, (now-start)/950);
-        const progress = 1-Math.pow(1-t,3);
-        rings.forEach(({ring,background}) => {
-            // Scale every angular stop, then fill the remaining sweep with a neutral track.
-            ring.style.background = t === 1 ? background : background.replace(/([\d.]+)%/g, (_,n) => (Number(n)*progress)+'%').replace(/\)$/, ', #e2e8f0 '+(progress*100)+'% 100%)');
-        });
-        if (t < 1) sigeAnimationFrame = requestAnimationFrame(draw);
-    }
-    draw(start);
-}
-window.addEventListener('message', event => {
-    if (event.source === window.parent && event.origin === new URL(document.baseURI).origin && event.data === 'sige-animate-results') sigeAnimateResults();
-});
-if (window.parent === window) window.addEventListener('load', sigeAnimateResults);
-
 const SURVEY_RESULTS_DATA = @json($preguntasResultados);
+const SURVEY_SUMMARY_STATS = {
+    convocados: {{ (int) $convocados }},
+    respondidos: {{ (int) $respondidos }},
+    pendientes: {{ (int) $pendientes }},
+    tasa: {{ (float) $tasa }}
+};
 
-document.addEventListener("DOMContentLoaded", function() {
+function sigeRender3dBar(el, categories, values, unitLabel) {
+    if (!el || typeof Highcharts === 'undefined') return;
+    const erpPalette = ['#39A900', '#002336', '#15803D', '#00324D', '#2d8500', '#62E31D'];
+    Highcharts.chart(el, {
+        chart: {
+            type: 'column',
+            backgroundColor: 'transparent',
+            height: 205,
+            margin: [30, 10, 14, 36],
+            style: { fontFamily: 'Poppins, Nunito, sans-serif' },
+            options3d: {
+                enabled: true,
+                alpha: 8,
+                beta: 12,
+                depth: 38,
+                viewDistance: 25
+            }
+        },
+        title: { text: null },
+        credits: { enabled: false },
+        legend: { enabled: false },
+        xAxis: {
+            categories: categories,
+            labels: { enabled: false },
+            lineColor: '#e2e8f0',
+            tickLength: 0,
+            gridLineColor: 'transparent'
+        },
+        yAxis: {
+            allowDecimals: false,
+            title: { text: null },
+            labels: {
+                style: { color: '#64748b', fontSize: '10px', fontWeight: '600' }
+            },
+            gridLineColor: 'rgba(0, 19, 30, 0.06)'
+        },
+        tooltip: {
+            outside: true,
+            useHTML: true,
+            backgroundColor: '#00131E',
+            borderColor: '#39A900',
+            borderWidth: 1.5,
+            borderRadius: 14,
+            padding: 10,
+            shadow: { color: 'rgba(0, 19, 30, 0.28)', offsetX: 0, offsetY: 6, width: 14 },
+            style: { color: '#ffffff', fontSize: '11.5px', fontFamily: 'Poppins, Nunito, sans-serif' },
+            headerFormat: '<div style="color:#62E31D; font-weight:800; font-size:11px; margin-bottom:2px; max-width:210px; white-space:normal;">{point.key}</div>',
+            pointFormat: `<div style="color:#ffffff; font-weight:600;">${unitLabel}: <b style="color:#ffffff; font-size:12.5px;">{point.y}</b></div>`
+        },
+        plotOptions: {
+            column: {
+                depth: 28,
+                colorByPoint: true,
+                colors: erpPalette,
+                borderWidth: 0,
+                borderRadius: 6,
+                dataLabels: {
+                    enabled: true,
+                    y: -10,
+                    backgroundColor: '#00131E',
+                    borderColor: '#39A900',
+                    borderWidth: 1,
+                    borderRadius: 999,
+                    padding: 4,
+                    style: {
+                        fontSize: '10px',
+                        fontWeight: '800',
+                        color: '#ffffff',
+                        textOutline: 'none'
+                    }
+                }
+            }
+        },
+        series: [{
+            name: unitLabel,
+            data: values
+        }]
+    });
+}
+
+function sigeRenderDonutWithLegend(donutEl, legendEl, items, unitSingular, extraBadge) {
+    if (!donutEl || typeof Highcharts === 'undefined') return;
+    const donutColors = ['#62E31D', '#002336', '#39A900', '#14532D', '#00324D', '#2d8500'];
+    const pieData = items.map((item, idx) => ({
+        name: String(item.name),
+        y: Math.max(0, Number(item.y) || 0),
+        pct: item.pct,
+        color: item.color || donutColors[idx % donutColors.length]
+    }));
+
+    if (legendEl) {
+        legendEl.innerHTML = '';
+        if (!pieData.length) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'font-size:11px; color:#64748b; text-align:center; padding:12px;';
+            empty.textContent = 'Sin respuestas registradas todavía';
+            legendEl.appendChild(empty);
+        } else {
+            pieData.forEach(item => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 2px;';
+
+                const left = document.createElement('div');
+                left.style.cssText = 'display:flex; align-items:center; gap:8px; min-width:0;';
+
+                const dot = document.createElement('span');
+                dot.style.cssText = `width:10px; height:10px; border-radius:999px; background:${item.color}; flex-shrink:0;`;
+
+                const label = document.createElement('span');
+                label.style.cssText = 'font-size:10.5px; font-weight:700; color:#00131E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+                label.title = item.name;
+                label.textContent = item.name;
+
+                const pill = document.createElement('span');
+                pill.style.cssText = 'background:#e2e8f0; color:#00131E; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; flex-shrink:0;';
+                pill.textContent = item.pct !== undefined ? `${item.y} (${Number(item.pct).toFixed(1)}%)` : String(item.y);
+
+                left.append(dot, label);
+                row.append(left, pill);
+                legendEl.appendChild(row);
+            });
+            if (extraBadge) {
+                const extra = document.createElement('div');
+                extra.style.cssText = 'margin-top:4px; padding-top:6px; border-top:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:space-between; font-size:10.5px; font-weight:800; color:#166534;';
+                extra.innerHTML = `<span>${extraBadge.label}</span><span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px;">${extraBadge.value}</span>`;
+                legendEl.appendChild(extra);
+            }
+        }
+    }
+
+    const total = pieData.reduce((acc, it) => acc + it.y, 0);
+    const chartData = total > 0 ? pieData : [{ name: 'Sin respuestas', y: 1, color: '#e2e8f0' }];
+
+    Highcharts.chart(donutEl, {
+        chart: {
+            type: 'pie',
+            backgroundColor: 'transparent',
+            height: 225,
+            spacing: [4, 4, 4, 4],
+            style: { fontFamily: 'Poppins, Nunito, sans-serif' }
+        },
+        title: { text: null },
+        credits: { enabled: false },
+        tooltip: {
+            outside: true,
+            useHTML: true,
+            backgroundColor: '#00131E',
+            borderColor: '#39A900',
+            borderWidth: 1.5,
+            borderRadius: 14,
+            padding: 10,
+            shadow: { color: 'rgba(0, 19, 30, 0.28)', offsetX: 0, offsetY: 6, width: 14 },
+            style: { color: '#ffffff', fontSize: '11.5px', fontFamily: 'Poppins, Nunito, sans-serif' },
+            headerFormat: '<div style="color:#62E31D; font-weight:800; font-size:10.5px; margin-bottom:2px; max-width:210px; white-space:normal;">{point.key}</div>',
+            pointFormat: total > 0
+                ? `<div style="color:#ffffff; font-weight:600;"><b style="font-size:12.5px;">{point.y}</b> ${unitSingular} <span style="color:#85df45; font-weight:700;">({point.percentage:.0f}%)</span></div>`
+                : '<div style="color:#ffffff; font-weight:600;">Sin respuestas registradas</div>'
+        },
+        legend: { enabled: false },
+        plotOptions: {
+            pie: {
+                center: ['50%', '50%'],
+                size: '92%',
+                innerSize: '54%',
+                borderWidth: 2,
+                borderColor: '#ffffff',
+                showInLegend: false,
+                dataLabels: {
+                    enabled: total > 0,
+                    distance: -20,
+                    format: '{point.y}',
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        color: '#ffffff',
+                        textOutline: '1px rgba(0, 19, 30, 0.55)'
+                    }
+                }
+            }
+        },
+        series: [{
+            name: unitSingular,
+            data: chartData
+        }]
+    });
+}
+
+function sigeBuildAllCharts() {
+    if (typeof Highcharts === 'undefined') return;
+
+    const barColors = ['#39A900', '#002336', '#15803D', '#00324D', '#2d8500', '#62E31D'];
+
+    sigeRender3dBar(
+        document.getElementById('sigeSurveyResumenBarChart'),
+        ['Convocados', 'Respondidos', 'Pendientes'],
+        [SURVEY_SUMMARY_STATS.convocados, SURVEY_SUMMARY_STATS.respondidos, SURVEY_SUMMARY_STATS.pendientes],
+        'Total'
+    );
+
+    sigeRenderDonutWithLegend(
+        document.getElementById('sigeSurveyResumenDonutChart'),
+        document.getElementById('sigeSurveyResumenLegend'),
+        [
+            { name: 'Respondidos', y: SURVEY_SUMMARY_STATS.respondidos, color: '#39A900' },
+            { name: 'Pendientes', y: SURVEY_SUMMARY_STATS.pendientes, color: '#002336' }
+        ],
+        'egresado(s)',
+        { label: 'Tasa de respuesta', value: SURVEY_SUMMARY_STATS.tasa + '%' }
+    );
+
     SURVEY_RESULTS_DATA.forEach((question, index) => {
         if (['texto_corto', 'parrafo'].includes(question.tipo)) return;
         const container = document.getElementById(`grafica-pregunta-${index}`);
         if (!container) return;
 
         const items = question.respuestas || [];
-        const colors = ['#39A900','#001A29','#079669','#D9A441','#00324D','#62E31D'];
-        const counts = items.map(item => Math.max(0, Number(item.cantidad) || 0));
-        const total = counts.reduce((a,b)=>a+b,0);
-        const el = (tag, cls, text) => { const node=document.createElement(tag); if(cls) node.className=cls; if(text!==undefined) node.textContent=text; return node; };
-        const grid=el('div','sige-charts');
-        const left=el('section','sige-chart'); left.append(el('h4','','Distribución de respuestas'));
-        const ring=el('div','sige-ring'); let pos=0;
-        const stops=counts.map((n,i)=>{const start=pos; pos+=total?n/total*100:0; return `${colors[i%colors.length]} ${start}% ${pos}%`;});
-        ring.style.background=total ? `conic-gradient(${stops.join(',')})` : '#e2e8f0';
-        const inner=el('div','sige-ring-inner'); inner.append(el('strong','',String(total)),el('small','','Respuestas')); ring.append(inner); left.append(ring);
-        const legend=el('div','sige-legend');
-        const right=el('section','sige-chart'); right.append(el('h4','','Porcentaje por opción'));
-        const bars=el('div','sige-bars');
-        items.forEach((item,i)=>{const color=colors[i%colors.length]; const pct=Math.max(0,Math.min(100,Number(item.porcentaje)||0)); const row=el('div','sige-legend-row'); const dot=el('span','sige-dot'); dot.style.background=color; row.append(dot,el('span','',String(item.respuesta)),el('strong','',String(counts[i]))); legend.append(row); const bar=el('div'); const label=el('div','sige-bar-label'); label.append(el('span','',String(item.respuesta)),el('strong','',pct.toFixed(1)+'%')); const track=el('div','sige-track'); const fill=el('div','sige-fill'); fill.style.width=pct+'%'; fill.style.background=color; track.append(fill); bar.append(label,track); bars.append(bar);});
-        left.append(legend); right.append(bars); const axis=el('div','sige-axis'); ['0%','25%','50%','75%','100%'].forEach(v=>axis.append(el('span','',v))); right.append(axis);
-        if(!total) left.append(el('p','sige-zero','Sin respuestas registradas todavía'));
-        grid.append(left,right); container.replaceChildren(grid);
+        const categories = items.map(it => String(it.respuesta));
+        const counts = items.map(it => Math.max(0, Number(it.cantidad) || 0));
+        const total = counts.reduce((a, b) => a + b, 0);
+
+        const el = (tag, cls, text) => {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        };
+
+        const grid = el('div', 'sige-charts');
+        grid.style.margin = '0';
+
+        // Left: Highcharts 3D Column Panel
+        const left = el('section', 'sige-q-panel');
+        const leftTitle = el('div', 'sige-q-panel-title');
+        leftTitle.innerHTML = '<i class="fa-solid fa-chart-column" style="color:#39A900;"></i><span>Conteo por opción (3D)</span>';
+        const barDiv = el('div');
+        barDiv.id = `sige-q-bar-${index}`;
+        barDiv.style.cssText = 'width:100%; height:205px;';
+        const badges = el('div');
+        badges.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:6px; padding-top:8px; border-top:1px solid #f1f5f9;';
+        items.forEach((item, i) => {
+            const chip = el('div');
+            chip.style.cssText = 'display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; color:#00131E;';
+            const dot = el('span', '', String(i + 1));
+            dot.style.cssText = `width:22px; height:22px; border-radius:999px; background:${barColors[i % barColors.length]}; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; box-shadow:0 2px 6px rgba(0,19,30,0.2);`;
+            const txt = el('span', '', String(item.respuesta));
+            txt.style.cssText = 'max-width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+            txt.title = String(item.respuesta);
+            chip.append(dot, txt);
+            badges.appendChild(chip);
+        });
+        left.append(leftTitle, barDiv, badges);
+
+        // Right: Highcharts Donut + Center Icon + Legend Card
+        const right = el('section', 'sige-q-panel');
+        const rightTitle = el('div', 'sige-q-panel-title');
+        rightTitle.innerHTML = '<i class="fa-solid fa-chart-pie" style="color:#39A900;"></i><span>Distribución y porcentajes</span>';
+        const donutGrid = el('div', 'sige-donut-grid');
+        donutGrid.style.padding = '4px 0';
+        const donutWrap = el('div', 'sige-donut-wrap');
+        const donutDiv = el('div');
+        donutDiv.id = `sige-q-donut-${index}`;
+        donutDiv.style.cssText = 'width:100%; height:225px;';
+        const centerIcon = el('div', 'sige-donut-center');
+        centerIcon.innerHTML = '<i class="fa-solid fa-list-check" style="font-size:19px; color:#39A900;"></i>';
+        donutWrap.append(donutDiv, centerIcon);
+
+        const legendBox = el('div', 'sige-legend-box');
+        donutGrid.append(donutWrap, legendBox);
+        right.append(rightTitle, donutGrid);
+        if (!total) {
+            right.append(el('p', 'sige-zero', 'Sin respuestas registradas todavía'));
+        }
+
+        grid.append(left, right);
+        container.replaceChildren(grid);
+
+        sigeRender3dBar(barDiv, categories, counts, 'Respuestas');
+        sigeRenderDonutWithLegend(
+            donutDiv,
+            legendBox,
+            items.map(it => ({ name: it.respuesta, y: it.cantidad, pct: it.porcentaje })),
+            'respuesta(s)'
+        );
     });
+}
+
+function sigeAnimateResults() {
+    const shell = document.querySelector('.survey-shell');
+    if (shell && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        shell.classList.remove('sige-enter');
+        void shell.offsetWidth;
+        shell.classList.add('sige-enter');
+    }
+    setTimeout(() => {
+        sigeBuildAllCharts();
+        if (typeof Highcharts !== 'undefined' && Array.isArray(Highcharts.charts)) {
+            Highcharts.charts.forEach(c => { if (c) c.reflow(); });
+        }
+    }, 40);
+}
+window.addEventListener('message', event => {
+    if (event.source === window.parent && event.origin === new URL(document.baseURI).origin && event.data === 'sige-animate-results') sigeAnimateResults();
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    sigeBuildAllCharts();
+    if (window.parent === window) sigeAnimateResults();
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('download') === 'pdf') {
-        setTimeout(() => generarPDF(), 350);
+        setTimeout(() => generarPDF(), 450);
     }
 });
 
